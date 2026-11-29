@@ -10,6 +10,11 @@ export const ICON_NAMES = [
   "ban",
   "triangle-exclamation",
   "info",
+  // Alert tone icons and the Dialog close X, drawn from the sprite since material 3.320 / #6190.
+  "circle-info",
+  "circle-check",
+  "circle-exclamation",
+  "xmark",
   // Not drawn here yet: the requests view (#180) uses it, and the sheet is cut from this one list.
   "list-ul",
   "camera",
