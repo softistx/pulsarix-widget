@@ -8,11 +8,10 @@ const glyph = (name: IconName, tone: string): ReactNode => (
     name={name}
     className="size-5"
     // Temporary, until @softistx/material#5680 (ChoiceCardGroup: per-option icon tone with 3:1
-    // duotone contrast): the tone and a heavier secondary layer (default .4) are set here.
+    // duotone contrast): the tone is set here.
     style={
       {
         color: `var(--${tone}-text)`,
-        "--fa-secondary-opacity": 0.75,
       } as CSSProperties
     }
     aria-hidden="true"

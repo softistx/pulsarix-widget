@@ -256,7 +256,7 @@ export function AttachmentsControl({
           <PaneStatus messages={messages} busy={busy} notice={notice} />
           <div
             ref={list}
-            className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4"
+            className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 empty:hidden"
           >
             <AttachmentList
               items={items.map((item) => ({
@@ -277,6 +277,7 @@ export function AttachmentsControl({
                 return (
                   <IconButton
                     variant="tonal"
+                    size="sm"
                     tooltip={editName(item, items, t)}
                     onClick={() => onEdit(item.id)}
                   >
