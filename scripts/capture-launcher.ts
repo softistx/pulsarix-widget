@@ -25,7 +25,8 @@ try {
     [1440, 900],
   ] as const) {
     for (const scheme of ["light", "dark"] as const) {
-      const visit = async (path: string) => {
+      /** `unread` overrides the count the stub reports, to show a long badge. */
+      const visit = async (path: string, unread?: number) => {
         const page = await (
           await browser.newContext({
             viewport: { width, height },
@@ -33,6 +34,13 @@ try {
             hasTouch: false,
           })
         ).newPage();
+        if (unread !== undefined)
+          await page.route("**/public/graphql", async (route) => {
+            const response = await route.fetch();
+            const body = await response.json();
+            if (body?.data?.myRequests) body.data.myRequests.unread = unread;
+            await route.fulfill({ response, json: body });
+          });
         await page.goto(`http://localhost:${server.port}${path}`);
         await page.waitForFunction(() =>
           document
@@ -224,6 +232,61 @@ try {
       await page.mouse.move(width - 2, height - 2);
       await shoot(page, "left");
       await page.close();
+
+      // A two-digit and a 99+ count: the bubble stays legible, inside the viewport, and overhangs
+      // on the content side of the tab (the phone tab is only 24 px wide).
+      for (const [count, label, shown] of [
+        [12, "badge-12", "12"],
+        [150, "badge-99plus", "99+"],
+      ] as const) {
+        page = await visit("/identified", count);
+        await page
+          .getByRole("button", {
+            name: new RegExp(`Feedback and requests, ${count}`),
+          })
+          .waitFor();
+        await page.mouse.move(width / 2, 2);
+        await page.waitForTimeout(300);
+        await shoot(page, label);
+        const geometry = await inShadow(page, (root) => {
+          const rect = (el: Element | null) => {
+            const r = el?.getBoundingClientRect();
+            return r
+              ? {
+                  x: r.x,
+                  y: r.y,
+                  w: r.width,
+                  h: r.height,
+                  text: el?.textContent,
+                }
+              : null;
+          };
+          const bubble = root.querySelector(
+            '[data-slot="count-badge"] > [aria-hidden="true"]',
+          );
+          return {
+            bubble: rect(bubble),
+            tab: rect(root.querySelector(".pulsarix-tab-button")),
+            font: bubble ? getComputedStyle(bubble).fontSize : null,
+          };
+        });
+        const b = geometry.bubble;
+        const t = geometry.tab;
+        console.log("badge", count, width, JSON.stringify(geometry));
+        check(
+          !!b && b.text === shown && b.w >= 16 && b.h >= 16,
+          `the ${count} badge reads "${shown}" and is at least 16 px at ${width} px`,
+        );
+        check(
+          !!b && b.x >= 0 && b.x + b.w <= width && b.y >= 0,
+          `the ${count} badge is inside the viewport at ${width} px`,
+        );
+        check(
+          !!b && !!t && b.x < t.x,
+          `the ${count} badge overhangs the tab on the content side at ${width} px`,
+        );
+        await page.close();
+      }
 
       // The tab on a dark host page, with the light and the dark widget (the same scheme loop).
       page = await visit("/dark");

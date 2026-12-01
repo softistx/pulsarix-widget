@@ -80,6 +80,13 @@ progress::-moz-progress-bar {
     width: 16px;
     height: 16px;
   }
+  /* On the right edge the bubble's end would pass the viewport edge when it is wide ("12", "99+"):
+     anchor its end 4 px inside the tab instead, so it grows toward the content and is never clipped. */
+  .pulsarix-tab[data-side="right"]
+    [data-slot="count-badge"]
+    > span[aria-hidden="true"] {
+    inset-inline: auto 4px;
+  }
 }
 .pulsarix-tab[hidden] {
   display: none;
