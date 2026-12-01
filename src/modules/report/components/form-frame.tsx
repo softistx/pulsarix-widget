@@ -1,5 +1,6 @@
 import {
   Button,
+  DialogClose,
   DialogDescription,
   DialogFooter,
   DialogHeader,
@@ -18,6 +19,7 @@ export function FormHeader({
 }) {
   return (
     <DialogHeader>
+      <DialogClose className="min-h-11 min-w-11" />
       {projectName ? (
         <p
           data-testid="project-name"

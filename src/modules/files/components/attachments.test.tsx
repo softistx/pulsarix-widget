@@ -421,10 +421,10 @@ describe("the controls can be off", () => {
     expect(input()).toBeNull();
     expect(screen.queryByText(en.files.label)).toBeNull();
     expect(
-      screen.queryByRole("button", { name: en.screenshot.add }),
+      screen.queryByRole("button", { name: en.screenshot.attach }),
     ).toBeNull();
     expect(
-      screen.queryByRole("button", { name: en.screenshot.upload }),
+      screen.queryByRole("button", { name: en.screenshot.attach }),
     ).toBeNull();
     await fillAndSend(user);
     await screen.findByText(en.done.noTracking);
@@ -436,10 +436,10 @@ describe("the controls can be off", () => {
     setup();
     await waitFor(() => expect(screen.queryByText(en.files.label)).toBeNull());
     expect(
-      screen.queryByRole("button", { name: en.screenshot.add }),
+      screen.queryByRole("button", { name: en.screenshot.attach }),
     ).toBeNull();
     expect(
-      screen.queryByRole("button", { name: en.screenshot.upload }),
+      screen.queryByRole("button", { name: en.screenshot.attach }),
     ).toBeNull();
   });
 });
@@ -452,7 +452,7 @@ describe("French", () => {
     await screen.findByRole("dialog");
     await waitFor(() => expect(screen.getByText(fr.files.label)).toBeTruthy());
     expect(
-      screen.getByRole("button", { name: fr.screenshot.upload }),
+      screen.getByRole("button", { name: fr.screenshot.attach }),
     ).toBeTruthy();
     await user.upload(input(), [
       file("a.png", "image/png"),

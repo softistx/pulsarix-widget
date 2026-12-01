@@ -194,14 +194,15 @@ export function App({
                   }}
                 />
               ) : null}
-              {/* Temporary, until material#5600 (an anchored panel for widgets, no scrim, a sheet on
+              {/* Temporary, until material#5672 (an anchored panel for widgets, no scrim, a sheet on
                   a phone): the task views open in a centred Dialog meanwhile. */}
               <Dialog open={open} onOpenChange={onOpenChange}>
                 <DialogContent
                   id={DOCK_ID}
                   layout="stack"
-                  // The report is "lg" (its two-column grid); the requests list and thread stay compact
-                  // ("md"), the confirmation "sm". The editor needs room (px, not rem: the host owns
+                  // The report is "lg" from the lg breakpoint (type and impact on full rows of three cards, so
+                  // they show without scrolling; the title cell is capped), the requests views "md", the
+                  // confirmation "sm". The editor needs room (px, not rem: the host owns
                   // the root font size) and takes the whole screen on a phone; every other view is a
                   // bottom sheet there.
                   size={

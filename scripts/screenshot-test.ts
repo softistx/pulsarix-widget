@@ -18,6 +18,12 @@ import {
 } from "playwright-core";
 import { serveFixture } from "./serve-fixture";
 
+/** The one Attach button opens a menu; a choice of it is a menu item. */
+async function pickAttach(page: Page, item: string) {
+  await page.getByRole("button", { name: "Attach", exact: true }).click();
+  await page.getByRole("menuitem", { name: item }).click();
+}
+
 const failures: string[] = [];
 const check = (ok: boolean, message: string) => {
   console.log(`${ok ? "PASS" : "FAIL"}  ${message}`);
@@ -91,7 +97,9 @@ async function open(
       .querySelector("pulsarix-widget")
       ?.shadowRoot?.querySelector("button"),
   );
-  await page.getByRole("button", { name: /^Report a problem/ }).click();
+  await page
+    .getByRole("button", { name: /^(Report a problem|Feedback and requests)/ })
+    .click();
   if (options.path === "/identified")
     await page.getByRole("menuitem", { name: "Report a problem" }).click();
   await page.getByRole("dialog").waitFor();
@@ -128,7 +136,9 @@ async function pngBytes(page: Page, width: number, height: number) {
 
 /** A drawing tool of the editor, by its label (a toggle, not a plain button). */
 const tool = (page: Page, name: string) =>
-  page.locator(`pulsarix-widget [aria-label="${name}"]`);
+  page.locator(
+    `pulsarix-widget [aria-label="${name}"], pulsarix-widget [aria-label$=": ${name}"]`,
+  );
 const stage = (page: Page) => page.locator("pulsarix-widget canvas").first();
 /** The last image the page encoded (the kept export), as a count of the thumbnails shown. */
 const thumbs = (page: Page) =>
@@ -238,7 +248,7 @@ try {
         }
       ).__kept = true;
     });
-    await page.getByRole("button", { name: "Capture this page" }).click();
+    await pickAttach(page, "Capture this page");
     await tool(page, "Redact").waitFor();
     await page.waitForTimeout(500);
     const during = await spy(page);
@@ -272,12 +282,8 @@ try {
     await tool(page, "Pen").click();
     await drag(page, [0.1, 0.12], [0.35, 0.2]);
     await tool(page, "Redact").click();
-    // The floating toolbar names the active tool: wait for it so the count below is not vacuous.
-    await page
-      .locator("pulsarix-widget")
-      .getByText("Redact", { exact: true })
-      .first()
-      .waitFor();
+    // The editor's tool state has no text any more (material 3.329): give it a moment to settle.
+    await page.waitForTimeout(500);
     check(
       (await page
         .locator("pulsarix-widget")
@@ -321,7 +327,7 @@ try {
       "the attachment shows the page it was captured on",
     );
     // A second capture is a second attachment (no Retake: remove one, add another).
-    await page.getByRole("button", { name: "Capture this page" }).click();
+    await pickAttach(page, "Capture this page");
     await tool(page, "Redact").waitFor();
     await page.getByRole("button", { name: "Cancel" }).click();
     await page.getByRole("dialog").waitFor();
@@ -336,7 +342,7 @@ try {
     );
     for (let left = await thumbs(page).count(); left > 0; left--)
       await page
-        .locator("pulsarix-widget [data-testid='capture-section']")
+        .locator("pulsarix-widget [data-testid='files-section']")
         .getByRole("button", { name: /remove|delete/i })
         .first()
         .click();
@@ -398,7 +404,7 @@ try {
   // 3. A refused capture falls back to the upload.
   {
     const { page, context } = await open(browser, { init: REFUSE }, base);
-    await page.getByRole("button", { name: "Capture this page" }).click();
+    await pickAttach(page, "Capture this page");
     await page.getByText("The capture was refused.").waitFor();
     check(
       await page
@@ -409,7 +415,7 @@ try {
     );
     check(
       await page
-        .getByRole("button", { name: "Upload a file" })
+        .getByRole("button", { name: "Attach", exact: true })
         .first()
         .isEnabled(),
       "after a refusal the upload is still offered",
@@ -434,7 +440,7 @@ try {
     );
     check(
       await page
-        .getByRole("button", { name: "Upload a file", exact: true })
+        .getByRole("button", { name: "Attach", exact: true })
         .isVisible(),
       `identified, ${width}px: the attachments control is in the form`,
     );
@@ -443,8 +449,12 @@ try {
       !!box && box.width <= width && box.x >= 0,
       `identified, ${width}px: the dialog fits the window`,
     );
+    // The dialog body scrolls: bring the control into view first.
+    await page
+      .getByRole("button", { name: "Attach", exact: true })
+      .scrollIntoViewIfNeeded();
     const upload = await page
-      .getByRole("button", { name: "Upload a file", exact: true })
+      .getByRole("button", { name: "Attach", exact: true })
       .boundingBox();
     // (On a phone the body scrolls: only the wide layout is checked.)
     check(
@@ -459,12 +469,16 @@ try {
     );
     await page.keyboard.press("Escape");
     await page.getByRole("dialog").waitFor({ state: "detached" });
-    await page.getByRole("button", { name: /^Report a problem/ }).click();
+    await page
+      .getByRole("button", {
+        name: /^(Report a problem|Feedback and requests)/,
+      })
+      .click();
     await page.getByRole("menuitem", { name: /My requests/ }).click();
     await page.getByText("The pay button does nothing").waitFor();
     check(
       (await page
-        .getByRole("button", { name: "Upload a file", exact: true })
+        .getByRole("button", { name: "Attach", exact: true })
         .count()) === 0,
       `identified, ${width}px: My requests drops the attachments control`,
     );
@@ -480,13 +494,15 @@ try {
     );
     check(
       (await page
-        .getByRole("button", { name: "Capture this page" })
-        .count()) === 0,
-      "no screen-capture button on a phone",
+        .getByRole("button", { name: "Attach", exact: true })
+        .getAttribute("aria-haspopup")) === null,
+      "no screen-capture choice on a phone: Attach picks a file",
     );
     check(
-      await page.getByRole("button", { name: "Upload a file" }).isVisible(),
-      "Upload a file is offered on a phone",
+      await page
+        .getByRole("button", { name: "Attach", exact: true })
+        .isVisible(),
+      "Attach (upload) is offered on a phone",
     );
     await context.close();
   }

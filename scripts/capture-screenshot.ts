@@ -8,6 +8,12 @@ import { mkdirSync } from "node:fs";
 import { chromium, type Page } from "playwright-core";
 import { serveFixture } from "./serve-fixture";
 
+/** The one Attach button opens a menu; a choice of it is a menu item. */
+async function pickAttach(page: Page, item: string) {
+  await page.getByRole("button", { name: "Attach", exact: true }).click();
+  await page.getByRole("menuitem", { name: item }).click();
+}
+
 const out = process.argv[2] ?? "captures-screenshot";
 mkdirSync(out, { recursive: true });
 const server = serveFixture(0);
@@ -22,7 +28,9 @@ const REFUSE = `navigator.mediaDevices.getDisplayMedia = async () => {
   throw new DOMException("Permission denied", "NotAllowedError");
 };`;
 const tool = (page: Page, name: string) =>
-  page.locator(`pulsarix-widget [aria-label="${name}"]`);
+  page.locator(
+    `pulsarix-widget [aria-label="${name}"], pulsarix-widget [aria-label$=": ${name}"]`,
+  );
 
 async function drag(page: Page, from: [number, number], to: [number, number]) {
   const box = await page
@@ -40,7 +48,7 @@ async function drag(page: Page, from: [number, number], to: [number, number]) {
 
 const notice = (page: Page) =>
   page
-    .getByTestId("capture-section")
+    .getByTestId("files-section")
     .locator('[role="status"]:not(:empty)')
     .waitFor();
 
@@ -76,7 +84,7 @@ try {
       };
       const shot = async (page: Page, name: string) => {
         // The attachments control is not on screen while the editor is open.
-        const pane = page.getByTestId("capture-section");
+        const pane = page.getByTestId("files-section");
         if (await pane.count())
           await pane.evaluate((el) => el.scrollIntoView({ block: "center" }));
         await page.waitForTimeout(300);
@@ -88,16 +96,18 @@ try {
         const a = await open();
         await shot(a.page, "pane-empty");
         await shot(a.page, "add-menu");
-        await a.page.getByRole("switch").check();
+        await a.page.getByRole("button", { name: "Attach" }).click();
+        await a.page.getByRole("menuitemcheckbox").click();
+        await a.page.keyboard.press("Escape");
         await shot(a.page, "pane-mask-text");
-        await a.page.getByRole("button", { name: "Capture this page" }).click();
+        await pickAttach(a.page, "Capture this page");
         await notice(a.page);
         await a.page.waitForTimeout(600);
         await shot(a.page, "pane-mask-text-result");
         await a.context.close();
 
         const b = await open();
-        await b.page.getByRole("button", { name: "Capture this page" }).click();
+        await pickAttach(b.page, "Capture this page");
         await tool(b.page, "Redact").waitFor();
         await b.page.waitForTimeout(600);
         await shot(b.page, "editor");
@@ -139,14 +149,14 @@ try {
           .first()
           .waitFor();
         await b.page
-          .locator("pulsarix-widget [data-testid=capture-section]")
+          .locator("pulsarix-widget [data-testid=files-section]")
           .evaluate((el) => el.scrollIntoView({ block: "center" }));
         await b.page.waitForTimeout(500);
         await shot(b.page, "pane-kept");
         await b.context.close();
 
         const c = await open(REFUSE);
-        await c.page.getByRole("button", { name: "Capture this page" }).click();
+        await pickAttach(c.page, "Capture this page");
         await notice(c.page);
         await c.page.waitForTimeout(400);
         await shot(c.page, "pane-upload-fallback");

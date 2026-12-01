@@ -22,12 +22,35 @@ test.skipIf(!existsSync(join(dist, "manifest.json")))(
   },
 );
 
-// The npm entry is one self-contained file: no relative import of a chunk.
+// The npm entry is split: it reaches its heavy parts only as `./chunks/` files, which the package
+// ships (`files`), and every one it names is on disk.
 test.skipIf(!existsSync(join(dist, "index.js")))(
-  "the npm entry imports no chunk",
+  "the npm entry imports only the chunks it ships",
   async () => {
     const text = await Bun.file(join(dist, "index.js")).text();
-    expect(text).not.toMatch(/(?:from|import\()\s*["']\.\//);
+    const named = [
+      ...text.matchAll(/(?:from|import\()\s*["']\.\/([^"']+)["']/g),
+    ];
+    expect(named.length).toBeGreaterThan(0);
+    for (const [, file] of named) {
+      expect(file).toMatch(/^chunks\/[\w.-]+\.js$/);
+      expect(existsSync(join(dist, file as string))).toBe(true);
+    }
+    const pkg = await Bun.file(
+      join(import.meta.dir, "..", "package.json"),
+    ).json();
+    expect(pkg.files).toContain("dist/chunks/*.js");
+    // A chunk reaches only its siblings in dist/chunks, never the entry or a file outside.
+    for (const file of new Bun.Glob("chunks/*.js").scanSync({ cwd: dist })) {
+      const body = await Bun.file(join(dist, file)).text();
+      for (const [, target] of body.matchAll(
+        /(?:from|import\()\s*["'](\.[^"']+)["']/g,
+      )) {
+        expect(target).toMatch(/^\.\/[\w.-]+\.js$/);
+        expect(existsSync(join(dist, "chunks", target as string))).toBe(true);
+      }
+    }
+    expect(text.length).toBeLessThan(2 * 1024 * 1024);
   },
 );
 

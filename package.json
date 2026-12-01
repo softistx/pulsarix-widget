@@ -18,8 +18,8 @@
     "@graphql-codegen/typescript": "^7.0.1",
     "@graphql-codegen/typescript-operations": "^7.0.3",
     "@happy-dom/global-registrator": "^21.0.4",
-    "@softistx/material": "^3.323.0",
-    "@softistx/material-core": "^0.103.1",
+    "@softistx/material": "^3.329.1",
+    "@softistx/material-core": "^0.103.2",
     "@tailwindcss/cli": "^4.3.3",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
@@ -73,6 +73,7 @@
   },
   "files": [
     "dist/index.js",
+    "dist/chunks/*.js",
     "dist/types/index.d.ts",
     "dist/types/config.d.ts",
     "dist/types/element.d.ts",

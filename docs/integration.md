@@ -77,6 +77,11 @@ const widget = mount({
 });
 ```
 
+The package is split for your bundler: `dist/index.js` (about 1.2 MB un-gzipped, 300 KB gzipped) holds the
+widget and imports the editor, the requests view and the markdown renderer (with its diagram engine) from
+`dist/chunks/` on first use, so your build emits them as lazy chunks and a host that never opens them
+never loads them. Nothing is fetched from the pulsarix host except the API calls and the icon sheet.
+
 The module is browser-only: in an SSR framework import it on the client, inside an effect:
 
 ```tsx
@@ -523,10 +528,9 @@ The edge tab that opens the dialog. Two options shape it; each has script-tag at
 ### Look: `launcher`
 
 The launcher is an icon button, 44 x 44 px on wide screens, docked flush to the viewport edge and
-rounded on the content side only. On phones (viewport 600 px or less) it is 24 x 44 px: the mark shrinks
-to 16 px, there is no peek, and the hit area is exactly the visible tab.
-To avoid any overlap, reserve `padding-inline-end` (`-start` for a left tab) of 24 px on phones and
-44-48 px on wide screens.
+rounded on the content side only. On phones (viewport 600 px or less) it is still 44 x 44 px, with no peek, and the hit area is
+exactly the visible tab. To avoid any overlap, reserve `padding-inline-end` (`-start` for a left
+tab) of 44-48 px at every width.
 It wears the pulsarix mark and the unread badge. On wide screens it peeks 6 px less at rest; it slides
 fully in on hover, focus and while dragged. Its label is a tooltip only
 ("Report a problem", with "Drag to move" on a second line): shown on hover or keyboard focus after a short
@@ -592,6 +596,8 @@ widget.setLauncherVisible(true);
 An open dialog is never hidden or closed by it, and `open()` still works while the launcher is hidden.
 With the script tag: `window.PulsarixWidget.setLauncherVisible(false)`. `launcher: false` still
 removes the launcher for good.
+
+The launcher also hides by itself while the host page shows a modal (an element with `aria-modal="true"` or a modal `<dialog>` (`dialog:modal`)), and returns when it closes, so at 360 px it never covers a modal's edge. It does not see modals inside another shadow root. Nothing to call.
 
 ### Sticky bottom bars: `holdLauncher()`
 

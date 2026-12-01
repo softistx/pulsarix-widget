@@ -8,6 +8,7 @@ import {
 } from "@softistx/material/embed";
 import { type ReactNode, useRef } from "react";
 import type { LauncherSide } from "../../config";
+import { useHasIcons } from "../icon-sheets";
 import type { Messages } from "../messages";
 
 /**
@@ -37,6 +38,8 @@ export function LauncherMenu({
 }) {
   // A choice opens the dialog, which takes focus: the menu must not pull it back onto the tab.
   const chose = useRef(false);
+  // No icon sheet: no icon, and no empty slot before the label.
+  const icons = useHasIcons();
   const choose = (action: () => void) => {
     chose.current = true;
     action();
@@ -61,21 +64,30 @@ export function LauncherMenu({
           className="pulsarix-tab-item"
           onSelect={() => choose(onReport)}
         >
-          <Icon
-            name="triangle-exclamation"
-            className="size-5"
-            aria-hidden="true"
-          />
+          {icons ? (
+            <Icon
+              name="circle-exclamation"
+              className="size-5"
+              aria-hidden="true"
+            />
+          ) : null}
           <span>{messages.title}</span>
         </DropdownMenuItem>
         <DropdownMenuItem
           className="pulsarix-tab-item"
+          aria-label={
+            unread > 0
+              ? `${messages.myRequests}, ${messages.launcherUnread(unread)}`
+              : undefined
+          }
           onSelect={() => choose(onRequests)}
         >
-          <Icon name="list-ul" className="size-5" aria-hidden="true" />
+          {icons ? (
+            <Icon name="list-ul" className="size-5" aria-hidden="true" />
+          ) : null}
           <span>{messages.myRequests}</span>
           {unread > 0 ? (
-            <Badge variant="error" aria-hidden="true">
+            <Badge variant="soft" tone="primary" aria-hidden="true">
               {unread}
             </Badge>
           ) : null}

@@ -22,9 +22,9 @@ export interface Messages {
   /** The report dialog's Cancel. */
   cancel: string;
   screenshot: {
-    /** The capture section's title and its one line. */
-    sectionTitle: string;
-    sectionHint: string;
+    /** The capture and upload actions. */
+    /** The one attachments button; it opens the capture and upload choices. */
+    attach: string;
     add: string;
     upload: string;
     maskText: string;
@@ -76,6 +76,7 @@ export interface Messages {
     emailHint: string;
     /** The title of the first section: the title, the description and the two choices. */
     details: string;
+    kind: string;
     /** The title of the last section, which holds the e-mail. */
     contact: string;
     type: string;

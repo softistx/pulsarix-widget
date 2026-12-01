@@ -18,8 +18,7 @@ export const FR: Messages = {
   myRequests: "Mes demandes",
   cancel: "Annuler",
   screenshot: {
-    sectionTitle: "Capture d'écran",
-    sectionHint: "Montrez-nous ce que vous voyez. Vous pourrez l'annoter.",
+    attach: "Joindre",
     add: "Capturer la page",
     upload: "Téléverser un fichier",
     maskText: "Masquer le texte de la page",
@@ -71,6 +70,7 @@ export const FR: Messages = {
     email: "Votre e-mail (facultatif)",
     emailHint: "Ajoutez-le pour recevoir un lien de suivi",
     details: "Détails",
+    kind: "À propos du problème",
     contact: "Contact",
     type: "Type (facultatif)",
     impact: "Gravité pour vous (facultatif)",

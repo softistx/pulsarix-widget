@@ -17,8 +17,7 @@ export const EN: Messages = {
   myRequests: "My requests",
   cancel: "Cancel",
   screenshot: {
-    sectionTitle: "Screenshot",
-    sectionHint: "Show us what you see. You can annotate it.",
+    attach: "Attach",
     add: "Capture this page",
     upload: "Upload a file",
     maskText: "Mask the text on the page",
@@ -70,6 +69,7 @@ export const EN: Messages = {
     email: "Your e-mail (optional)",
     emailHint: "To get a link to your report",
     details: "Details",
+    kind: "About the problem",
     contact: "Contact",
     type: "Type (optional)",
     impact: "Severity for you (optional)",

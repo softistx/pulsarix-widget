@@ -37,15 +37,17 @@ An embeddable widget is not a BFF: it keeps the invariants above and takes the U
 (`~/workspace/dev/operix/operix-ui/AGENTS.md`) wherever they cost no bytes. Where the code does not
 follow yet, the rule is the target and names its slice (tracking issue #134).
 
-- **UX (owner, 2026-11-22, #172)**: the launcher is an edge tab (owner, 2026-11-23, #179), a 44 px icon button (24 x 44 px at 600 px or less, so it covers less of a phone's list rows)
+- **UX (owner, 2026-11-22, #172)**: the launcher is an edge tab (owner, 2026-11-23, #179), a 44 px icon button (44 x 44 px at every width, with no peek on a phone)
   docked flush to the viewport edge with a tooltip label, `launcher: { side, offset }` set by the host and
   movable by the reporter (drag, Alt+ArrowUp/Down, saved per host origin in `localStorage`; a drag never
   opens the dialog; breaking in 0.7: `position`, `offset` and `--pulsarix-launcher-*` are gone, see the README
   migration). The `launcher` values `auto|pill|icon` are still parsed and give the tab; an identified reporter's tab opens a
   menu (report, My requests with its unread badge), each item one view, never tabs; the report is one
-  unsplit form (no tabs, no steps) with titled groups: a "Screenshot" / "Capture d'écran" section (its mask
-  switch, the capture button and its pictures) and a separate "Pièces jointes" / "Attachments" section (a drop zone and the
-  file list). A capture and an uploaded image both open
+  unsplit form (no tabs, no steps) with titled groups, the last being one "Attachments" / "Pièces jointes" section
+  (owner rule, #205): one "Attach" button that opens a menu of "Capture this page" and "Upload a file" (without capture the button picks a file), the capture's mask option as a checkable row of that menu, and one list
+  of captures and files together (the section also takes dropped files). The launcher hides while the host page shows a modal
+  (`aria-modal="true"` or a modal `<dialog>` (`dialog:modal`), #210), and a menu item or choice card carries no icon (so no empty slot) when
+  the icon sheet has no base to load from (#212). A capture and an uploaded image both open
   straight in the editor (Cancel keeps the raw file), every image has an "Edit" button, and each capture
   stores the page it was taken on (`pageUrl`, shown as "Captured on ...", sent as the report's `pageUrl`
   for the first and as `capture-N-page` metadata for each). The editor is wrapped by
@@ -95,12 +97,12 @@ follow yet, the rule is the target and names its slice (tracking issue #134).
 ## Develop
 
 ```sh
-bun run verify        # lint, schema and type checks, build, typecheck, unit tests, import direction, bundle sizes (loader at most 5 KB gzipped, main widget bundle at most 314 KiB gzipped)
+bun run verify        # lint, schema and type checks, build, typecheck, unit tests, import direction, bundle sizes (loader at most 5 KB gzipped, main widget bundle at most 314 KiB gzipped, npm entry at most 320 KiB gzipped, dist/chunks at most 8.1 MiB with no chunk over 1.65 MiB)
 bun run test:browser  # the host-fixture leak test in Chromium (local only, not in CI)
 bun run capture <dir> # 360 and 1440 px, light and dark, widget open
 ```
 
-- The npm tarball ships `dist/index.js` and `dist/types` only (`files`). `loader.js`, the hashed
+- The npm tarball ships `dist/index.js`, its lazy chunks `dist/chunks/*.js` (the npm entry is built with splitting: the editor, the requests view and the markdown renderer load on first use; budget in `scripts/check-size.ts`, #211) and `dist/types` only (`files`). `loader.js`, the hashed
   bundle and `manifest.json` are the hosted artifacts the UI serves, not part of the npm package.
 - `sideEffects: true`: importing the entry registers `<pulsarix-widget>`.
 - **The icon sheet** (`dist/icons/duotone.svg`) is cut at build time from a licensed Font Awesome Pro

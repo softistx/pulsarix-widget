@@ -5,7 +5,9 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { createRef } from "react";
 import { MESSAGES } from "../../../core/messages";
 import type { Entry } from "../../files/hooks/use-attachments";
@@ -16,7 +18,11 @@ afterEach(cleanup);
 const png = (name: string) =>
   new File([new Uint8Array(10)], name, { type: "image/png" });
 
-function show(items: Entry[], canCapture = true) {
+function show(
+  items: Entry[],
+  canCapture = true,
+  onMaskText: (value: boolean) => void = () => {},
+) {
   render(
     <AttachmentsControl
       messages={MESSAGES.en}
@@ -29,7 +35,7 @@ function show(items: Entry[], canCapture = true) {
       busy={false}
       notice={null}
       maskText={false}
-      onMaskText={() => {}}
+      onMaskText={onMaskText}
       onCapture={() => {}}
       onDrop={() => {}}
       onRemove={() => {}}
@@ -59,28 +65,63 @@ describe("the names of the edit buttons", () => {
         refusal: "Too big",
       },
     ]);
-    expect(screen.getByText("Captured on https://a.test/x")).toBeTruthy();
+    expect(screen.getByText("Captured on a.test")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Edit/ })).toBeNull();
   });
 });
 
-describe("the two sections", () => {
-  test("captures sit under Screenshot and uploads under Attachments", () => {
+describe("the one attachments section", () => {
+  test("captures and uploads sit together in one list under Attachments", () => {
     show([
       { id: "a", file: png("one.png"), pageUrl: "https://a.test/x" },
       { id: "b", file: png("photo.png") },
     ]);
-    const shot = screen.getByTestId("capture-section");
     const files = screen.getByRole("group", { name: MESSAGES.en.files.label });
-    expect(shot?.textContent).toContain("Captured on https://a.test/x");
-    expect(shot?.textContent).not.toContain("photo.png");
+    expect(files.textContent).toContain("Captured on a.test");
     expect(files.textContent).toContain("photo.png");
-    expect(files.textContent).not.toContain("one.png");
+    expect(screen.queryByTestId("capture-section")).toBeNull();
   });
 
-  test("without capture support and no capture, only Attachments is shown", () => {
+  test("one Attach button opens a menu of Capture this page and Upload a file", async () => {
+    show([]);
+    const files = screen.getByRole("group", { name: MESSAGES.en.files.label });
+    expect(within(files).getAllByRole("button")).toHaveLength(1);
+    await userEvent.click(
+      within(files).getByRole("button", {
+        name: MESSAGES.en.screenshot.attach,
+      }),
+    );
+    expect(
+      await screen.findByRole("menuitem", { name: MESSAGES.en.screenshot.add }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("menuitem", { name: MESSAGES.en.screenshot.upload }),
+    ).toBeTruthy();
+    expect(screen.queryByText("Screenshot")).toBeNull();
+    expect(screen.queryByRole("switch")).toBeNull();
+  });
+
+  test("the mask option is a checkable row of the menu and keeps it open", async () => {
+    const onMaskText = mock(() => {});
+    show([], true, onMaskText);
+    await userEvent.click(
+      screen.getByRole("button", { name: MESSAGES.en.screenshot.attach }),
+    );
+    const row = await screen.findByRole("menuitemcheckbox", {
+      name: new RegExp(MESSAGES.en.screenshot.maskText),
+    });
+    expect(row.getAttribute("aria-checked")).toBe("false");
+    await userEvent.click(row);
+    expect(onMaskText).toHaveBeenCalledWith(true);
+    expect(screen.queryByRole("menuitemcheckbox")).toBeTruthy();
+  });
+
+  test("without capture support the Attach button picks a file, with no menu nor mask switch", () => {
     show([], false);
-    expect(screen.queryByText(MESSAGES.en.screenshot.sectionTitle)).toBeNull();
+    expect(
+      screen.getByRole("button", { name: MESSAGES.en.screenshot.attach }),
+    ).toBeTruthy();
+    expect(screen.queryByText(MESSAGES.en.screenshot.maskText)).toBeNull();
     expect(
       screen.getByRole("group", { name: MESSAGES.en.files.label }),
     ).toBeTruthy();

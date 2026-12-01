@@ -22,7 +22,7 @@ import { MESSAGES } from "../../../core/messages";
 setDefaultTimeout(30_000);
 
 // The editor needs a canvas and happy-dom cannot capture the screen: a stub capture and a stub
-// editor hand the flow a screenshot file by a click on "Capture this page", then "stub-shot".
+// editor hand the flow a screenshot file by a click on Attach, then "Capture this page", then "stub-shot".
 // `mock.module` is process-wide and survives the file: keep the real modules to put them back.
 const realCapture = { ...(await import("../../screenshot/model/capture")) };
 const realEditor = {
@@ -46,8 +46,9 @@ mock.module("../../screenshot/components/editor-host", () => ({
   EditorHost: StubEditor,
 }));
 const shoot = async (user: ReturnType<typeof userEvent.setup>) => {
+  await user.click(await screen.findByRole("button", { name: "Attach" }));
   await user.click(
-    await screen.findByRole("button", { name: "Capture this page" }),
+    await screen.findByRole("menuitem", { name: "Capture this page" }),
   );
   await user.click(await screen.findByText("stub-shot"));
 };
@@ -210,9 +211,7 @@ describe("a widgetConfig without `attachments` (an older API)", () => {
     configAttachments = undefined;
     const { user } = setup();
     await waitFor(() => expect(fileInput()).toBeNull());
-    expect(
-      screen.queryByRole("button", { name: "Capture this page" }),
-    ).toBeNull();
+    expect(screen.queryByRole("button", { name: "Attach" })).toBeNull();
     await send(user);
     await screen.findByText(MESSAGES.en.done.noTracking);
     expect(declared).toEqual([]);
@@ -227,9 +226,7 @@ describe("a failed widgetConfig read", () => {
     expect(fileInput()).toBeNull();
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(fileInput()).toBeNull();
-    expect(
-      screen.queryByRole("button", { name: "Capture this page" }),
-    ).toBeNull();
+    expect(screen.queryByRole("button", { name: "Attach" })).toBeNull();
     await send(user);
     await screen.findByText(MESSAGES.en.done.noTracking);
     expect(declared).toEqual([]);
@@ -329,7 +326,7 @@ describe("the screenshot upload path", () => {
       expiresAt: "2026-11-16T12:00:00Z",
     });
     const { user, onSubmitted } = setup();
-    await screen.findByRole("button", { name: "Capture this page" });
+    await screen.findByRole("button", { name: "Attach" });
     await user.upload(fileInput() as HTMLInputElement, [
       new File([new Uint8Array(100)], "a.png", { type: "image/png" }),
     ]);
@@ -390,7 +387,9 @@ describe("the editor opens on capture and upload, and each capture keeps its pag
     const { user, onSubmitted } = setup();
     await shoot(user);
     expect(
-      await screen.findByText(`Captured on ${here}`, { exact: false }),
+      await screen.findByText(`Captured on ${new URL(here).host}`, {
+        exact: false,
+      }),
     ).toBeTruthy();
     await send(user);
     await waitFor(() => expect(onSubmitted).toHaveBeenCalledTimes(1));
@@ -409,7 +408,7 @@ describe("the editor opens on capture and upload, and each capture keeps its pag
 
   test("an uploaded image opens the editor, and Edit is offered on it", async () => {
     const { user } = setup();
-    await screen.findByRole("button", { name: "Capture this page" });
+    await screen.findByRole("button", { name: "Attach" });
     await user.upload(fileInput() as HTMLInputElement, [
       new File([new Uint8Array(100)], "a.png", { type: "image/png" }),
     ]);
@@ -433,8 +432,9 @@ describe("the editor opens on capture and upload, and each capture keeps its pag
   test("three more captures fit beside the first, the next one is refused with the count notice", async () => {
     const { user } = setup();
     for (let n = 0; n < 4; n++) await shoot(user);
+    await user.click(await screen.findByRole("button", { name: "Attach" }));
     await user.click(
-      await screen.findByRole("button", { name: "Capture this page" }),
+      await screen.findByRole("menuitem", { name: "Capture this page" }),
     );
     expect(
       await screen.findByText("A report takes 3 files at most."),

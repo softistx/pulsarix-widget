@@ -8,6 +8,7 @@ import {
 } from "@softistx/material/embed";
 import type { ReactNode, Ref } from "react";
 import type { Control } from "react-hook-form";
+import { useHasIcons } from "../../../core/icon-sheets";
 import type { Messages } from "../../../core/messages";
 import {
   DESCRIPTION_MAX,
@@ -35,6 +36,8 @@ function ChoiceCards({
 }: FieldsProps & { name: "type" | "impact" }) {
   const labels: Record<string, string> = messages.choices[name];
   const hints: Record<string, string> = messages.choiceHints[name];
+  // No icon sheet: the cards carry no icon, so none reserves an empty slot.
+  const icons = useHasIcons();
   return (
     <FormCell span="full">
       <ChoiceCardGroupFormField
@@ -48,7 +51,7 @@ function ChoiceCards({
           value,
           title,
           description: hints[value],
-          icon: CHOICE_ICONS[value],
+          icon: icons ? CHOICE_ICONS[value] : undefined,
         }))}
       />
     </FormCell>
@@ -87,20 +90,23 @@ export function Section({
   );
 }
 
-/** The whole report, in the order it is told: title, description, type, impact, then the e-mail. */
+/** The report, in the order it is told: title and description, then the type and impact, then the attachments, then the e-mail. */
 export function ReportFields({ messages, control }: FieldsProps) {
   return (
-    <Section title={messages.fields.details} columns={2}>
-      <FormCell span="full">
-        <TextFormField
-          control={control}
-          name="title"
-          label={messages.fields.title}
-          helperText={messages.fields.titleHint}
-          maxLength={TITLE_MAX}
-          autoComplete="off"
-          required
-        />
+    <Section title={messages.fields.details} columns={3}>
+      {/* No single-line field pairs with the title: it takes two of three columns, on the choice cards' column line. */}
+      <FormCell span={2}>
+        <div>
+          <TextFormField
+            control={control}
+            name="title"
+            label={messages.fields.title}
+            helperText={messages.fields.titleHint}
+            maxLength={TITLE_MAX}
+            autoComplete="off"
+            required
+          />
+        </div>
       </FormCell>
       <FormCell span="full">
         <TextareaFormField
@@ -114,13 +120,21 @@ export function ReportFields({ messages, control }: FieldsProps) {
           required
         />
       </FormCell>
+    </Section>
+  );
+}
+
+/** The last section of an anonymous report: the optional e-mail, with its privacy line. */
+/** The optional type and impact, right under the description: each on a full row of three cards. */
+export function KindFields({ messages, control }: FieldsProps) {
+  return (
+    <Section title={messages.fields.kind} columns={2}>
       <ChoiceCards name="type" messages={messages} control={control} />
       <ChoiceCards name="impact" messages={messages} control={control} />
     </Section>
   );
 }
 
-/** The last section of an anonymous report: the optional e-mail, with its privacy line. */
 export function ContactFields({
   messages,
   control,

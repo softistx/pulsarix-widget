@@ -52,6 +52,28 @@ const topOfRatio = (ratio: number) => topFor(ratio, window.innerHeight);
 const launcherBox = () =>
   document.querySelector<HTMLElement>("[data-launcher]") as HTMLElement;
 
+describe("a modal of the host page", () => {
+  test("hides the tab while an aria-modal element is present, not for a non-modal dialog", async () => {
+    renderApp(false);
+    await screen.findByRole("button", { name: MESSAGES.en.launcher });
+    expect(launcherBox().hidden).toBe(false);
+    const modal = document.createElement("div");
+    modal.setAttribute("aria-modal", "true");
+    document.body.append(modal);
+    await waitFor(() => expect(launcherBox().hidden).toBe(true));
+    modal.remove();
+    await waitFor(() => expect(launcherBox().hidden).toBe(false));
+    const dialog = document.createElement("dialog");
+    document.body.append(dialog);
+    expect(launcherBox().hidden).toBe(false);
+    // A dialog opened with show() (not showModal()) does not block the page: the tab stays.
+    dialog.setAttribute("open", "");
+    await new Promise((r) => setTimeout(r, 20));
+    expect(launcherBox().hidden).toBe(false);
+    dialog.remove();
+  });
+});
+
 describe("the launcher", () => {
   test("is visible while the dialog is closed", async () => {
     renderApp(false);
@@ -479,16 +501,13 @@ describe("the launcher's CSS", () => {
     expect(css).toMatch(/color: var\(--inverse-foreground\)/);
   });
 
-  test("on a phone (max 600 px) the tab is 24 x 44 px, no peek, a 16 px mark and no extra hit area", () => {
+  test("on a phone (max 600 px) the tab stays 44 x 44 px with no peek and no extra hit area", () => {
     const block = css.match(
       /@media \(max-width: 600px\) \{([\s\S]*?)\n\}\n/,
     )?.[1];
     expect(block).toBeDefined();
-    expect(block).toMatch(/--tab-w: 24px;/);
+    expect(block).not.toMatch(/--tab-w/);
     expect(block).toMatch(/--peek: 0px;/);
-    expect(block).toMatch(
-      /\.pulsarix-tab-face svg \{\s*width: 16px;\s*height: 16px;/,
-    );
     // The height is 44 px at every width.
     expect(css).toMatch(/\.pulsarix-tab \{[^}]*height: 44px/);
   });
