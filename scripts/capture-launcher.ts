@@ -14,7 +14,11 @@ import { serveFixture } from "./serve-fixture";
  * `behind`). Colours resolve through a canvas, so `color-mix` and `oklch` tokens read as sRGB.
  * Runs in the page.
  */
-const contrastOf = (el: Element | null, behind: string) => {
+const contrastOf = (
+  el: Element | null,
+  behind: string,
+  fallback = "#808080",
+) => {
   if (!el) return null;
   const ctx = document.createElement("canvas").getContext("2d", {
     willReadFrequently: true,
@@ -34,7 +38,8 @@ const contrastOf = (el: Element | null, behind: string) => {
   };
   const cs = getComputedStyle(el);
   const fill = rgba(cs.backgroundColor);
-  const back = rgba(behind);
+  let back = rgba(behind);
+  if (back[3] === 0) back = rgba(fallback); // a transparent `behind` falls back
   const bg = [0, 1, 2].map(
     (i) =>
       (fill[i] as number) * (fill[3] as number) +
@@ -263,7 +268,7 @@ try {
           menuBadge: contrastOf(
             root.querySelector('[role="menuitem"] [data-slot="badge"]'),
             getComputedStyle(root.querySelector('[role="menuitem"]') as Element)
-              .backgroundColor || "#808080",
+              .backgroundColor,
           ),
           secondary: icon
             ? getComputedStyle(icon).getPropertyValue("--fa-secondary-opacity")

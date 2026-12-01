@@ -87,11 +87,7 @@ export function LauncherMenu({
           ) : null}
           <span>{messages.myRequests}</span>
           {unread > 0 ? (
-            <Badge
-              variant="error"
-              className="pulsarix-unread"
-              aria-hidden="true"
-            >
+            <Badge variant="default" aria-hidden="true">
               {unread}
             </Badge>
           ) : null}
