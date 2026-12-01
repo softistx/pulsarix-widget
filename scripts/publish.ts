@@ -20,8 +20,8 @@ const pkg = (await Bun.file("package.json").json()) as {
 
 const token = process.env.NPM_TOKEN;
 
-// The package is private (softistx/plugins#233): an anonymous lookup answers 404 for a
-// version that exists, so the lookup carries the token.
+// The package is public, so the lookup works anonymously (a laptop dry-run needs no
+// token); the token is sent when present, which npmjs accepts.
 async function isPublished(): Promise<boolean> {
   const res = await fetch(
     `${REGISTRY}/${pkg.name.replace("/", "%2f")}/${pkg.version}`,
