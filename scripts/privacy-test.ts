@@ -56,7 +56,10 @@ const events = (page: Page) =>
 
 async function openList(page: Page, path: string) {
   await page.goto(`${base}${path}`);
-  await page.getByRole("button", { name: /Report a problem/ }).click();
+  // An identified reporter's edge tab opens a menu; "My requests" opens the dock on the list.
+  await page
+    .getByRole("button", { name: /^(Report a problem|Feedback and requests)/ })
+    .click();
   await page.getByRole("menuitem", { name: /My requests/ }).click();
   await page
     .getByRole("button", { name: /Open request: /i })
