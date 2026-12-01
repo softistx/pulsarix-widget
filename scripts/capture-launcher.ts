@@ -281,9 +281,19 @@ try {
           !!b && b.x >= 0 && b.x + b.w <= width && b.y >= 0,
           `the ${count} badge is inside the viewport at ${width} px`,
         );
+        // The phone tab is 24 px wide: there the bubble must overhang it on the content side.
         check(
-          !!b && !!t && b.x < t.x,
+          width > 600 || (!!b && !!t && b.x < t.x),
           `the ${count} badge overhangs the tab on the content side at ${width} px`,
+        );
+        check(
+          !!b && b.h >= 16 && b.w >= b.h && geometry.font === "11px",
+          `the ${count} badge is 11 px and at least as wide as high at ${width} px`,
+        );
+        const name = await tab(page).getAttribute("aria-label");
+        check(
+          !!name?.includes(String(count)),
+          `the tab's accessible name carries the count: "${name}"`,
         );
         await page.close();
       }

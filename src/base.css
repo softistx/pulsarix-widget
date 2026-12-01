@@ -80,13 +80,6 @@ progress::-moz-progress-bar {
     width: 16px;
     height: 16px;
   }
-  /* On the right edge the bubble's end would pass the viewport edge when it is wide ("12", "99+"):
-     anchor its end 4 px inside the tab instead, so it grows toward the content and is never clipped. */
-  .pulsarix-tab[data-side="right"]
-    [data-slot="count-badge"]
-    > span[aria-hidden="true"] {
-    inset-inline: auto 4px;
-  }
 }
 .pulsarix-tab[hidden] {
   display: none;
@@ -158,6 +151,22 @@ progress::-moz-progress-bar {
 /* Temporary, until @softistx/material#5669: the count bubble's ring is not drawn in a shadow root. */
 [data-slot="count-badge"] > span[aria-hidden="true"] {
   box-shadow: 0 0 0 2px var(--background);
+  /* Legible at a glance: 11 px semibold, as wide as it is high at least ("12", "99+" grow from there). */
+  font-size: 11px;
+  font-weight: 600;
+  min-width: 16px;
+}
+/* The bubble's end sits 4 px inside the tab's outer edge on the right (its start on the left): a long
+   count ("12", "99+") grows toward the content and is never clipped by the viewport, on a phone or not. */
+.pulsarix-tab[data-side="right"]
+  [data-slot="count-badge"]
+  > span[aria-hidden="true"] {
+  inset-inline: auto 4px;
+}
+.pulsarix-tab[data-side="left"]
+  [data-slot="count-badge"]
+  > span[aria-hidden="true"] {
+  inset-inline: 4px auto;
 }
 /* The label is a tooltip only: on the content side, after a short delay.
    Temporary, until @softistx/material#5670 (Tooltip in /embed). */
