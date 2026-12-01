@@ -176,10 +176,10 @@ export function AttachmentsControl({
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
-                    side="right"
+                    side="bottom"
                     sideOffset={8}
                     align="start"
-                    collisionPadding={8}
+                    collisionPadding={{ top: 8, right: 8, bottom: 88, left: 8 }}
                     aria-label={t.attach}
                   >
                     <DropdownMenuItem
