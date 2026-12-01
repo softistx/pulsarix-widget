@@ -19,6 +19,8 @@ export interface PulsarixOptions extends Omit<MountOptions, "identity"> {
   identity?: string | null | undefined;
   /** `false` hides the launcher, `true` shows it again; read at run time, never remounts. */
   launcherVisible?: boolean | undefined;
+  /** Called when the widget fails to load or mount (the error is also logged, without values). */
+  onError?: ((error: unknown) => void) | undefined;
 }
 
 /** What the live widget currently shows, to apply only real changes. */
@@ -56,14 +58,20 @@ export function usePulsarix(options: PulsarixOptions): WidgetHandle | null {
   useEffect(() => {
     let cancelled = false;
     let live: WidgetHandle | undefined;
-    import("./mount").then(({ mount }) => {
-      if (cancelled) return;
-      const { launcherVisible, ...rest } = latest.current;
-      live = mount({ ...rest, identity: rest.identity ?? undefined });
-      applied.current = snapshot(latest.current);
-      if (launcherVisible === false) live.setLauncherVisible(false);
-      setHandle(live);
-    });
+    import("./mount")
+      .then(({ mount }) => {
+        if (cancelled) return;
+        const { launcherVisible, onError: _onError, ...rest } = latest.current;
+        live = mount({ ...rest, identity: rest.identity ?? undefined });
+        applied.current = snapshot(latest.current);
+        if (launcherVisible === false) live.setLauncherVisible(false);
+        setHandle(live);
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        console.error("[pulsarix] the widget could not be loaded or mounted");
+        latest.current.onError?.(error);
+      });
     return () => {
       cancelled = true;
       live?.destroy();

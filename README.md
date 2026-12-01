@@ -129,15 +129,31 @@ import { PulsarixWidget } from "@softistx/pulsarix-widget/react";
 <PulsarixWidget
   projectKey="pk_live_xxx"
   apiBase="https://<pulsarix-host>"
-  identity={token} // signed on your server; null signs out
-  theme={mode}
-  locale={locale}
+  identity={token} // placeholder: the token your server signed for the signed-in user; null signs out
+  theme={mode} // placeholder: your app's resolved "light" | "dark" | "auto"
+  locale={locale} // placeholder: your app's language, "en" | "fr"
 />;
+```
+
+The hook returns the handle (`null` until mounted, and on the server):
+
+```tsx
+import { usePulsarix } from "@softistx/pulsarix-widget/react";
+
+function HelpMenu() {
+  const widget = usePulsarix({
+    projectKey: "pk_live_xxx",
+    apiBase: "https://<pulsarix-host>",
+    launcher: false, // your own button opens it
+    onError: (error) => reportToYourLogger(error), // placeholder logger
+  });
+  return <button onClick={() => widget?.open()}>Report a problem</button>;
+}
 ```
 
 `react` is an optional peer dependency. `<PulsarixWidget>` (and `usePulsarix(options)`, which returns the
 handle) mounts once in an effect, unmounts on cleanup, works under `StrictMode` and server rendering, and
-applies a change of `theme`, `locale`, `metadata`, `identity` or `launcherVisible` to the live widget
+calls `onError` when the widget fails to load, and applies a change of `theme`, `locale`, `metadata`, `identity` or `launcherVisible` to the live widget
 without remounting; only a new `projectKey` or `apiBase` remounts. Full example: `docs/integration.md`,
 "React Router".
 

@@ -248,7 +248,14 @@ Only the `projectKey` and the `apiBase` go to the page; the identity secret stay
 
 `identity` set to `null` (or left out) signs the reporter out. `<PulsarixWidget onReady={(handle) => ...} />`
 reports the handle (`open()`, `on()`, `holdLauncher()`, ...), and `usePulsarix(options)` is the same
-binding as a hook that returns the handle, or `null` until the widget is mounted and on the server.
+binding as a hook that returns the handle, or `null` until the widget is mounted and on the server:
+
+```tsx
+const widget = usePulsarix({ projectKey, apiBase, launcher: false });
+// <button onClick={() => widget?.open()}>Report a problem</button>
+```
+
+`onError(error)` is called when the widget fails to load or mount (the failure is also logged, without values).
 It is safe in `StrictMode` (the double effect ends with one widget). One widget per page, as for `mount()`.
 
 ### React Router (loader, without the component)

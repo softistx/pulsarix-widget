@@ -16,6 +16,8 @@ const NPM_ENTRY_BUDGET = 320 * 1024;
 /** The lazy chunks the npm package ships: the biggest one, and all of them together (raw bytes). */
 const NPM_CHUNK_BUDGET = 1.65 * 1024 * 1024;
 const NPM_CHUNKS_TOTAL_BUDGET = 8.1 * 1024 * 1024;
+// React binding (dist/react.js): a thin wrapper. A bundled React or widget copy would blow this.
+const REACT_BUDGET = 2 * 1024;
 const root = join(import.meta.dir, "..", "dist");
 
 const loader = await Bun.file(join(root, "loader.js")).bytes();
@@ -51,6 +53,14 @@ for (const chunk of manifest.chunks ?? []) {
   console.log(
     `${chunk} ${(bytes.length / 1024).toFixed(0)} KB, ${(gzipSync(bytes).length / 1024).toFixed(0)} KB gzipped (informational)`,
   );
+}
+const reactGz = gzipSync(await Bun.file(join(root, "react.js")).bytes(), {
+  level: 9,
+}).length;
+console.log(`react.js ${reactGz} B gzipped (budget ${REACT_BUDGET} B)`);
+if (reactGz > REACT_BUDGET) {
+  console.error("the React binding is over its gzipped budget");
+  process.exit(1);
 }
 if (gz > LOADER_BUDGET) {
   console.error("the loader is over its gzipped budget");
