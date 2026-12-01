@@ -22,7 +22,7 @@ export interface Messages {
   /** The report dialog's Cancel. */
   cancel: string;
   screenshot: {
-    /** The capture section's title and its one line. */
+    /** The capture and upload actions. */
     add: string;
     upload: string;
     maskText: string;
