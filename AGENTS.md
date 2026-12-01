@@ -43,9 +43,11 @@ follow yet, the rule is the target and names its slice (tracking issue #134).
   opens the dialog; breaking in 0.7: `position`, `offset` and `--pulsarix-launcher-*` are gone, see the README
   migration). The `launcher` values `auto|pill|icon` are still parsed and give the tab; an identified reporter's tab opens a
   menu (report, My requests with its unread badge), each item one view, never tabs; the report is one
-  unsplit form (no tabs, no steps) with titled groups: a "Screenshot" / "Capture d'écran" section (its mask
-  switch, the capture button and its pictures) and a separate "Pièces jointes" / "Attachments" section (a drop zone and the
-  file list). A capture and an uploaded image both open
+  unsplit form (no tabs, no steps) with titled groups, the last being one "Attachments" / "Pièces jointes" section
+  (owner rule, #205): "Capture this page" and "Upload a file" side by side, the capture's mask switch under them, and one list
+  of captures and files together (the section also takes dropped files). The launcher hides while the host page shows a modal
+  (`aria-modal="true"` or an open `<dialog>`, #210), and a menu item or choice card carries no icon (so no empty slot) when
+  the icon sheet has no base to load from (#212). A capture and an uploaded image both open
   straight in the editor (Cancel keeps the raw file), every image has an "Edit" button, and each capture
   stores the page it was taken on (`pageUrl`, shown as "Captured on ...", sent as the report's `pageUrl`
   for the first and as `capture-N-page` metadata for each). The editor is wrapped by
@@ -95,12 +97,12 @@ follow yet, the rule is the target and names its slice (tracking issue #134).
 ## Develop
 
 ```sh
-bun run verify        # lint, schema and type checks, build, typecheck, unit tests, import direction, bundle sizes (loader at most 5 KB gzipped, main widget bundle at most 314 KiB gzipped)
+bun run verify        # lint, schema and type checks, build, typecheck, unit tests, import direction, bundle sizes (loader at most 5 KB gzipped, main widget bundle at most 314 KiB gzipped, npm entry at most 320 KiB gzipped)
 bun run test:browser  # the host-fixture leak test in Chromium (local only, not in CI)
 bun run capture <dir> # 360 and 1440 px, light and dark, widget open
 ```
 
-- The npm tarball ships `dist/index.js` and `dist/types` only (`files`). `loader.js`, the hashed
+- The npm tarball ships `dist/index.js`, its lazy chunks `dist/chunks/*.js` (the npm entry is built with splitting: the editor, the requests view and the markdown renderer load on first use; budget in `scripts/check-size.ts`, #211) and `dist/types` only (`files`). `loader.js`, the hashed
   bundle and `manifest.json` are the hosted artifacts the UI serves, not part of the npm package.
 - `sideEffects: true`: importing the entry registers `<pulsarix-widget>`.
 - **The icon sheet** (`dist/icons/duotone.svg`) is cut at build time from a licensed Font Awesome Pro

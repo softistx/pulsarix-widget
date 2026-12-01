@@ -8,6 +8,7 @@ import {
 } from "@softistx/material/embed";
 import type { ReactNode, Ref } from "react";
 import type { Control } from "react-hook-form";
+import { useHasIcons } from "../../../core/icon-sheets";
 import type { Messages } from "../../../core/messages";
 import {
   DESCRIPTION_MAX,
@@ -35,6 +36,8 @@ function ChoiceCards({
 }: FieldsProps & { name: "type" | "impact" }) {
   const labels: Record<string, string> = messages.choices[name];
   const hints: Record<string, string> = messages.choiceHints[name];
+  // No icon sheet: the cards carry no icon, so none reserves an empty slot.
+  const icons = useHasIcons();
   return (
     <FormCell span="full">
       <ChoiceCardGroupFormField
@@ -48,7 +51,7 @@ function ChoiceCards({
           value,
           title,
           description: hints[value],
-          icon: CHOICE_ICONS[value],
+          icon: icons ? CHOICE_ICONS[value] : undefined,
         }))}
       />
     </FormCell>

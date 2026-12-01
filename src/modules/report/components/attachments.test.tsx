@@ -5,6 +5,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { createRef } from "react";
 import { MESSAGES } from "../../../core/messages";
@@ -64,23 +65,38 @@ describe("the names of the edit buttons", () => {
   });
 });
 
-describe("the two sections", () => {
-  test("captures sit under Screenshot and uploads under Attachments", () => {
+describe("the one attachments section", () => {
+  test("captures and uploads sit together in one list under Attachments", () => {
     show([
       { id: "a", file: png("one.png"), pageUrl: "https://a.test/x" },
       { id: "b", file: png("photo.png") },
     ]);
-    const shot = screen.getByTestId("capture-section");
     const files = screen.getByRole("group", { name: MESSAGES.en.files.label });
-    expect(shot?.textContent).toContain("Captured on https://a.test/x");
-    expect(shot?.textContent).not.toContain("photo.png");
+    expect(files.textContent).toContain("Captured on https://a.test/x");
     expect(files.textContent).toContain("photo.png");
-    expect(files.textContent).not.toContain("one.png");
+    expect(screen.queryByTestId("capture-section")).toBeNull();
   });
 
-  test("without capture support and no capture, only Attachments is shown", () => {
+  test("Capture this page and Upload a file are two actions of that section", () => {
+    show([]);
+    const files = screen.getByRole("group", { name: MESSAGES.en.files.label });
+    expect(
+      within(files).getByRole("button", { name: MESSAGES.en.screenshot.add }),
+    ).toBeTruthy();
+    expect(
+      within(files).getByRole("button", {
+        name: MESSAGES.en.screenshot.upload,
+      }),
+    ).toBeTruthy();
+    expect(screen.queryByText("Screenshot")).toBeNull();
+  });
+
+  test("without capture support there is no capture action nor mask switch", () => {
     show([], false);
-    expect(screen.queryByText(MESSAGES.en.screenshot.sectionTitle)).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: MESSAGES.en.screenshot.add }),
+    ).toBeNull();
+    expect(screen.queryByText(MESSAGES.en.screenshot.maskText)).toBeNull();
     expect(
       screen.getByRole("group", { name: MESSAGES.en.files.label }),
     ).toBeTruthy();

@@ -52,6 +52,27 @@ const topOfRatio = (ratio: number) => topFor(ratio, window.innerHeight);
 const launcherBox = () =>
   document.querySelector<HTMLElement>("[data-launcher]") as HTMLElement;
 
+describe("a modal of the host page", () => {
+  test("hides the tab while an aria-modal element or an open dialog is present", async () => {
+    renderApp(false);
+    await screen.findByRole("button", { name: MESSAGES.en.launcher });
+    expect(launcherBox().hidden).toBe(false);
+    const modal = document.createElement("div");
+    modal.setAttribute("aria-modal", "true");
+    document.body.append(modal);
+    await waitFor(() => expect(launcherBox().hidden).toBe(true));
+    modal.remove();
+    await waitFor(() => expect(launcherBox().hidden).toBe(false));
+    const dialog = document.createElement("dialog");
+    document.body.append(dialog);
+    expect(launcherBox().hidden).toBe(false);
+    dialog.setAttribute("open", "");
+    await waitFor(() => expect(launcherBox().hidden).toBe(true));
+    dialog.remove();
+    await waitFor(() => expect(launcherBox().hidden).toBe(false));
+  });
+});
+
 describe("the launcher", () => {
   test("is visible while the dialog is closed", async () => {
     renderApp(false);

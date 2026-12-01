@@ -79,11 +79,12 @@ function ItemRows({
 }
 
 /**
- * The report's attachments, in two titled sections: "Screenshot" (the capture, its mask switch
- * and its kept pictures) and "Attachments" (the drop zone of `@softistx/material/files/drop` and
- * the uploaded files). Files can also be dropped on the attachments section (the i18n provider
- * gives the overlay the widget's locale, `initialLanguage` keeps it from reading the host's
- * `localStorage`).
+ * The report's attachments, in ONE titled section: a row of two actions, "Capture this page" and
+ * "Upload a file" (the hidden input below takes both a pick and a drop), the capture's mask
+ * switch when capture is possible, and one list holding the captures and the uploaded files
+ * together, in the order they were added. Files can also be dropped on the section (the i18n
+ * provider gives the overlay the widget's locale, `initialLanguage` keeps it from reading the
+ * host's `localStorage`).
  */
 export function AttachmentsControl({
   messages,
@@ -104,10 +105,8 @@ export function AttachmentsControl({
 }: AttachmentsControlProps) {
   const t = messages.screenshot;
   const input = useRef<HTMLInputElement>(null);
-  const captures = items.filter((i) => i.pageUrl !== undefined);
-  const uploads = items.filter((i) => i.pageUrl === undefined);
   const remove = locked ? undefined : onRemove;
-  const uploadList = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const scrollToRefused = useRef(false);
   const drop = (accepted: File[], refused: DropRefusal[]) => {
     scrollToRefused.current = refused.length > 0;
@@ -119,132 +118,116 @@ export function AttachmentsControl({
     scrollToRefused.current = false;
     const reason = items.find((i) => i.refusal)?.refusal;
     if (!reason) return;
-    const row = [...(uploadList.current?.querySelectorAll("*") ?? [])].find(
+    const row = [...(list.current?.querySelectorAll("*") ?? [])].find(
       (el) => el.textContent === reason,
     );
     row?.scrollIntoView?.({ block: "nearest" });
   }, [items]);
   return (
-    // Fragment: the sections stay direct children of the form's grid, so the rule between two
-    // sections is drawn. The focus target is the first section shown.
-    <>
-      {canCapture || captures.length > 0 ? (
-        <Section
-          title={t.sectionTitle}
-          description={t.sectionHint}
-          data-testid="capture-section"
-          ref={region}
-          tabIndex={-1}
-          body="stack"
-          className="outline-none"
+    // The section is a direct child of the form's grid, so the rule above it is drawn. It is the
+    // focus target when the editor closes.
+    <Section
+      title={messages.files.label}
+      description={messages.files.sectionHint}
+      role="group"
+      data-testid="files-section"
+      ref={region}
+      tabIndex={-1}
+      body="stack"
+      className="outline-none"
+    >
+      <I18nProvider
+        key={locale}
+        initialLanguage={locale}
+        supportedLanguages={["en", "fr"]}
+        defaultLanguage={locale}
+      >
+        <DropOverlay
+          disabled={locked}
+          accept={ACCEPTED_TYPES}
+          maxSize={MAX_FILE_BYTES}
+          title={messages.files.dropTitle}
+          description={messages.files.hint}
+          onDrop={drop}
+          className="grid gap-3"
         >
+          <input
+            ref={input}
+            type="file"
+            multiple
+            hidden
+            accept={ACCEPTED_TYPES.join(",")}
+            data-testid="attachments-input"
+            onChange={(event) => {
+              const files = [...(event.currentTarget.files ?? [])];
+              event.currentTarget.value = "";
+              // The same rules as a drop: a refused file is shown with its reason.
+              if (files.length) {
+                const { accepted, refused } = filterFiles(files, {
+                  accept: ACCEPTED_TYPES,
+                  maxSize: MAX_FILE_BYTES,
+                });
+                drop(accepted, refused);
+              }
+            }}
+          />
           <FormCell span="full">
             <div className="grid justify-items-start gap-3">
-              <SwitchField
-                variant="plain"
-                checked={maskText}
-                disabled={busy || locked}
-                onCheckedChange={(checked) => onMaskText(checked === true)}
-                label={t.maskText}
-                helperText={t.maskTextHint}
-              />
-              <Button
-                type="button"
-                variant="tonal"
-                disabled={locked || busy}
-                onClick={onCapture}
-              >
-                <Icon name="camera" aria-hidden="true" />
-                {t.add}
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                {canCapture ? (
+                  <Button
+                    type="button"
+                    variant="tonal"
+                    disabled={locked || busy}
+                    onClick={onCapture}
+                  >
+                    <Icon name="camera" aria-hidden="true" />
+                    {t.add}
+                  </Button>
+                ) : null}
+                <Button
+                  type="button"
+                  variant="tonal"
+                  disabled={locked}
+                  onClick={() => input.current?.click()}
+                >
+                  {t.upload}
+                </Button>
+              </div>
+              <p className="text-muted-foreground text-sm">
+                {messages.files.hint}
+              </p>
+              {canCapture ? (
+                <SwitchField
+                  variant="plain"
+                  checked={maskText}
+                  disabled={busy || locked}
+                  onCheckedChange={(checked) => onMaskText(checked === true)}
+                  label={t.maskText}
+                  helperText={t.maskTextHint}
+                />
+              ) : null}
             </div>
           </FormCell>
           <PaneStatus messages={messages} busy={busy} notice={notice} />
-          {captures.length > 0 ? (
-            <div className="grid gap-4">
-              <ItemRows
-                messages={messages}
-                items={captures}
-                all={items}
-                disabled={locked || busy}
-                onRemove={remove}
-                onEdit={onEdit}
-              />
-            </div>
-          ) : null}
-        </Section>
-      ) : null}
-      <Section
-        title={messages.files.label}
-        description={messages.files.sectionHint}
-        role="group"
-        data-testid="files-section"
-        body="stack"
-        ref={canCapture || captures.length > 0 ? undefined : region}
-        tabIndex={canCapture || captures.length > 0 ? undefined : -1}
-        className="outline-none"
-      >
-        <I18nProvider
-          key={locale}
-          initialLanguage={locale}
-          supportedLanguages={["en", "fr"]}
-          defaultLanguage={locale}
-        >
-          <DropOverlay
-            disabled={locked}
-            accept={ACCEPTED_TYPES}
-            maxSize={MAX_FILE_BYTES}
-            title={messages.files.dropTitle}
-            description={messages.files.hint}
-            onDrop={drop}
-            zone
-            zoneLayout="full"
-            zoneTitle={messages.files.dropTitle}
-            browseLabel={t.upload}
-            className="grid gap-3"
-          >
-            <input
-              ref={input}
-              type="file"
-              multiple
-              hidden
-              accept={ACCEPTED_TYPES.join(",")}
-              data-testid="attachments-input"
-              onChange={(event) => {
-                const files = [...(event.currentTarget.files ?? [])];
-                event.currentTarget.value = "";
-                // The same rules as a drop: a refused file is shown with its reason.
-                if (files.length) {
-                  const { accepted, refused } = filterFiles(files, {
-                    accept: ACCEPTED_TYPES,
-                    maxSize: MAX_FILE_BYTES,
-                  });
-                  drop(accepted, refused);
-                }
-              }}
+          <div ref={list} className="grid gap-4">
+            <ItemRows
+              messages={messages}
+              items={items}
+              all={items}
+              disabled={locked || busy}
+              onRemove={remove}
+              onEdit={onEdit}
             />
-            {!canCapture ? (
-              <PaneStatus messages={messages} busy={busy} notice={notice} />
-            ) : null}
-            <div ref={uploadList} className="grid gap-4">
-              <ItemRows
-                messages={messages}
-                items={uploads}
-                all={items}
-                disabled={locked || busy}
-                onRemove={remove}
-                onEdit={onEdit}
-              />
-            </div>
-            {overTotal ? (
-              <Alert
-                variant="warning"
-                description={messages.files.totalBlocked}
-              />
-            ) : null}
-          </DropOverlay>
-        </I18nProvider>
-      </Section>
-    </>
+          </div>
+          {overTotal ? (
+            <Alert
+              variant="warning"
+              description={messages.files.totalBlocked}
+            />
+          ) : null}
+        </DropOverlay>
+      </I18nProvider>
+    </Section>
   );
 }

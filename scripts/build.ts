@@ -7,7 +7,7 @@
  *      The editor's stylesheet (material's image-editor.css) becomes src/generated/editor-css.ts,
  *      imported only by the lazy editor chunk.
  *   2. Bun bundles the custom element to a hashed ESM file, dist/widget.<hash>.js, with its lazy
- *      chunks (dist/<name>.<hash>.js, listed in the manifest); dist/index.js is an unsplit copy for npm.
+ *      chunks (dist/<name>.<hash>.js, listed in the manifest); dist/index.js plus dist/chunks/ is the split copy for npm.
  *   3. tsc emits the declarations of the npm entry to dist/types.
  *   4. Bun bundles the server helper (src/server.ts) to dist/server.js, apart from the widget.
  *   5. dist/icons/duotone.svg: the icons of src/core/icons.ts cut from the licensed full sheet
@@ -102,16 +102,21 @@ async function build() {
     .filter((o) => o.kind === "chunk")
     .map((o) => o.path.split("/").pop() as string)
     .sort();
-  // The npm entry is one self-contained file (the package ships `dist/index.js` alone), so it is
-  // a second, unsplit bundle under a stable name.
+  // The npm entry is a second, split bundle under a stable name: `dist/index.js` holds the widget
+  // and imports its heavy parts (chat markdown, diagrams, the image editor, requests) on first use
+  // from `dist/chunks/`, which the package ships beside it.
   const single = await Bun.build({
     entrypoints: [join(root, "src/index.ts")],
     outdir: dist,
     target: "browser",
     format: "esm",
     minify: true,
-    splitting: false,
-    naming: "index.js",
+    splitting: true,
+    naming: {
+      entry: "index.js",
+      chunk: "chunks/[name].[hash].[ext]",
+      asset: "chunks/[name].[hash].[ext]",
+    },
     define: { "process.env.NODE_ENV": '"production"' },
   });
   if (!single.success) throw new Error(single.logs.join("\n"));

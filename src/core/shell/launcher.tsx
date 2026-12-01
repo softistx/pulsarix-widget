@@ -7,6 +7,7 @@ import {
 } from "../../config";
 import type { Messages } from "../messages";
 import { LauncherMenu } from "./launcher-menu";
+import { useHostModalOpen } from "./use-host-modal";
 import { useLauncherMove } from "./use-launcher-move";
 
 /**
@@ -50,7 +51,8 @@ function PulseMark() {
  * badge). Escape and a click outside close the menu, and focus goes back to the tab.
  *
  * It is hidden, not unmounted, while the dialog is open, so focus can return to it on close.
- * `visible={false}` (the host's `setLauncherVisible`) hides it the same way, never the dialog.
+ * `visible={false}` (the host's `setLauncherVisible`) hides it the same way, never the dialog, and so
+ * does a modal of the host page (`aria-modal="true"` or an open `<dialog>`), which the tab must not cover.
  */
 export function Launcher({
   messages,
@@ -78,6 +80,7 @@ export function Launcher({
   onReport: () => void;
   onRequests: () => void;
 }) {
+  const hostModal = useHostModalOpen();
   const side: LauncherSide = placement.side;
   const menuId = useId();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -135,7 +138,7 @@ export function Launcher({
 
   return (
     <div
-      hidden={open || !visible}
+      hidden={open || !visible || hostModal}
       data-launcher="tab"
       data-side={side}
       data-dragging={move.dragging || undefined}

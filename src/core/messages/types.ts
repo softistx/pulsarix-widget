@@ -23,8 +23,6 @@ export interface Messages {
   cancel: string;
   screenshot: {
     /** The capture section's title and its one line. */
-    sectionTitle: string;
-    sectionHint: string;
     add: string;
     upload: string;
     maskText: string;

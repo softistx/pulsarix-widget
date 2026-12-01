@@ -77,6 +77,11 @@ const widget = mount({
 });
 ```
 
+The package is split for your bundler: `dist/index.js` (about 1.2 MB un-gzipped, 300 KB gzipped) holds the
+widget and imports the editor, the requests view and the markdown renderer (with its diagram engine) from
+`dist/chunks/` on first use, so your build emits them as lazy chunks and a host that never opens them
+never loads them. Nothing is fetched from the pulsarix host except the API calls and the icon sheet.
+
 The module is browser-only: in an SSR framework import it on the client, inside an effect:
 
 ```tsx
@@ -592,6 +597,8 @@ widget.setLauncherVisible(true);
 An open dialog is never hidden or closed by it, and `open()` still works while the launcher is hidden.
 With the script tag: `window.PulsarixWidget.setLauncherVisible(false)`. `launcher: false` still
 removes the launcher for good.
+
+The launcher also hides by itself while the host page shows a modal (an element with `aria-modal="true"` or an open `<dialog>`), and returns when it closes, so at 360 px it never covers a modal's edge. Nothing to call.
 
 ### Sticky bottom bars: `holdLauncher()`
 

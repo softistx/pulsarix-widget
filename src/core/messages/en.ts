@@ -17,8 +17,6 @@ export const EN: Messages = {
   myRequests: "My requests",
   cancel: "Cancel",
   screenshot: {
-    sectionTitle: "Screenshot",
-    sectionHint: "Show us what you see. You can annotate it.",
     add: "Capture this page",
     upload: "Upload a file",
     maskText: "Mask the text on the page",

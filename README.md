@@ -33,7 +33,9 @@ npm install @softistx/pulsarix-widget
 
 The `mount()` route below is for apps that install the package. Third-party sites use the
 script tag served by the pulsarix host and install nothing. The package has no dependencies and
-ships its own types. The bundle is about 1 MB un-gzipped (about 270 KB gzipped): React is inlined
+ships its own types. The npm entry `dist/index.js` is about 1.2 MB un-gzipped (about 300 KB gzipped,
+checked by a size budget); the heavy parts (the image editor, the markdown renderer and its diagram
+engine, the requests view) are separate files in `dist/chunks/`, imported on first use. React is inlined
 and isolated in the widget's shadow root, so it never clashes with the page's own React.
 
 ## Usage
@@ -112,6 +114,10 @@ const next = mount({
   locale: "fr",
 });
 ```
+
+The npm package is split: `dist/index.js` imports its heavy parts from `dist/chunks/` on first use
+(the editor on the first capture, the requests view, the markdown renderer when a thread opens), so
+your bundler emits them as lazy chunks and a page that never opens them never loads them.
 
 A script-tag loader and an npm import are two separate instances: use one route per page.
 
@@ -194,7 +200,7 @@ viewport, also when the window is resized. A drag never opens the dialog.
 
 `false` removes the tab (`"auto"`, `"pill"` and `"icon"` are still read and give the default tab). With the
 launcher removed or held hidden, an identified reporter has no way to the requests list: keep it visible for them.
-`setLauncherVisible(false)` hides only the launcher, never an open dialog, and `holdLauncher()` hides it the same way while a host's own sticky bar is up (ref-counted, call the returned function to release); with the script tag it is
+`setLauncherVisible(false)` hides only the launcher, never an open dialog, and `holdLauncher()` hides it the same way while a host's own sticky bar is up (ref-counted, call the returned function to release). It also hides by itself while the host page shows a modal (an element with `aria-modal="true"` or an open `<dialog>`) and shows again once it closes, so the tab never covers a modal's edge; with the script tag it is
 `window.PulsarixWidget.setLauncherVisible(false)`. Details and examples:
 [docs/integration.md](docs/integration.md).
 
@@ -364,13 +370,14 @@ With the npm route, call `widget.identify(token)` on the handle `mount()` return
 ## Screenshots
 
 A report can carry one optional screenshot, never taken without a click (and a per-report
-choice). The form has a "Screenshot" section and a separate "Attachments" section:
+choice). The form has one "Attachments" section that holds both ways to add a picture or a file, with
+one list under them:
 
-- **Capture this page** (Screenshot section): the browser's screen capture (`getDisplayMedia`). The widget hides itself
+- **Capture this page** (an action of the Attachments section): the browser's screen capture (`getDisplayMedia`). The widget hides itself
   (`visibility`, not unmount, so the form keeps its text) while the frame is grabbed, then shows
   itself again. Not offered on a phone, without the API, or under a Permissions-Policy that blocks
   `display-capture`.
-- **Upload a file** (Attachments section, a drop zone with a Browse button): always offered, and the only choice where capture is unavailable or was
+- **Upload a file** (beside it; the section also takes dropped files): always offered, and the only choice where capture is unavailable or was
   refused. PNG, JPEG, WebP or PDF. An uploaded image opens in the same editor as a capture (a PDF is
   a plain attachment).
 - **Mask the text on the page** (off by default; `data-mask-text="true"`, or `maskText: true` in `init` / `mount`, turns it on when the dialog opens): covers the
@@ -410,7 +417,7 @@ widget.on("pulsarix:error", (event) => console.warn(event.detail.code));
 ## Attached files
 
 Besides the screenshot, a reporter can attach up to 3 files (PNG, JPEG, WebP or PDF, 5 MB each,
-12 MB for the report, screenshot included) by dropping them on the Attachments zone or with "Upload a file". The
+12 MB for the report, screenshot included) by dropping them on the Attachments section or with "Upload a file". The
 checks mirror the API's, so a refused file is shown with its reason and never sent; the list shows
 each file's type icon, name, size, a thumbnail for images, a Remove button, and its progress while
 the report goes out.
