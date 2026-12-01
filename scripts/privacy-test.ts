@@ -56,14 +56,24 @@ const events = (page: Page) =>
 
 async function openList(page: Page, path: string) {
   await page.goto(`${base}${path}`);
-  await page.getByRole("button", { name: /Report a problem/ }).click();
+  // An identified reporter's edge tab opens a menu; "My requests" opens the dock on the list.
+  await page
+    .getByRole("button", { name: /^(Report a problem|Feedback and requests)/ })
+    .click();
   await page.getByRole("menuitem", { name: /My requests/ }).click();
   await page
     .getByRole("button", { name: /Open request: /i })
     .first()
     .waitFor();
   // The e-mail choice and "Delete my data" are in the preferences view, behind the header's gear.
-  await page.getByRole("button", { name: "Preferences" }).click();
+  const gear = page.getByRole("button", { name: "Preferences" });
+  // The gear is a touch target: at least 44 x 44 px.
+  const box = await gear.boundingBox();
+  check(
+    !!box && box.width >= 44 && box.height >= 44,
+    `the requests panel's gear is at least 44 x 44 px (${box?.width} x ${box?.height})`,
+  );
+  await gear.click();
 }
 
 const browser = await chromium.launch();

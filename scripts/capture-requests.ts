@@ -43,14 +43,20 @@ try {
         );
         return page;
       };
+      const tab = (page: Awaited<ReturnType<typeof visit>>) =>
+        page.getByRole("button", {
+          name: /^(Report a problem|Feedback and requests)/,
+        });
       const shoot = (page: Awaited<ReturnType<typeof visit>>, name: string) =>
         page.screenshot({ path: `${out}/${name}-${width}-${scheme}.png` });
 
       // Identified: the launcher badge, the form, the list.
       let page = await visit("/identified");
-      await page.getByRole("button", { name: /Report a problem, 3/ }).waitFor();
+      await page
+        .getByRole("button", { name: /Feedback and requests, 3/ })
+        .waitFor();
       await shoot(page, "fab");
-      await page.getByRole("button", { name: /Report a problem/ }).click();
+      await tab(page).click();
       await page.getByRole("menuitem", { name: /My requests/ }).waitFor();
       await page.waitForTimeout(400);
       await shoot(page, "menu");
@@ -64,7 +70,7 @@ try {
       await shoot(page, "form");
       await page.keyboard.press("Escape");
       await page.getByRole("dialog").waitFor({ state: "detached" });
-      await page.getByRole("button", { name: /Report a problem/ }).click();
+      await tab(page).click();
       await page.getByRole("menuitem", { name: /My requests/ }).click();
       await page.getByText("The pay button does nothing").waitFor();
       await page.waitForTimeout(400);
@@ -86,7 +92,7 @@ try {
 
       // No request yet.
       page = await visit("/identified-empty");
-      await page.getByRole("button", { name: /Report a problem/ }).click();
+      await tab(page).click();
       await page.getByRole("menuitem", { name: /My requests/ }).click();
       await page.getByText("No requests yet").waitFor();
       await page.waitForTimeout(300);
@@ -95,7 +101,7 @@ try {
 
       // A refused token: the list says so, and offers no retry.
       page = await visit("/identified-expired");
-      await page.getByRole("button", { name: /Report a problem/ }).click();
+      await tab(page).click();
       await page.getByRole("menuitem", { name: /My requests/ }).click();
       await page.getByText("Your identity could not be confirmed").waitFor();
       await page.waitForTimeout(300);
