@@ -93,10 +93,10 @@ export function Section({
 /** The report, in the order it is told: title and description, then the type and impact, then the attachments, then the e-mail. */
 export function ReportFields({ messages, control }: FieldsProps) {
   return (
-    <Section title={messages.fields.details} columns={2}>
-      {/* No single-line field pairs with the title: its cell is capped, not stretched over the dialog. */}
-      <FormCell span="full">
-        <div className="max-w-[640px]">
+    <Section title={messages.fields.details} columns={3}>
+      {/* No single-line field pairs with the title: it takes two of three columns, on the choice cards' column line. */}
+      <FormCell span={2}>
+        <div>
           <TextFormField
             control={control}
             name="title"
