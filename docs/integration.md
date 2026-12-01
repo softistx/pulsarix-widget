@@ -53,17 +53,9 @@ origin is the host that served the loader; override it with `data-api-base`.
 
 ### npm `mount()`
 
-For an app that installs the package. The package is private on npmjs: point the `@softistx` scope at
-npmjs with a read token kept in an environment variable (never committed), as the README's "Install"
-shows (`.npmrc` form below), then:
-
-```ini
-@softistx:registry=https://registry.npmjs.org
-//registry.npmjs.org/:_authToken=${NPM_SOFTISTX_READ_TOKEN}
-```
+For an app that installs the package (public on npmjs, no token needed):
 
 ```sh
-export NPM_SOFTISTX_READ_TOKEN=<your read token>
 bun add @softistx/pulsarix-widget   # or: npm install @softistx/pulsarix-widget
 ```
 

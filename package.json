@@ -1,6 +1,6 @@
 {
   "name": "@softistx/pulsarix-widget",
-  "version": "0.8.5",
+  "version": "0.9.0",
   "type": "module",
   "description": "Embeddable client-issue intake widget for pulsarix, rendered in a Shadow DOM",
   "license": "MIT",
@@ -10,7 +10,7 @@
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",
-    "access": "restricted"
+    "access": "public"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
