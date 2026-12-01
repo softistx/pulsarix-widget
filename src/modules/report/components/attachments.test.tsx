@@ -22,6 +22,7 @@ function show(
   items: Entry[],
   canCapture = true,
   onMaskText: (value: boolean) => void = () => {},
+  maskText = false,
 ) {
   render(
     <AttachmentsControl
@@ -34,7 +35,7 @@ function show(
       canCapture={canCapture}
       busy={false}
       notice={null}
-      maskText={false}
+      maskText={maskText}
       onMaskText={onMaskText}
       onCapture={() => {}}
       onDrop={() => {}}
@@ -114,6 +115,41 @@ describe("the one attachments section", () => {
     await userEvent.click(row);
     expect(onMaskText).toHaveBeenCalledWith(true);
     expect(screen.queryByRole("menuitemcheckbox")).toBeTruthy();
+  });
+
+  test("Enter and Space on the focused mask row toggle it and keep the menu open", async () => {
+    const onMaskText = mock(() => {});
+    show([], true, onMaskText);
+    await userEvent.click(
+      screen.getByRole("button", { name: MESSAGES.en.screenshot.attach }),
+    );
+    const row = await screen.findByRole("menuitemcheckbox", {
+      name: new RegExp(MESSAGES.en.screenshot.maskText),
+    });
+    row.focus();
+    expect(document.activeElement).toBe(row);
+    await userEvent.keyboard("{Enter}");
+    expect(onMaskText).toHaveBeenCalledTimes(1);
+    expect(onMaskText).toHaveBeenLastCalledWith(true);
+    expect(screen.queryByRole("menuitemcheckbox")).toBeTruthy();
+    row.focus();
+    await userEvent.keyboard(" ");
+    expect(onMaskText).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("menuitemcheckbox")).toBeTruthy();
+  });
+
+  test("with the mask on, the row is checked and a toggle asks to turn it off", async () => {
+    const onMaskText = mock(() => {});
+    show([], true, onMaskText, true);
+    await userEvent.click(
+      screen.getByRole("button", { name: MESSAGES.en.screenshot.attach }),
+    );
+    const row = await screen.findByRole("menuitemcheckbox", {
+      name: new RegExp(MESSAGES.en.screenshot.maskText),
+    });
+    expect(row.getAttribute("aria-checked")).toBe("true");
+    await userEvent.click(row);
+    expect(onMaskText).toHaveBeenCalledWith(false);
   });
 
   test("without capture support the Attach button picks a file, with no menu nor mask switch", () => {
