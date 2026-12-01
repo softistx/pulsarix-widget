@@ -1,7 +1,7 @@
 import {
   Button,
+  Checkbox,
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
@@ -94,18 +94,32 @@ export function AttachMenu({
           <span>{t.upload}</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        {/* The capture's option lives in the capture path: a checkable row that keeps the menu open. */}
-        <DropdownMenuCheckboxItem
-          // ps-9: the label starts where the other rows' labels do (icon column 8 + 20 + gap 8).
-          className="pulsarix-tab-item ps-9"
-          checked={maskText}
+        {/* Temporary, until material#6472: DropdownMenuCheckboxItem draws no unchecked box, so the
+            row stays hand-made. It keeps the menu open; the 20 px box fills the icon column
+            the other rows use, so the three labels share one start. */}
+        <DropdownMenuItem
+          className="pulsarix-tab-item"
+          role="menuitemcheckbox"
+          aria-checked={maskText}
           disabled={busy || locked}
-          description={t.maskTextHint}
-          onSelect={(event) => event.preventDefault()}
-          onCheckedChange={onMaskText}
+          onSelect={(event) => {
+            event.preventDefault();
+            onMaskText(!maskText);
+          }}
         >
-          {t.maskText}
-        </DropdownMenuCheckboxItem>
+          <Checkbox
+            checked={maskText}
+            aria-hidden="true"
+            tabIndex={-1}
+            className="pointer-events-none"
+          />
+          <span className="grid">
+            <span>{t.maskText}</span>
+            <span className="text-muted-foreground text-xs">
+              {t.maskTextHint}
+            </span>
+          </span>
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
