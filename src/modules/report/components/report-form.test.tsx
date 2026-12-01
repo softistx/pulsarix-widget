@@ -292,11 +292,16 @@ describe("the report form", () => {
     ).toBe(true);
   });
 
-  test("the sections run in order, each under its title: details, files, then contact (the e-mail last)", async () => {
+  test("the sections run in order, each under its title: details, files, kind, then contact (the e-mail last)", async () => {
     setup();
     await screen.findByRole("textbox", { name: /Title/ });
     // No page capture in this environment: the screenshot section is not offered.
-    const titles = [m.fields.details, m.files.label, m.fields.contact];
+    const titles = [
+      m.fields.details,
+      m.files.label,
+      m.fields.kind,
+      m.fields.contact,
+    ];
     const headings = await waitFor(() => {
       const found = screen
         .getAllByRole("heading", { level: 3 })
@@ -304,7 +309,7 @@ describe("the report form", () => {
       expect(found).toEqual(titles);
       return found;
     });
-    expect(headings).toHaveLength(3);
+    expect(headings).toHaveLength(4);
   });
 
   test("empty required fields and a bad e-mail show their errors and send nothing", async () => {

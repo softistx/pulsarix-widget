@@ -76,6 +76,7 @@ export interface Messages {
     emailHint: string;
     /** The title of the first section: the title, the description and the two choices. */
     details: string;
+    kind: string;
     /** The title of the last section, which holds the e-mail. */
     contact: string;
     type: string;

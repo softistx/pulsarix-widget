@@ -2,6 +2,7 @@ import {
   Alert,
   AttachmentList,
   Button,
+  Checkbox,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -9,6 +10,7 @@ import {
   DropdownMenuTrigger,
   FormCell,
   Icon,
+  IconButton,
 } from "@softistx/material/embed";
 import {
   DropOverlay,
@@ -219,13 +221,12 @@ export function AttachmentsControl({
                         onMaskText(!maskText);
                       }}
                     >
-                      {icons ? (
-                        <Icon
-                          name={maskText ? "square-check" : "square"}
-                          className={`size-5 ${maskText ? "text-primary-text" : "text-muted-foreground"}`}
-                          aria-hidden="true"
-                        />
-                      ) : null}
+                      <Checkbox
+                        checked={maskText}
+                        aria-hidden="true"
+                        tabIndex={-1}
+                        className="pointer-events-none"
+                      />
                       <span className="grid">
                         <span>{t.maskText}</span>
                         <span className="text-muted-foreground text-xs">
@@ -274,15 +275,13 @@ export function AttachmentsControl({
                 const item = items.find((i) => i.id === row.id);
                 if (!item || locked || busy || !canEdit(item)) return null;
                 return (
-                  <Button
-                    type="button"
+                  <IconButton
                     variant="tonal"
-                    className="min-h-11"
-                    aria-label={editName(item, items, t)}
+                    tooltip={editName(item, items, t)}
                     onClick={() => onEdit(item.id)}
                   >
-                    {t.edit}
-                  </Button>
+                    <Icon name="pen" aria-hidden="true" />
+                  </IconButton>
                 );
               }}
             />

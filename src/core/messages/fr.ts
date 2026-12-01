@@ -70,6 +70,7 @@ export const FR: Messages = {
     email: "Votre e-mail (facultatif)",
     emailHint: "Ajoutez-le pour recevoir un lien de suivi",
     details: "Détails",
+    kind: "À propos du problème",
     contact: "Contact",
     type: "Type (facultatif)",
     impact: "Gravité pour vous (facultatif)",

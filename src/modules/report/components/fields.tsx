@@ -90,7 +90,7 @@ export function Section({
   );
 }
 
-/** The whole report, in the order it is told: title, description, type, impact, then the e-mail. */
+/** The report, in the order it is told: title and description, then the attachments, then the type and impact, then the e-mail. */
 export function ReportFields({ messages, control }: FieldsProps) {
   return (
     <Section title={messages.fields.details} columns={2}>
@@ -117,13 +117,21 @@ export function ReportFields({ messages, control }: FieldsProps) {
           required
         />
       </FormCell>
+    </Section>
+  );
+}
+
+/** The last section of an anonymous report: the optional e-mail, with its privacy line. */
+/** The optional type and impact, after the attachments so the evidence is seen on open. */
+export function KindFields({ messages, control }: FieldsProps) {
+  return (
+    <Section title={messages.fields.kind} columns={2}>
       <ChoiceCards name="type" messages={messages} control={control} />
       <ChoiceCards name="impact" messages={messages} control={control} />
     </Section>
   );
 }
 
-/** The last section of an anonymous report: the optional e-mail, with its privacy line. */
 export function ContactFields({
   messages,
   control,
