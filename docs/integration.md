@@ -183,7 +183,82 @@ A tab that stays open longer than the token lives gets `pulsarix:error` with
 Keep the secret in an environment variable on the server. It must never reach a page, a public
 environment variable, a repository or a log.
 
-### React Router (loader)
+### React Router
+
+The `@softistx/pulsarix-widget/react` entry mounts the widget from a component. `react` is an optional
+peer: the entry is only needed in a React app, and the script tag and `mount()` do not use it. The entry
+is safe to import during server rendering (it touches neither `window` nor `document`); the widget
+loads on the client, inside an effect.
+
+A server loader signs the identity (section 3) and reads the settings from the environment with
+`pulsarixSettingsFromEnv()` (`PULSARIX_PROJECT_KEY`, `PULSARIX_IDENTITY_SECRET`, `PULSARIX_API_BASE`;
+it throws, naming the missing variables and never a value, when one is absent). The component
+mounts the widget once and applies later changes without remounting:
+
+```tsx
+// app/routes/app.tsx. `Route` is React Router's generated type, `requireUser` your session helper.
+import { PulsarixWidget } from "@softistx/pulsarix-widget/react";
+import {
+  pulsarixSettingsFromEnv,
+  signPulsarixIdentity,
+} from "@softistx/pulsarix-widget/server";
+import { Outlet, useLoaderData } from "react-router";
+
+export async function loader({ request }: Route.LoaderArgs) {
+  const user = await requireUser(request);
+  const { projectKey, identitySecret, apiBase } = pulsarixSettingsFromEnv();
+  return {
+    projectKey,
+    apiBase,
+    identity: signPulsarixIdentity({
+      secret: identitySecret,
+      publicKey: projectKey,
+      sub: user.id,
+      email: user.email,
+      name: user.name,
+    }),
+  };
+}
+
+export default function Layout() {
+  const { projectKey, apiBase, identity } = useLoaderData<typeof loader>();
+  return (
+    <>
+      <PulsarixWidget
+        projectKey={projectKey}
+        apiBase={apiBase}
+        identity={identity}
+        theme={resolvedMode} // "light" | "dark" | "auto", your own state
+        locale={locale} // "en" | "fr"
+        metadata={{ org: orgId, plan }}
+      />
+      <Outlet />
+    </>
+  );
+}
+```
+
+Only the `projectKey` and the `apiBase` go to the page; the identity secret stays in the loader.
+
+| Prop                                                         | When it changes                                                                                                                               |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `projectKey`, `apiBase`                                      | the widget is destroyed and mounted again                                                                                                     |
+| `theme`, `locale`, `metadata`, `identity`, `launcherVisible` | applied to the live widget (`setTheme`, `setLocale`, `setMetadata`, `identify`, `setLauncherVisible`); the open dialog and its draft are kept |
+| `accentColor`, `launcher`, `prefill`, `privacyUrl`, ...      | read at mount only                                                                                                                            |
+
+`identity` set to `null` (or left out) signs the reporter out. `<PulsarixWidget onReady={(handle) => ...} />`
+reports the handle (`open()`, `on()`, `holdLauncher()`, ...), and `usePulsarix(options)` is the same
+binding as a hook that returns the handle, or `null` until the widget is mounted and on the server:
+
+```tsx
+const widget = usePulsarix({ projectKey, apiBase, launcher: false });
+// <button onClick={() => widget?.open()}>Report a problem</button>
+```
+
+`onError(error)` is called when the widget fails to load or mount (the failure is also logged, without values).
+It is safe in `StrictMode` (the double effect ends with one widget). One widget per page, as for `mount()`.
+
+### React Router (loader, without the component)
 
 ```tsx
 import { signPulsarixIdentity } from "@softistx/pulsarix-widget/server";
