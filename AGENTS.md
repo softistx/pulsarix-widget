@@ -1,7 +1,7 @@
 # pulsarix-widget
 
 The owner's rules for every repository are in `~/.claude/CLAUDE.md`. The conventions follow
-operix-ui (`~/workspace/dev/operix/operix-ui/AGENTS.md`). This file states only the widget's
+the house UI conventions (the reference UI repository's `AGENTS.md`). This file states only the widget's
 invariants and where it departs from the UI conventions.
 
 - The loader stays at 5 KB gzipped or less (`scripts/check-size.ts`).
@@ -34,7 +34,7 @@ invariants and where it departs from the UI conventions.
 ## Conventions
 
 An embeddable widget is not a BFF: it keeps the invariants above and takes the UI conventions
-(`~/workspace/dev/operix/operix-ui/AGENTS.md`) wherever they cost no bytes. Where the code does not
+(the reference UI repository's `AGENTS.md`) wherever they cost no bytes. Where the code does not
 follow yet, the rule is the target and names its slice (tracking issue #134).
 
 - **UX (owner, 2026-11-22, #172)**: the launcher is an edge tab (owner, 2026-11-23, #179), a 44 px high icon button (44 x 44 px above 600 px; 24 x 44 px up to 600 px with no peek, owner 2026-11-30)
