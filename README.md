@@ -185,7 +185,7 @@ works, and its limits: [docs/integration.md](docs/integration.md#9-inheriting-th
 
 ## The launcher
 
-The launcher is an **edge tab**: a 44 x 44 px icon button (24 x 44 px on phones, 600 px or less, with no peek) docked flush to the viewport edge, rounded on the
+The launcher is an **edge tab**: a 44 x 44 px icon button (on phones, 600 px or less, with no peek) docked flush to the viewport edge, rounded on the
 content side only, with the pulsarix mark and the unread badge. At rest it peeks 6 px less; it slides fully
 in on hover, focus and while it is dragged. Its label is a tooltip only (hover or keyboard focus, hidden
 while dragging and on touch screens), and its accessible name carries the unread count ("Report a

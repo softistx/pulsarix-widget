@@ -17,6 +17,7 @@ export const ICON_NAMES = [
   "xmark",
   // Not drawn here yet: the requests view (#180) uses it, and the sheet is cut from this one list.
   "list-ul",
+  "circle-question",
   "camera",
   "paperclip",
   "arrow-up-from-bracket",

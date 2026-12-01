@@ -23,7 +23,7 @@ import type { Messages } from "../../../core/messages";
 import type { Entry } from "../../files/hooks/use-attachments";
 import { ACCEPTED_TYPES, MAX_FILE_BYTES } from "../../files/model/rules";
 import { PaneStatus } from "../../screenshot/components/editor-host";
-import { EditRows } from "./edit-rows";
+import { canEdit, editName } from "./edit-name";
 import { Section } from "./fields";
 
 export interface AttachmentsControlProps {
@@ -48,39 +48,6 @@ export interface AttachmentsControlProps {
   onRemove: (id: string) => void;
   /** Reopens an image in the editor. */
   onEdit: (id: string) => void;
-}
-
-/**
- * One AttachmentList and its own caption + Edit row per item, so the Edit sits under its own file.
- * Temporary, until @softistx/material#5573 (per-row actions and a caption in AttachmentList).
- */
-function ItemRows({
-  messages,
-  items,
-  all,
-  disabled,
-  onRemove,
-  onEdit,
-}: {
-  messages: Messages;
-  items: Entry[];
-  all: Entry[];
-  disabled: boolean;
-  onRemove?: (id: string) => void;
-  onEdit: (id: string) => void;
-}) {
-  return items.map((item) => (
-    <div key={item.id} className="grid gap-1">
-      <AttachmentList items={[item]} onRemove={onRemove} thumbnailSize={56} />
-      <EditRows
-        messages={messages}
-        items={[item]}
-        all={all}
-        disabled={disabled}
-        onEdit={onEdit}
-      />
-    </div>
-  ));
 }
 
 /**
@@ -255,14 +222,36 @@ export function AttachmentsControl({
             </div>
           </FormCell>
           <PaneStatus messages={messages} busy={busy} notice={notice} />
-          <div ref={list} className="grid gap-4">
-            <ItemRows
-              messages={messages}
-              items={items}
-              all={items}
-              disabled={locked || busy}
+          <div
+            ref={list}
+            className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4"
+          >
+            <AttachmentList
+              items={items.map((item) => ({
+                id: item.id,
+                file: item.file,
+                progress: item.progress,
+                refusal: item.refusal,
+                caption: item.pageUrl ? t.capturedOn(item.pageUrl) : undefined,
+              }))}
               onRemove={remove}
-              onEdit={onEdit}
+              thumbnailSize={56}
+              className="w-full min-w-0 max-w-none"
+              renderActions={(row) => {
+                const item = items.find((i) => i.id === row.id);
+                if (!item || locked || busy || !canEdit(item)) return null;
+                return (
+                  <Button
+                    type="button"
+                    variant="tonal"
+                    className="min-h-11"
+                    aria-label={editName(item, items, t)}
+                    onClick={() => onEdit(item.id)}
+                  >
+                    {t.edit}
+                  </Button>
+                );
+              }}
             />
           </div>
           {overTotal ? (

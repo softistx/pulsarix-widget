@@ -68,16 +68,11 @@ progress::-moz-progress-bar {
   width: calc(var(--tab-w) + var(--peek));
   height: 44px;
 }
-/* On a phone the tab is 24 x 44 px (WCAG 2.2 target size AA) and does not peek, so it covers less of the
-   host's trailing controls; its hit area is its visible area. */
+/* On a phone the tab stays 44 x 44 px (owner rule, every width) but does not peek; its hit area is
+   its visible area. */
 @media (max-width: 600px) {
   .pulsarix-tab {
-    --tab-w: 24px;
     --peek: 0px;
-  }
-  .pulsarix-tab-face svg {
-    width: 16px;
-    height: 16px;
   }
 }
 .pulsarix-tab[hidden] {

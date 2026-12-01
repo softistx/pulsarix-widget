@@ -82,7 +82,7 @@ export function LauncherMenu({
           ) : null}
           <span>{messages.myRequests}</span>
           {unread > 0 ? (
-            <Badge variant="error" aria-hidden="true">
+            <Badge variant="soft" aria-hidden="true">
               {unread}
             </Badge>
           ) : null}

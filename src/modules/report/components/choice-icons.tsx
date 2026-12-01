@@ -21,9 +21,9 @@ const glyph = (name: IconName, tone: string): ReactNode => (
 
 export const CHOICE_ICONS: Record<string, ReactNode> = {
   bug: glyph("bug", "error"),
-  question: glyph("question", "info"),
+  question: glyph("circle-question", "info"),
   suggestion: glyph("lightbulb", "tertiary"),
   blocking: glyph("ban", "error"),
   annoying: glyph("triangle-exclamation", "warning"),
-  minor: glyph("info", "info"),
+  minor: glyph("circle-info", "info"),
 };
