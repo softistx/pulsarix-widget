@@ -18,16 +18,14 @@ export function FormHeader({
   projectName: string | null;
 }) {
   return (
-    <DialogHeader>
+    <DialogHeader
+      eyebrow={
+        projectName ? (
+          <span data-testid="project-name">{projectName}</span>
+        ) : undefined
+      }
+    >
       <DialogClose className="min-h-11 min-w-11" />
-      {projectName ? (
-        <p
-          data-testid="project-name"
-          className="font-semibold text-primary-text text-xs uppercase tracking-wide"
-        >
-          {projectName}
-        </p>
-      ) : null}
       <DialogTitle>{messages.title}</DialogTitle>
       <DialogDescription className="max-sm:sr-only">
         {projectName ? messages.introFor(projectName) : messages.intro}

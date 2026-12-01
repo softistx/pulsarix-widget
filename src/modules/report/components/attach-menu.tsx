@@ -70,7 +70,7 @@ export function AttachMenu({
         side="bottom"
         sideOffset={8}
         align="start"
-        collisionPadding={{ top: 8, right: 8, bottom: 88, left: 8 }}
+        collisionPadding={{ top: 8, right: 24, bottom: 88, left: 24 }}
         aria-label={t.attach}
       >
         <DropdownMenuItem
@@ -94,8 +94,9 @@ export function AttachMenu({
           <span>{t.upload}</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        {/* The capture's option lives in the capture path: a checkable row that keeps the
-                menu open (the embed entry ships no checkbox item). */}
+        {/* Temporary, until material#6472: DropdownMenuCheckboxItem draws no unchecked box, so the
+            row stays hand-made. It keeps the menu open; the 20 px box fills the icon column
+            the other rows use, so the three labels share one start. */}
         <DropdownMenuItem
           className="pulsarix-tab-item"
           role="menuitemcheckbox"
