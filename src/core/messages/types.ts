@@ -23,6 +23,8 @@ export interface Messages {
   cancel: string;
   screenshot: {
     /** The capture and upload actions. */
+    /** The one attachments button; it opens the capture and upload choices. */
+    attach: string;
     add: string;
     upload: string;
     maskText: string;

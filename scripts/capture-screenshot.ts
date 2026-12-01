@@ -8,6 +8,12 @@ import { mkdirSync } from "node:fs";
 import { chromium, type Page } from "playwright-core";
 import { serveFixture } from "./serve-fixture";
 
+/** The one Attach button opens a menu; a choice of it is a menu item. */
+async function pickAttach(page: Page, item: string) {
+  await page.getByRole("button", { name: "Attach", exact: true }).click();
+  await page.getByRole("menuitem", { name: item }).click();
+}
+
 const out = process.argv[2] ?? "captures-screenshot";
 mkdirSync(out, { recursive: true });
 const server = serveFixture(0);
@@ -22,7 +28,9 @@ const REFUSE = `navigator.mediaDevices.getDisplayMedia = async () => {
   throw new DOMException("Permission denied", "NotAllowedError");
 };`;
 const tool = (page: Page, name: string) =>
-  page.locator(`pulsarix-widget [aria-label="${name}"]`);
+  page.locator(
+    `pulsarix-widget [aria-label="${name}"], pulsarix-widget [aria-label$=": ${name}"]`,
+  );
 
 async function drag(page: Page, from: [number, number], to: [number, number]) {
   const box = await page
@@ -90,14 +98,14 @@ try {
         await shot(a.page, "add-menu");
         await a.page.getByRole("switch").check();
         await shot(a.page, "pane-mask-text");
-        await a.page.getByRole("button", { name: "Capture this page" }).click();
+        await pickAttach(a.page, "Capture this page");
         await notice(a.page);
         await a.page.waitForTimeout(600);
         await shot(a.page, "pane-mask-text-result");
         await a.context.close();
 
         const b = await open();
-        await b.page.getByRole("button", { name: "Capture this page" }).click();
+        await pickAttach(b.page, "Capture this page");
         await tool(b.page, "Redact").waitFor();
         await b.page.waitForTimeout(600);
         await shot(b.page, "editor");
@@ -146,7 +154,7 @@ try {
         await b.context.close();
 
         const c = await open(REFUSE);
-        await c.page.getByRole("button", { name: "Capture this page" }).click();
+        await pickAttach(c.page, "Capture this page");
         await notice(c.page);
         await c.page.waitForTimeout(400);
         await shot(c.page, "pane-upload-fallback");

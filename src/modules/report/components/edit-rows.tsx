@@ -50,7 +50,7 @@ export function EditRows({
           <Button
             type="button"
             variant="tonal"
-            className="col-start-2 justify-self-end"
+            className="col-start-2 min-h-11 justify-self-end"
             aria-label={editName(item, all, t)}
             disabled={disabled}
             onClick={() => onEdit(item.id)}

@@ -7,6 +7,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { createRef } from "react";
 import { MESSAGES } from "../../../core/messages";
 import type { Entry } from "../../files/hooks/use-attachments";
@@ -77,25 +78,29 @@ describe("the one attachments section", () => {
     expect(screen.queryByTestId("capture-section")).toBeNull();
   });
 
-  test("Capture this page and Upload a file are two actions of that section", () => {
+  test("one Attach button opens a menu of Capture this page and Upload a file", async () => {
     show([]);
     const files = screen.getByRole("group", { name: MESSAGES.en.files.label });
+    expect(within(files).getAllByRole("button")).toHaveLength(1);
+    await userEvent.click(
+      within(files).getByRole("button", {
+        name: MESSAGES.en.screenshot.attach,
+      }),
+    );
     expect(
-      within(files).getByRole("button", { name: MESSAGES.en.screenshot.add }),
+      await screen.findByRole("menuitem", { name: MESSAGES.en.screenshot.add }),
     ).toBeTruthy();
     expect(
-      within(files).getByRole("button", {
-        name: MESSAGES.en.screenshot.upload,
-      }),
+      screen.getByRole("menuitem", { name: MESSAGES.en.screenshot.upload }),
     ).toBeTruthy();
     expect(screen.queryByText("Screenshot")).toBeNull();
   });
 
-  test("without capture support there is no capture action nor mask switch", () => {
+  test("without capture support the Attach button picks a file, with no menu nor mask switch", () => {
     show([], false);
     expect(
-      screen.queryByRole("button", { name: MESSAGES.en.screenshot.add }),
-    ).toBeNull();
+      screen.getByRole("button", { name: MESSAGES.en.screenshot.attach }),
+    ).toBeTruthy();
     expect(screen.queryByText(MESSAGES.en.screenshot.maskText)).toBeNull();
     expect(
       screen.getByRole("group", { name: MESSAGES.en.files.label }),

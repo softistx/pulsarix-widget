@@ -44,9 +44,9 @@ follow yet, the rule is the target and names its slice (tracking issue #134).
   migration). The `launcher` values `auto|pill|icon` are still parsed and give the tab; an identified reporter's tab opens a
   menu (report, My requests with its unread badge), each item one view, never tabs; the report is one
   unsplit form (no tabs, no steps) with titled groups, the last being one "Attachments" / "Pièces jointes" section
-  (owner rule, #205): "Capture this page" and "Upload a file" side by side, the capture's mask switch under them, and one list
+  (owner rule, #205): one "Attach" button that opens a menu of "Capture this page" and "Upload a file" (without capture the button picks a file), the capture's mask switch under it, and one list
   of captures and files together (the section also takes dropped files). The launcher hides while the host page shows a modal
-  (`aria-modal="true"` or an open `<dialog>`, #210), and a menu item or choice card carries no icon (so no empty slot) when
+  (`aria-modal="true"` or a modal `<dialog>` (`dialog:modal`), #210), and a menu item or choice card carries no icon (so no empty slot) when
   the icon sheet has no base to load from (#212). A capture and an uploaded image both open
   straight in the editor (Cancel keeps the raw file), every image has an "Edit" button, and each capture
   stores the page it was taken on (`pageUrl`, shown as "Captured on ...", sent as the report's `pageUrl`
@@ -97,7 +97,7 @@ follow yet, the rule is the target and names its slice (tracking issue #134).
 ## Develop
 
 ```sh
-bun run verify        # lint, schema and type checks, build, typecheck, unit tests, import direction, bundle sizes (loader at most 5 KB gzipped, main widget bundle at most 314 KiB gzipped, npm entry at most 320 KiB gzipped)
+bun run verify        # lint, schema and type checks, build, typecheck, unit tests, import direction, bundle sizes (loader at most 5 KB gzipped, main widget bundle at most 314 KiB gzipped, npm entry at most 320 KiB gzipped, dist/chunks at most 8.1 MiB with no chunk over 1.65 MiB)
 bun run test:browser  # the host-fixture leak test in Chromium (local only, not in CI)
 bun run capture <dir> # 360 and 1440 px, light and dark, widget open
 ```

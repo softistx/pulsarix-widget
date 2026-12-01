@@ -13,6 +13,9 @@ const WIDGET_BUDGET = 314 * 1024;
 // npm entry (dist/index.js, split: its heavy parts sit in dist/chunks/). Measured about 1.27 MB
 // raw (9.2 MB before the split); budget = a bit over the measured gzip, in whole KiB.
 const NPM_ENTRY_BUDGET = 320 * 1024;
+/** The lazy chunks the npm package ships: the biggest one, and all of them together (raw bytes). */
+const NPM_CHUNK_BUDGET = 1.65 * 1024 * 1024;
+const NPM_CHUNKS_TOTAL_BUDGET = 8.1 * 1024 * 1024;
 const root = join(import.meta.dir, "..", "dist");
 
 const loader = await Bun.file(join(root, "loader.js")).bytes();
@@ -25,6 +28,17 @@ const entry = await Bun.file(join(root, "index.js")).bytes();
 const entryGz = gzipSync(entry, { level: 9 }).length;
 console.log(
   `index.js (npm entry) ${(entry.length / 1024).toFixed(0)} KB, ${(entryGz / 1024).toFixed(1)} KB gzipped (budget ${NPM_ENTRY_BUDGET / 1024} KB)`,
+);
+const npmChunks = [...new Bun.Glob("chunks/*.js").scanSync({ cwd: root })];
+let chunksTotal = 0;
+let biggest = { name: "", bytes: 0 };
+for (const name of npmChunks) {
+  const { size } = await Bun.file(join(root, name)).stat();
+  chunksTotal += size;
+  if (size > biggest.bytes) biggest = { name, bytes: size };
+}
+console.log(
+  `dist/chunks: ${npmChunks.length} files, ${(chunksTotal / 1024 / 1024).toFixed(2)} MiB (budget ${(NPM_CHUNKS_TOTAL_BUDGET / 1024 / 1024).toFixed(1)} MiB), biggest ${biggest.name} ${(biggest.bytes / 1024 / 1024).toFixed(2)} MiB (budget ${(NPM_CHUNK_BUDGET / 1024 / 1024).toFixed(2)} MiB)`,
 );
 console.log(
   `loader.js ${loader.length} B, ${gz} B gzipped (budget ${LOADER_BUDGET} B)`,
@@ -44,6 +58,10 @@ if (gz > LOADER_BUDGET) {
 }
 if (entryGz > NPM_ENTRY_BUDGET) {
   console.error("the npm entry is over its gzipped budget");
+  process.exit(1);
+}
+if (biggest.bytes > NPM_CHUNK_BUDGET || chunksTotal > NPM_CHUNKS_TOTAL_BUDGET) {
+  console.error("the npm chunks are over their budget");
   process.exit(1);
 }
 if (widgetGz > WIDGET_BUDGET) {

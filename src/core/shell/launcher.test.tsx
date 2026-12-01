@@ -53,7 +53,7 @@ const launcherBox = () =>
   document.querySelector<HTMLElement>("[data-launcher]") as HTMLElement;
 
 describe("a modal of the host page", () => {
-  test("hides the tab while an aria-modal element or an open dialog is present", async () => {
+  test("hides the tab while an aria-modal element is present, not for a non-modal dialog", async () => {
     renderApp(false);
     await screen.findByRole("button", { name: MESSAGES.en.launcher });
     expect(launcherBox().hidden).toBe(false);
@@ -66,10 +66,11 @@ describe("a modal of the host page", () => {
     const dialog = document.createElement("dialog");
     document.body.append(dialog);
     expect(launcherBox().hidden).toBe(false);
+    // A dialog opened with show() (not showModal()) does not block the page: the tab stays.
     dialog.setAttribute("open", "");
-    await waitFor(() => expect(launcherBox().hidden).toBe(true));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(launcherBox().hidden).toBe(false);
     dialog.remove();
-    await waitFor(() => expect(launcherBox().hidden).toBe(false));
   });
 });
 

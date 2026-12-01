@@ -40,6 +40,16 @@ test.skipIf(!existsSync(join(dist, "index.js")))(
       join(import.meta.dir, "..", "package.json"),
     ).json();
     expect(pkg.files).toContain("dist/chunks/*.js");
+    // A chunk reaches only its siblings in dist/chunks, never the entry or a file outside.
+    for (const file of new Bun.Glob("chunks/*.js").scanSync({ cwd: dist })) {
+      const body = await Bun.file(join(dist, file)).text();
+      for (const [, target] of body.matchAll(
+        /(?:from|import\()\s*["'](\.[^"']+)["']/g,
+      )) {
+        expect(target).toMatch(/^\.\/[\w.-]+\.js$/);
+        expect(existsSync(join(dist, "chunks", target as string))).toBe(true);
+      }
+    }
     expect(text.length).toBeLessThan(2 * 1024 * 1024);
   },
 );

@@ -17,6 +17,7 @@ export const EN: Messages = {
   myRequests: "My requests",
   cancel: "Cancel",
   screenshot: {
+    attach: "Attach",
     add: "Capture this page",
     upload: "Upload a file",
     maskText: "Mask the text on the page",

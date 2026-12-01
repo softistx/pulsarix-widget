@@ -2,6 +2,10 @@ import {
   Alert,
   AttachmentList,
   Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
   FormCell,
   Icon,
   SwitchField,
@@ -14,6 +18,7 @@ import {
 import { I18nProvider } from "@softistx/material/i18n";
 import { type Ref, useEffect, useRef } from "react";
 import type { Locale } from "../../../config";
+import { useHasIcons } from "../../../core/icon-sheets";
 import type { Messages } from "../../../core/messages";
 import type { Entry } from "../../files/hooks/use-attachments";
 import { ACCEPTED_TYPES, MAX_FILE_BYTES } from "../../files/model/rules";
@@ -79,8 +84,9 @@ function ItemRows({
 }
 
 /**
- * The report's attachments, in ONE titled section: a row of two actions, "Capture this page" and
- * "Upload a file" (the hidden input below takes both a pick and a drop), the capture's mask
+ * The report's attachments, in ONE titled section: ONE "Attach" button that opens a menu of "Capture this page" and
+ * "Upload a file" (the hidden input below takes both a pick and a drop; without capture the button
+ * picks a file directly), the capture's mask
  * switch when capture is possible, and one list holding the captures and the uploaded files
  * together, in the order they were added. Files can also be dropped on the section (the i18n
  * provider gives the overlay the widget's locale, `initialLanguage` keeps it from reading the
@@ -105,6 +111,9 @@ export function AttachmentsControl({
 }: AttachmentsControlProps) {
   const t = messages.screenshot;
   const input = useRef<HTMLInputElement>(null);
+  const icons = useHasIcons();
+  // Deferred a tick: the menu closing would otherwise take the file dialog's focus back.
+  const pick = () => setTimeout(() => input.current?.click(), 0);
   const remove = locked ? undefined : onRemove;
   const list = useRef<HTMLDivElement>(null);
   const scrollToRefused = useRef(false);
@@ -173,27 +182,63 @@ export function AttachmentsControl({
           />
           <FormCell span="full">
             <div className="grid justify-items-start gap-3">
-              <div className="flex flex-wrap gap-2">
-                {canCapture ? (
-                  <Button
-                    type="button"
-                    variant="tonal"
-                    disabled={locked || busy}
-                    onClick={onCapture}
-                  >
-                    <Icon name="camera" aria-hidden="true" />
-                    {t.add}
-                  </Button>
-                ) : null}
+              {canCapture ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="tonal"
+                      className="min-h-11"
+                      disabled={locked}
+                    >
+                      {icons ? (
+                        <Icon name="paperclip" aria-hidden="true" />
+                      ) : null}
+                      {t.attach}
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" aria-label={t.attach}>
+                    <DropdownMenuItem
+                      className="pulsarix-tab-item"
+                      disabled={busy}
+                      onSelect={onCapture}
+                    >
+                      {icons ? (
+                        <Icon
+                          name="camera"
+                          className="size-5"
+                          aria-hidden="true"
+                        />
+                      ) : null}
+                      <span>{t.add}</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      className="pulsarix-tab-item"
+                      onSelect={pick}
+                    >
+                      {icons ? (
+                        <Icon
+                          name="arrow-up-from-bracket"
+                          className="size-5"
+                          aria-hidden="true"
+                        />
+                      ) : null}
+                      <span>{t.upload}</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
                 <Button
                   type="button"
                   variant="tonal"
+                  className="min-h-11"
                   disabled={locked}
-                  onClick={() => input.current?.click()}
+                  onClick={pick}
                 >
-                  {t.upload}
+                  {icons ? <Icon name="paperclip" aria-hidden="true" /> : null}
+                  {t.attach}
                 </Button>
-              </div>
+              )}
               <p className="text-muted-foreground text-sm">
                 {messages.files.hint}
               </p>

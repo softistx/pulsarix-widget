@@ -52,7 +52,7 @@ function PulseMark() {
  *
  * It is hidden, not unmounted, while the dialog is open, so focus can return to it on close.
  * `visible={false}` (the host's `setLauncherVisible`) hides it the same way, never the dialog, and so
- * does a modal of the host page (`aria-modal="true"` or an open `<dialog>`), which the tab must not cover.
+ * does a modal of the host page (`aria-modal="true"` or a modal `<dialog>` (`dialog:modal`)), which the tab must not cover.
  */
 export function Launcher({
   messages,

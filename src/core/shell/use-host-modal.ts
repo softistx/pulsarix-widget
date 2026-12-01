@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
-/** A modal of the host page: `aria-modal="true"` or an open `<dialog>`. The widget's own dialog sits in its shadow root, out of reach of this query. */
-const HOST_MODAL = '[aria-modal="true"], dialog[open]';
+/** A modal of the host page: `aria-modal="true"` or a modal `<dialog>` (`:modal`, so a non-modal `show()` does not count). The widget's own dialog sits in its shadow root, out of reach of this query. */
+const HOST_MODAL = '[aria-modal="true"], dialog:modal';
 
 /**
  * Whether the host document shows a modal right now (a dialog or sheet of the host's own). The
