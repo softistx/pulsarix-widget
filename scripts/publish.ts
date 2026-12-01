@@ -1,4 +1,4 @@
-// Publishes @softistx/pulsarix-widget to npmjs (restricted). Run by .github/workflows/publish.yml
+// Publishes @softistx/pulsarix-widget to npmjs (public). Run by .github/workflows/publish.yml
 // after `bun run verify`; there is no local npm publish. Idempotent: a version already on
 // npmjs is skipped, so a rerun does nothing.  bun run release   (add --dry-run to rehearse)
 // Needs NPM_TOKEN (the softistx org secret), read only from the environment.
@@ -50,7 +50,7 @@ try {
     `[install.scopes]\n"@softistx" = { url = "${REGISTRY}/", token = "$PUBLISH_AUTH" }\n`,
   );
   const flags = dryRun ? ["--dry-run"] : [];
-  await $`bun publish --config=${config} --registry=${REGISTRY} --access=restricted ${flags}`.env(
+  await $`bun publish --config=${config} --registry=${REGISTRY} --access=public ${flags}`.env(
     { ...process.env, PUBLISH_AUTH: token ?? "dry-run" },
   );
   console.log(

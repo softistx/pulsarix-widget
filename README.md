@@ -6,29 +6,10 @@ Shadow DOM, so your page's styles and the widget's never touch.
 
 ## Install
 
-The package is published on npmjs with restricted access: installing it needs an npm read token for
-the `@softistx` scope. Point the scope at npmjs with the token read from an environment variable
-(never commit its value).
-
-In `bunfig.toml` (Bun):
-
-```toml
-[install.scopes]
-"@softistx" = { url = "https://registry.npmjs.org", token = "$NPM_SOFTISTX_READ_TOKEN" }
-```
-
-Or in `.npmrc` (npm, pnpm, yarn):
-
-```ini
-@softistx:registry=https://registry.npmjs.org
-//registry.npmjs.org/:_authToken=${NPM_SOFTISTX_READ_TOKEN}
-```
-
-Then:
+The package is public on npmjs under the MIT licence; no token is needed:
 
 ```sh
-export NPM_SOFTISTX_READ_TOKEN=<your read token>
-npm install @softistx/pulsarix-widget
+npm install @softistx/pulsarix-widget   # or: bun add @softistx/pulsarix-widget
 ```
 
 The `mount()` route below is for apps that install the package. Third-party sites use the
@@ -503,3 +484,7 @@ form, the dialog and the screenshot editor need no nonce.
 The pulsarix host serves `/widget/v1/loader.js` (short cache) and the hashed bundle it imports
 (long cache). The bundle needs `Access-Control-Allow-Origin: *`. Your CSP needs `script-src` and
 `connect-src` for the pulsarix host.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
