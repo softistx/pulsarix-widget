@@ -99,10 +99,11 @@ try {
         await a.page.getByRole("button", { name: "Attach" }).click();
         await a.page.getByRole("menuitemcheckbox").waitFor();
         await shot(a.page, "add-menu");
-        await a.page.keyboard.press("Escape");
-        await a.page.getByRole("button", { name: "Attach" }).click();
+        // Checked: the menu stays open on a toggle; the option stays on for the capture below.
         await a.page.getByRole("menuitemcheckbox").click();
+        await shot(a.page, "add-menu-checked");
         await a.page.keyboard.press("Escape");
+        await a.page.getByRole("menu").waitFor({ state: "hidden" });
         await shot(a.page, "pane-mask-text");
         await pickAttach(a.page, "Capture this page");
         await notice(a.page);

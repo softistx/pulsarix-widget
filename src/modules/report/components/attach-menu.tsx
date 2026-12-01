@@ -70,12 +70,11 @@ export function AttachMenu({
         side="bottom"
         sideOffset={8}
         align="start"
-        collisionPadding={{ top: 8, right: 8, bottom: 88, left: 8 }}
+        collisionPadding={{ top: 8, right: 24, bottom: 88, left: 24 }}
         aria-label={t.attach}
       >
         <DropdownMenuItem
           className="pulsarix-tab-item"
-          inset
           disabled={busy}
           onSelect={onCapture}
         >
@@ -84,7 +83,7 @@ export function AttachMenu({
           ) : null}
           <span>{t.add}</span>
         </DropdownMenuItem>
-        <DropdownMenuItem className="pulsarix-tab-item" inset onSelect={pick}>
+        <DropdownMenuItem className="pulsarix-tab-item" onSelect={pick}>
           {icons ? (
             <Icon
               name="arrow-up-from-bracket"
@@ -97,7 +96,8 @@ export function AttachMenu({
         <DropdownMenuSeparator />
         {/* The capture's option lives in the capture path: a checkable row that keeps the menu open. */}
         <DropdownMenuCheckboxItem
-          className="pulsarix-tab-item"
+          // ps-9: the label starts where the other rows' labels do (icon column 8 + 20 + gap 8).
+          className="pulsarix-tab-item ps-9"
           checked={maskText}
           disabled={busy || locked}
           description={t.maskTextHint}
