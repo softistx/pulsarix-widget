@@ -50,6 +50,15 @@ export interface AttachmentsControlProps {
   onEdit: (id: string) => void;
 }
 
+/** The caption names the page's host: the full address is cut to nothing on a phone row. */
+const hostOf = (url: string) => {
+  try {
+    return new URL(url).host || url;
+  } catch {
+    return url;
+  }
+};
+
 /**
  * The report's attachments, in ONE titled section: ONE "Attach" button that opens a menu of "Capture this page" and
  * "Upload a file" (the hidden input below takes both a pick and a drop; without capture the button
@@ -164,7 +173,12 @@ export function AttachmentsControl({
                       {t.attach}
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start" aria-label={t.attach}>
+                  <DropdownMenuContent
+                    side="top"
+                    align="start"
+                    collisionPadding={8}
+                    aria-label={t.attach}
+                  >
                     <DropdownMenuItem
                       className="pulsarix-tab-item"
                       disabled={busy}
@@ -207,8 +221,8 @@ export function AttachmentsControl({
                     >
                       {icons ? (
                         <Icon
-                          name="circle-check"
-                          className={`size-5 ${maskText ? "text-primary-text" : "opacity-30"}`}
+                          name={maskText ? "square-check" : "square"}
+                          className={`size-5 ${maskText ? "text-primary-text" : "text-muted-foreground"}`}
                           aria-hidden="true"
                         />
                       ) : null}
@@ -249,7 +263,9 @@ export function AttachmentsControl({
                 file: item.file,
                 progress: item.progress,
                 refusal: item.refusal,
-                caption: item.pageUrl ? t.capturedOn(item.pageUrl) : undefined,
+                caption: item.pageUrl
+                  ? t.capturedOn(hostOf(item.pageUrl))
+                  : undefined,
               }))}
               onRemove={remove}
               thumbnailSize={56}

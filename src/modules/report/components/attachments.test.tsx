@@ -65,7 +65,7 @@ describe("the names of the edit buttons", () => {
         refusal: "Too big",
       },
     ]);
-    expect(screen.getByText("Captured on https://a.test/x")).toBeTruthy();
+    expect(screen.getByText("Captured on a.test")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Edit/ })).toBeNull();
   });
 });
@@ -77,7 +77,7 @@ describe("the one attachments section", () => {
       { id: "b", file: png("photo.png") },
     ]);
     const files = screen.getByRole("group", { name: MESSAGES.en.files.label });
-    expect(files.textContent).toContain("Captured on https://a.test/x");
+    expect(files.textContent).toContain("Captured on a.test");
     expect(files.textContent).toContain("photo.png");
     expect(screen.queryByTestId("capture-section")).toBeNull();
   });

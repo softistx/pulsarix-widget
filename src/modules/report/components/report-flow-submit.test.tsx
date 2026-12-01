@@ -387,7 +387,9 @@ describe("the editor opens on capture and upload, and each capture keeps its pag
     const { user, onSubmitted } = setup();
     await shoot(user);
     expect(
-      await screen.findByText(`Captured on ${here}`, { exact: false }),
+      await screen.findByText(`Captured on ${new URL(here).host}`, {
+        exact: false,
+      }),
     ).toBeTruthy();
     await send(user);
     await waitFor(() => expect(onSubmitted).toHaveBeenCalledTimes(1));

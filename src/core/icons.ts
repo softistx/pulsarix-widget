@@ -21,6 +21,8 @@ export const ICON_NAMES = [
   "camera",
   "paperclip",
   "arrow-up-from-bracket",
+  "square",
+  "square-check",
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];

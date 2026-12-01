@@ -66,7 +66,7 @@ export function LauncherMenu({
         >
           {icons ? (
             <Icon
-              name="triangle-exclamation"
+              name="circle-exclamation"
               className="size-5"
               aria-hidden="true"
             />
@@ -75,6 +75,11 @@ export function LauncherMenu({
         </DropdownMenuItem>
         <DropdownMenuItem
           className="pulsarix-tab-item"
+          aria-label={
+            unread > 0
+              ? `${messages.myRequests}, ${messages.launcherUnread(unread)}`
+              : undefined
+          }
           onSelect={() => choose(onRequests)}
         >
           {icons ? (
