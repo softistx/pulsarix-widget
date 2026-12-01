@@ -96,6 +96,63 @@ describe("a modal of the host page", () => {
   });
 });
 
+describe("a non-modal dialog role of the host page (#228)", () => {
+  function hostDialog(role: "dialog" | "alertdialog", state = "open") {
+    const el = document.createElement("div");
+    el.setAttribute("role", role);
+    el.setAttribute("data-state", state);
+    document.body.append(el);
+    return el;
+  }
+
+  test("hides the tab while a host role=dialog without aria-modal is open, and shows it again when it closes", async () => {
+    renderApp(false);
+    await screen.findByRole("button", { name: MESSAGES.en.launcher });
+    const sheet = hostDialog("dialog");
+    await waitFor(() => expect(launcherBox().hidden).toBe(true));
+    sheet.setAttribute("data-state", "closed");
+    await waitFor(() => expect(launcherBox().hidden).toBe(false));
+    sheet.setAttribute("data-state", "open");
+    await waitFor(() => expect(launcherBox().hidden).toBe(true));
+    sheet.remove();
+    await waitFor(() => expect(launcherBox().hidden).toBe(false));
+  });
+
+  test("hides the tab for a host role=alertdialog", async () => {
+    renderApp(false);
+    await screen.findByRole("button", { name: MESSAGES.en.launcher });
+    const alert = hostDialog("alertdialog");
+    await waitFor(() => expect(launcherBox().hidden).toBe(true));
+    alert.remove();
+    await waitFor(() => expect(launcherBox().hidden).toBe(false));
+  });
+
+  test("ignores a hidden, closed or display:none host dialog", async () => {
+    renderApp(false);
+    await screen.findByRole("button", { name: MESSAGES.en.launcher });
+    const closed = hostDialog("dialog", "closed");
+    const hidden = hostDialog("dialog");
+    hidden.hidden = true;
+    const none = hostDialog("dialog");
+    none.style.display = "none";
+    await new Promise((r) => setTimeout(r, 20));
+    expect(launcherBox().hidden).toBe(false);
+    for (const el of [closed, hidden, none]) el.remove();
+  });
+
+  test("the widget's own dialog does not count as a host dialog", async () => {
+    const { view, props } = renderApp(true);
+    await screen.findByRole("dialog");
+    view.rerender(<App {...props} open={false} />);
+    await waitFor(() => expect(launcherBox().hidden).toBe(false));
+    view.rerender(<App {...props} open={true} />);
+    await screen.findByRole("dialog");
+    // The tab is hidden while the dialog is open for its own reason; closing shows it at once.
+    view.rerender(<App {...props} open={false} />);
+    expect(launcherBox().hidden).toBe(false);
+  });
+});
+
 describe("the launcher", () => {
   test("is visible while the dialog is closed", async () => {
     renderApp(false);
