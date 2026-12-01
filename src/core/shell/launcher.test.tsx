@@ -72,6 +72,28 @@ describe("a modal of the host page", () => {
     expect(launcherBox().hidden).toBe(false);
     dialog.remove();
   });
+
+  test("hides the tab while a host <dialog> is open with showModal() (dialog:modal), and shows it again on close", async () => {
+    renderApp(false);
+    await screen.findByRole("button", { name: MESSAGES.en.launcher });
+    const dialog = document.createElement("dialog");
+    document.body.append(dialog);
+    try {
+      let modal = false;
+      try {
+        dialog.showModal();
+        modal = dialog.matches(":modal");
+      } catch {
+        // happy-dom without showModal or :modal: covered in scripts/screenshot-test.ts
+      }
+      if (!modal) return;
+      await waitFor(() => expect(launcherBox().hidden).toBe(true));
+      dialog.close();
+      await waitFor(() => expect(launcherBox().hidden).toBe(false));
+    } finally {
+      dialog.remove();
+    }
+  });
 });
 
 describe("the launcher", () => {
@@ -501,12 +523,15 @@ describe("the launcher's CSS", () => {
     expect(css).toMatch(/color: var\(--inverse-foreground\)/);
   });
 
-  test("on a phone (max 600 px) the tab stays 44 x 44 px with no peek and no extra hit area", () => {
+  test("on a phone (max 600 px) the tab is 24 x 44 px with no peek, a 16 px mark and no extra hit area", () => {
     const block = css.match(
       /@media \(max-width: 600px\) \{([\s\S]*?)\n\}\n/,
     )?.[1];
     expect(block).toBeDefined();
-    expect(block).not.toMatch(/--tab-w/);
+    expect(block).toMatch(/--tab-w: 24px;/);
+    expect(block).toMatch(
+      /\.pulsarix-tab-face svg \{\s*width: 16px;\s*height: 16px;/,
+    );
     expect(block).toMatch(/--peek: 0px;/);
     // The height is 44 px at every width.
     expect(css).toMatch(/\.pulsarix-tab \{[^}]*height: 44px/);

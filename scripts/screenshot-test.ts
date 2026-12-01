@@ -506,6 +506,65 @@ try {
     );
     await context.close();
   }
+
+  // 6. A host <dialog> opened with showModal() (`dialog:modal`) hides the launcher; show() does not.
+  {
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+    });
+    const page = await context.newPage();
+    await page.goto(`${base}/`);
+    const tab = () =>
+      page.evaluate(() => {
+        const el = document
+          .querySelector("pulsarix-widget")
+          ?.shadowRoot?.querySelector<HTMLElement>("[data-launcher=tab]");
+        return el ? !el.hidden : null;
+      });
+    await page.waitForFunction(() =>
+      document
+        .querySelector("pulsarix-widget")
+        ?.shadowRoot?.querySelector("[data-launcher=tab]"),
+    );
+    check((await tab()) === true, "the launcher shows with no host modal");
+    await page.evaluate(() => {
+      const d = document.createElement("dialog");
+      d.id = "host-dialog";
+      d.textContent = "Host dialog";
+      document.body.append(d);
+      d.show();
+    });
+    await page.waitForTimeout(100);
+    check(
+      (await tab()) === true,
+      "a host <dialog> opened with show() (not modal) keeps the launcher",
+    );
+    await page.evaluate(() => {
+      const d = document.getElementById("host-dialog") as HTMLDialogElement;
+      d.close();
+      d.showModal();
+    });
+    await page.waitForFunction(
+      () =>
+        document
+          .querySelector("pulsarix-widget")
+          ?.shadowRoot?.querySelector<HTMLElement>("[data-launcher=tab]")
+          ?.hidden === true,
+    );
+    check(true, "a host <dialog> opened with showModal() hides the launcher");
+    await page.evaluate(() =>
+      (document.getElementById("host-dialog") as HTMLDialogElement).close(),
+    );
+    await page.waitForFunction(
+      () =>
+        document
+          .querySelector("pulsarix-widget")
+          ?.shadowRoot?.querySelector<HTMLElement>("[data-launcher=tab]")
+          ?.hidden === false,
+    );
+    check(true, "closing the modal <dialog> shows the launcher again");
+    await context.close();
+  }
 } finally {
   await browser.close();
   server.stop(true);

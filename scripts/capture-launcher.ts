@@ -64,9 +64,9 @@ try {
       // Anonymous: rest, hover with the tooltip, the dialog open.
       let page = await visit("/");
       const box = await tab(page).boundingBox();
-      // Wide: 50 px wide, 6 px off screen at rest, 44 x 44 visible. Phone (<= 600 px): 44 x 44, no peek.
+      // Wide: 50 px wide, 6 px off screen at rest, 44 x 44 visible. Phone (<= 600 px): 24 x 44, no peek.
       const wide = width > 600;
-      const tabW = 44;
+      const tabW = wide ? 44 : 24;
       const visible = box
         ? Math.min(box.x + box.width, width) - Math.max(box.x, 0)
         : 0;

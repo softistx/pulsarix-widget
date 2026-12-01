@@ -68,11 +68,17 @@ progress::-moz-progress-bar {
   width: calc(var(--tab-w) + var(--peek));
   height: 44px;
 }
-/* On a phone the tab stays 44 x 44 px (owner rule, every width) but does not peek; its hit area is
-   its visible area. */
+/* On a phone (600 px or less) the tab is 24 x 44 px (owner, 2026-11-30): it fits the 24 px lane the
+   host reserves, does not peek, and its hit area is its visible area. The mark shrinks to 16 px; the
+   count bubble may overhang toward the content side. Above 600 px it stays 44 x 44 px with its peek. */
 @media (max-width: 600px) {
   .pulsarix-tab {
+    --tab-w: 24px;
     --peek: 0px;
+  }
+  .pulsarix-tab-face svg {
+    width: 16px;
+    height: 16px;
   }
 }
 .pulsarix-tab[hidden] {

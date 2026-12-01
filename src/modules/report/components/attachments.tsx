@@ -1,13 +1,6 @@
 import {
   Alert,
   AttachmentList,
-  Button,
-  Checkbox,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
   FormCell,
   Icon,
   IconButton,
@@ -20,11 +13,11 @@ import {
 import { I18nProvider } from "@softistx/material/i18n";
 import { type Ref, useEffect, useRef } from "react";
 import type { Locale } from "../../../config";
-import { useHasIcons } from "../../../core/icon-sheets";
 import type { Messages } from "../../../core/messages";
 import type { Entry } from "../../files/hooks/use-attachments";
 import { ACCEPTED_TYPES, MAX_FILE_BYTES } from "../../files/model/rules";
 import { PaneStatus } from "../../screenshot/components/editor-host";
+import { AttachMenu } from "./attach-menu";
 import { canEdit, editName } from "./edit-name";
 import { Section } from "./fields";
 
@@ -89,7 +82,6 @@ export function AttachmentsControl({
 }: AttachmentsControlProps) {
   const t = messages.screenshot;
   const input = useRef<HTMLInputElement>(null);
-  const icons = useHasIcons();
   // Deferred a tick: the menu closing would otherwise take the file dialog's focus back.
   const pick = () => setTimeout(() => input.current?.click(), 0);
   const remove = locked ? undefined : onRemove;
@@ -160,95 +152,16 @@ export function AttachmentsControl({
           />
           <FormCell span="full">
             <div className="grid justify-items-start gap-3">
-              {canCapture ? (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      type="button"
-                      variant="tonal"
-                      className="min-h-11"
-                      disabled={locked}
-                    >
-                      {icons ? (
-                        <Icon name="paperclip" aria-hidden="true" />
-                      ) : null}
-                      {t.attach}
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    side="bottom"
-                    sideOffset={8}
-                    align="start"
-                    collisionPadding={{ top: 8, right: 8, bottom: 88, left: 8 }}
-                    aria-label={t.attach}
-                  >
-                    <DropdownMenuItem
-                      className="pulsarix-tab-item"
-                      disabled={busy}
-                      onSelect={onCapture}
-                    >
-                      {icons ? (
-                        <Icon
-                          name="camera"
-                          className="size-5"
-                          aria-hidden="true"
-                        />
-                      ) : null}
-                      <span>{t.add}</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      className="pulsarix-tab-item"
-                      onSelect={pick}
-                    >
-                      {icons ? (
-                        <Icon
-                          name="arrow-up-from-bracket"
-                          className="size-5"
-                          aria-hidden="true"
-                        />
-                      ) : null}
-                      <span>{t.upload}</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    {/* The capture's option lives in the capture path: a checkable row that keeps the
-                        menu open (the embed entry ships no checkbox item). */}
-                    <DropdownMenuItem
-                      className="pulsarix-tab-item"
-                      role="menuitemcheckbox"
-                      aria-checked={maskText}
-                      disabled={busy || locked}
-                      onSelect={(event) => {
-                        event.preventDefault();
-                        onMaskText(!maskText);
-                      }}
-                    >
-                      <Checkbox
-                        checked={maskText}
-                        aria-hidden="true"
-                        tabIndex={-1}
-                        className="pointer-events-none"
-                      />
-                      <span className="grid">
-                        <span>{t.maskText}</span>
-                        <span className="text-muted-foreground text-xs">
-                          {t.maskTextHint}
-                        </span>
-                      </span>
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              ) : (
-                <Button
-                  type="button"
-                  variant="tonal"
-                  className="min-h-11"
-                  disabled={locked}
-                  onClick={pick}
-                >
-                  {icons ? <Icon name="paperclip" aria-hidden="true" /> : null}
-                  {t.attach}
-                </Button>
-              )}
+              <AttachMenu
+                messages={messages}
+                canCapture={canCapture}
+                locked={locked}
+                busy={busy}
+                maskText={maskText}
+                onMaskText={onMaskText}
+                onCapture={onCapture}
+                onPick={pick}
+              />
               <p className="text-muted-foreground text-sm">
                 {messages.files.hint}
               </p>
