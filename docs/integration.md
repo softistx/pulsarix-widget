@@ -597,7 +597,7 @@ An open dialog is never hidden or closed by it, and `open()` still works while t
 With the script tag: `window.PulsarixWidget.setLauncherVisible(false)`. `launcher: false` still
 removes the launcher for good.
 
-The launcher also hides by itself while the host page shows a modal (an element with `aria-modal="true"` or a modal `<dialog>` (`dialog:modal`)), and returns when it closes, so at 360 px it never covers a modal's edge. It does not see modals inside another shadow root. Nothing to call.
+The launcher also hides by itself while the host page shows a modal (an element with `aria-modal="true"`, a modal `<dialog>` (`dialog:modal`), or a shown `role="dialog"` or `role="alertdialog"` such as a Radix Dialog or Sheet, which sets no `aria-modal`), and returns when it closes, so at 360 px it never covers a modal's edge. It does not see modals inside another shadow root. Nothing to call.
 
 ### Sticky bottom bars: `holdLauncher()`
 

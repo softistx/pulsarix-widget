@@ -46,7 +46,7 @@ follow yet, the rule is the target and names its slice (tracking issue #134).
   unsplit form (no tabs, no steps) with titled groups, the last being one "Attachments" / "Pièces jointes" section
   (owner rule, #205): one "Attach" button that opens a menu of "Capture this page" and "Upload a file" (without capture the button picks a file), the capture's mask option as a checkable row of that menu, and one list
   of captures and files together (the section also takes dropped files). The launcher hides while the host page shows a modal
-  (`aria-modal="true"` or a modal `<dialog>` (`dialog:modal`), #210), and a menu item or choice card carries no icon (so no empty slot) when
+  (`aria-modal="true"`, a modal `<dialog>` (`dialog:modal`) or a shown `role="dialog"`/`"alertdialog"`, #210, #228), and a menu item or choice card carries no icon (so no empty slot) when
   the icon sheet has no base to load from (#212). A capture and an uploaded image both open
   straight in the editor (Cancel keeps the raw file), every image has an "Edit" button, and each capture
   stores the page it was taken on (`pageUrl`, shown as "Captured on ...", sent as the report's `pageUrl`
