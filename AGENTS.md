@@ -37,7 +37,7 @@ An embeddable widget is not a BFF: it keeps the invariants above and takes the U
 (`~/workspace/dev/operix/operix-ui/AGENTS.md`) wherever they cost no bytes. Where the code does not
 follow yet, the rule is the target and names its slice (tracking issue #134).
 
-- **UX (owner, 2026-11-22, #172)**: the launcher is an edge tab (owner, 2026-11-23, #179), a 44 px icon button (44 x 44 px at every width, with no peek on a phone)
+- **UX (owner, 2026-11-22, #172)**: the launcher is an edge tab (owner, 2026-11-23, #179), a 44 px high icon button (44 x 44 px above 600 px; 24 x 44 px up to 600 px with no peek, owner 2026-11-30)
   docked flush to the viewport edge with a tooltip label, `launcher: { side, offset }` set by the host and
   movable by the reporter (drag, Alt+ArrowUp/Down, saved per host origin in `localStorage`; a drag never
   opens the dialog; breaking in 0.7: `position`, `offset` and `--pulsarix-launcher-*` are gone, see the README

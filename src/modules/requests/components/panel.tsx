@@ -138,6 +138,7 @@ export default function RequestsPanel({
               type="button"
               variant="ghost"
               size="icon-sm"
+              className="size-11"
               aria-label={text.prefs.open}
               onClick={() => setPrefs(true)}
             >
