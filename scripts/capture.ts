@@ -39,7 +39,11 @@ try {
         page.screenshot({ path: `${out}/${name}-${width}-${scheme}.png` });
       const widget = page.locator("pulsarix-widget");
       await shot("closed");
-      await page.getByRole("button", { name: "Report a problem" }).click();
+      await page
+        .getByRole("button", {
+          name: /^(Report a problem|Feedback and requests)/,
+        })
+        .click();
       await page.getByRole("dialog").waitFor();
       await page.waitForTimeout(500);
       await shot("form");
@@ -90,7 +94,11 @@ try {
       // A rate limit holds Send off: close and open the form again for the next steps.
       await page.keyboard.press("Escape");
       await page.getByRole("dialog").waitFor({ state: "detached" });
-      await page.getByRole("button", { name: "Report a problem" }).click();
+      await page
+        .getByRole("button", {
+          name: /^(Report a problem|Feedback and requests)/,
+        })
+        .click();
       await page.getByRole("dialog").waitFor();
       // The chosen cards (Bug, Blocking), then a card with keyboard focus (Annoying).
       for (const name of [/^Bug/, /^Blocking/]) {
@@ -152,7 +160,11 @@ try {
           document.querySelector("pulsarix-widget")?.setAttribute("theme", s),
         scheme,
       );
-      await page.getByRole("button", { name: /^Report a problem/ }).click();
+      await page
+        .getByRole("button", {
+          name: /^(Report a problem|Feedback and requests)/,
+        })
+        .click();
       await page
         .getByRole("menuitem", { name: /Report a problem|Report/ })
         .first()
