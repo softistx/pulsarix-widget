@@ -140,6 +140,26 @@ test.skipIf(!existsSync(join(dist, "server.js")))(
   },
 );
 
+// The React binding keeps `react` external and reaches the widget only through the sibling
+// `index.js` (a dynamic import in an effect); the main bundle and the loader never carry it.
+test.skipIf(!existsSync(join(dist, "react.js")))(
+  "the React binding bundles neither react nor the widget, and the others do not carry it",
+  async () => {
+    const text = await Bun.file(join(dist, "react.js")).text();
+    const imports = [
+      ...text.matchAll(/(?:from|import\()\s*["']([^"']+)["']/g),
+    ].map((m) => m[1]);
+    expect(imports.sort()).toEqual(["./index.js", "react"]);
+    expect(text).not.toContain("customElements");
+    expect(text).toContain("PulsarixWidget");
+    const manifest = await Bun.file(join(dist, "manifest.json")).json();
+    for (const file of ["index.js", "loader.js", manifest.widget]) {
+      const other = await Bun.file(join(dist, file)).text();
+      expect(other).not.toContain("usePulsarix");
+    }
+  },
+);
+
 // The icon sheet is cut from a licensed Font Awesome Pro file: it ships as a hosted artifact only.
 test("the npm package does not list dist/icons", async () => {
   const pkg = await Bun.file(

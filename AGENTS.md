@@ -20,6 +20,11 @@ invariants and where it departs from the UI conventions.
 - `@softistx/pulsarix-widget/server` (`src/server.ts`, built to `dist/server.js` and `dist/types/server.d.ts`, both in
   `files`) is the one server-only entry: it imports only `node:crypto` and nothing imports it, so the
   browser bundle and the loader stay unchanged (`tests/build.test.ts` checks it).
+- `@softistx/pulsarix-widget/react` (`src/react.tsx`, built to `dist/react.js` and `dist/types/react.d.ts`, both in
+  `files`) is the optional React binding (`react` is an optional peer). `react` stays external, and the build rewrites its
+  `./mount` import to the sibling `./index.js` (a dynamic import in an effect, so importing the entry is SSR-safe and the
+  widget is never bundled twice). Only `projectKey` and `apiBase` remount; the other props go through the handle's setters.
+  `tests/build.test.ts` checks it. The main bundle and the loader do not import it.
 - Release (npmjs, public, CI only; no local publish): from an up-to-date `develop` worktree, bump
   `version` in `package.json`, merge that PR, then tag it: `git tag v<version> && git push origin v<version>`.
   `.github/workflows/publish.yml` (tags `v*` and `**@*`, a published release, or `workflow_dispatch`; concurrency

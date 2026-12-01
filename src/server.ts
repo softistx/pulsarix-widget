@@ -123,3 +123,42 @@ export function signPulsarixIdentity(
   }
   return token;
 }
+
+/** The three settings a host's server needs, read from its environment. */
+export interface PulsarixSettings {
+  /** `PULSARIX_PROJECT_KEY`: the widget key's public key (`pk_…`). Safe to hand to the page. */
+  projectKey: string;
+  /** `PULSARIX_IDENTITY_SECRET`: the identity secret. Server only, never sent to the page. */
+  identitySecret: string;
+  /** `PULSARIX_API_BASE`: the origin of the pulsarix host (`https://…`), without a trailing slash. */
+  apiBase: string;
+}
+
+/**
+ * Reads `PULSARIX_PROJECT_KEY`, `PULSARIX_IDENTITY_SECRET` and `PULSARIX_API_BASE` from `env`
+ * (`process.env` by default). Throws one `Error` naming every variable that is missing or blank,
+ * and never includes a value in a message, so the secret cannot reach a log through it.
+ */
+export function pulsarixSettingsFromEnv(
+  env: Record<string, string | undefined> = process.env,
+): PulsarixSettings {
+  const read = (name: string) => env[name]?.trim() || undefined;
+  const projectKey = read("PULSARIX_PROJECT_KEY");
+  const identitySecret = read("PULSARIX_IDENTITY_SECRET");
+  const apiBase = read("PULSARIX_API_BASE");
+  const missing = [
+    projectKey ? null : "PULSARIX_PROJECT_KEY",
+    identitySecret ? null : "PULSARIX_IDENTITY_SECRET",
+    apiBase ? null : "PULSARIX_API_BASE",
+  ].filter((name) => name !== null);
+  if (!projectKey || !identitySecret || !apiBase) {
+    throw new Error(
+      `pulsarixSettingsFromEnv: missing environment variable${missing.length > 1 ? "s" : ""} ${missing.join(", ")}`,
+    );
+  }
+  return {
+    projectKey,
+    identitySecret,
+    apiBase: apiBase.replace(/\/+$/, ""),
+  };
+}

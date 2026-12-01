@@ -9,7 +9,9 @@
  *   2. Bun bundles the custom element to a hashed ESM file, dist/widget.<hash>.js, with its lazy
  *      chunks (dist/<name>.<hash>.js, listed in the manifest); dist/index.js plus dist/chunks/ is the split copy for npm.
  *   3. tsc emits the declarations of the npm entry to dist/types.
- *   4. Bun bundles the server helper (src/server.ts) to dist/server.js, apart from the widget.
+ *   4. Bun bundles the React binding (src/react.tsx) apart: `react` stays external and its import
+ *      of the widget (`./mount`) is rewritten to the sibling `./index.js`, so it carries neither
+ *      React nor a second copy of the widget. Then the server helper (src/server.ts) to dist/server.js, apart from the widget.
  *   5. dist/icons/duotone.svg: the icons of src/core/icons.ts cut from the licensed full sheet
  *      (scripts/icon-sprite.ts; skipped with a warning when the sheet is absent).
  *   6. Bun bundles the loader to a classic script (IIFE): dist/loader.js, with the
@@ -133,6 +135,30 @@ async function build() {
     external: ["node:crypto"],
   });
   if (!server.success) throw new Error(server.logs.join("\n"));
+
+  // The React binding (`@softistx/pulsarix-widget/react`): React stays external, and the widget
+  // (`./mount`, loaded by a dynamic import in an effect) resolves to the sibling `index.js`.
+  const react = await Bun.build({
+    entrypoints: [join(root, "src/react.tsx")],
+    outdir: dist,
+    target: "browser",
+    format: "esm",
+    minify: false,
+    naming: "react.js",
+    external: ["react", "react/jsx-runtime"],
+    plugins: [
+      {
+        name: "widget-is-index",
+        setup(b) {
+          b.onResolve({ filter: /^\.\/mount$/ }, () => ({
+            path: "./index.js",
+            external: true,
+          }));
+        },
+      },
+    ],
+  });
+  if (!react.success) throw new Error(react.logs.join("\n"));
 
   const loader = await Bun.build({
     entrypoints: [join(root, "src/loader.ts")],

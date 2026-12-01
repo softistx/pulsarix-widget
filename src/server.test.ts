@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { signPulsarixIdentity } from "./server";
+import { pulsarixSettingsFromEnv, signPulsarixIdentity } from "./server";
 
 const NOW = Date.UTC(2026, 0, 1);
 const base = {
@@ -199,5 +199,53 @@ describe("signPulsarixIdentity", () => {
         signPulsarixIdentity({ ...base, now: () => Number.NaN }),
       ).toThrow(/now/);
     });
+  });
+});
+
+describe("pulsarixSettingsFromEnv", () => {
+  const full = {
+    PULSARIX_PROJECT_KEY: "pk_live_abc123",
+    PULSARIX_IDENTITY_SECRET: "super-secret-value",
+    PULSARIX_API_BASE: "https://pulsarix.example.com/",
+  };
+
+  test("reads the three settings and trims the API origin's trailing slash", () => {
+    expect(pulsarixSettingsFromEnv(full)).toEqual({
+      projectKey: "pk_live_abc123",
+      identitySecret: "super-secret-value",
+      apiBase: "https://pulsarix.example.com",
+    });
+  });
+
+  test("feeds signPulsarixIdentity", () => {
+    const s = pulsarixSettingsFromEnv(full);
+    expect(
+      signPulsarixIdentity({
+        secret: s.identitySecret,
+        publicKey: s.projectKey,
+        sub: "u1",
+      }),
+    ).toContain(".");
+  });
+
+  test("throws naming every missing or blank variable", () => {
+    expect(() => pulsarixSettingsFromEnv({})).toThrow(
+      "missing environment variables PULSARIX_PROJECT_KEY, PULSARIX_IDENTITY_SECRET, PULSARIX_API_BASE",
+    );
+    expect(() =>
+      pulsarixSettingsFromEnv({ ...full, PULSARIX_API_BASE: "  " }),
+    ).toThrow("missing environment variable PULSARIX_API_BASE");
+  });
+
+  test("never puts a value in the error", () => {
+    try {
+      pulsarixSettingsFromEnv({ ...full, PULSARIX_API_BASE: undefined });
+    } catch (error) {
+      const message = String((error as Error).message);
+      expect(message).not.toContain("super-secret-value");
+      expect(message).not.toContain("pk_live_abc123");
+      return;
+    }
+    throw new Error("expected a throw");
   });
 });

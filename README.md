@@ -121,9 +121,31 @@ your bundler emits them as lazy chunks and a page that never opens them never lo
 
 A script-tag loader and an npm import are two separate instances: use one route per page.
 
+### React
+
+```tsx
+import { PulsarixWidget } from "@softistx/pulsarix-widget/react";
+
+<PulsarixWidget
+  projectKey="pk_live_xxx"
+  apiBase="https://<pulsarix-host>"
+  identity={token} // signed on your server; null signs out
+  theme={mode}
+  locale={locale}
+/>;
+```
+
+`react` is an optional peer dependency. `<PulsarixWidget>` (and `usePulsarix(options)`, which returns the
+handle) mounts once in an effect, unmounts on cleanup, works under `StrictMode` and server rendering, and
+applies a change of `theme`, `locale`, `metadata`, `identity` or `launcherVisible` to the live widget
+without remounting; only a new `projectKey` or `apiBase` remounts. Full example: `docs/integration.md`,
+"React Router".
+
 ### Exports
 
-Server helper: `@softistx/pulsarix-widget/server` exports `signPulsarixIdentity` and the type `SignPulsarixIdentityOptions` (see "Signing the identity on your server").
+Server helper: `@softistx/pulsarix-widget/server` exports `signPulsarixIdentity`, `pulsarixSettingsFromEnv` (reads `PULSARIX_PROJECT_KEY`, `PULSARIX_IDENTITY_SECRET` and `PULSARIX_API_BASE`, and throws naming the missing ones) and the types `SignPulsarixIdentityOptions` and `PulsarixSettings` (see "Signing the identity on your server").
+
+React binding: `@softistx/pulsarix-widget/react` exports `PulsarixWidget`, `usePulsarix` and the types `PulsarixOptions` and `PulsarixWidgetProps` (see "React").
 
 `mount`, `defineWidget` (registers the element; `mount` calls it), `PulsarixWidgetElement`,
 `TAG_NAME` (`"pulsarix-widget"`), and the types `MountOptions`,
