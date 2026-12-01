@@ -1,4 +1,12 @@
-import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  mock,
+  setDefaultTimeout,
+  test,
+} from "bun:test";
 import { act, render, waitFor } from "@testing-library/react";
 import { StrictMode } from "react";
 import type { WidgetHandle } from "./mount";
@@ -45,10 +53,15 @@ function setup(strict = false) {
   };
 }
 
+// The first mount imports the whole widget bundle; a slow CI runner needs more than
+// waitFor's default 1 s (the remount specs failed there at 1 s).
+const SLOW = { timeout: 10_000 };
+setDefaultTimeout(20_000);
+
 describe("PulsarixWidget", () => {
   test("mounts one element and removes it on unmount", async () => {
     const t = setup();
-    await waitFor(() => expect(widgets().length).toBe(1));
+    await waitFor(() => expect(widgets().length).toBe(1), SLOW);
     expect(widgets()[0]?.getAttribute("project-key")).toBe("pk_test_1");
     t.unmount();
     expect(widgets().length).toBe(0);
@@ -56,7 +69,7 @@ describe("PulsarixWidget", () => {
 
   test("a prop change calls the setters and does not remount", async () => {
     const t = setup();
-    await waitFor(() => expect(t.handle()).not.toBeNull());
+    await waitFor(() => expect(t.handle()).not.toBeNull(), SLOW);
     const first = t.handle() as WidgetHandle;
     const setTheme = mock(first.element.setTheme.bind(first.element));
     const setLocale = mock(first.element.setLocale.bind(first.element));
@@ -98,7 +111,7 @@ describe("PulsarixWidget", () => {
 
   test("a launcherVisible change hides and shows the launcher", async () => {
     const t = setup();
-    await waitFor(() => expect(t.handle()).not.toBeNull());
+    await waitFor(() => expect(t.handle()).not.toBeNull(), SLOW);
     const h = t.handle() as WidgetHandle;
     const spy = mock(h.element.setLauncherVisible.bind(h.element));
     h.element.setLauncherVisible = spy;
@@ -110,10 +123,10 @@ describe("PulsarixWidget", () => {
 
   test("a project key change remounts", async () => {
     const t = setup();
-    await waitFor(() => expect(t.handle()).not.toBeNull());
+    await waitFor(() => expect(t.handle()).not.toBeNull(), SLOW);
     const first = t.handle() as WidgetHandle;
     act(() => t.rerender({ ...base, projectKey: "pk_test_2" }));
-    await waitFor(() => expect(t.handle()).not.toBe(first));
+    await waitFor(() => expect(t.handle()).not.toBe(first), SLOW);
     expect(first.element.isConnected).toBe(false);
     expect(widgets().length).toBe(1);
     expect(widgets()[0]?.getAttribute("project-key")).toBe("pk_test_2");
@@ -121,16 +134,16 @@ describe("PulsarixWidget", () => {
 
   test("an API base change remounts", async () => {
     const t = setup();
-    await waitFor(() => expect(t.handle()).not.toBeNull());
+    await waitFor(() => expect(t.handle()).not.toBeNull(), SLOW);
     const first = t.handle() as WidgetHandle;
     act(() => t.rerender({ ...base, apiBase: "https://other.test" }));
-    await waitFor(() => expect(t.handle()).not.toBe(first));
+    await waitFor(() => expect(t.handle()).not.toBe(first), SLOW);
     expect(widgets().length).toBe(1);
   });
 
   test("StrictMode's double effect leaves exactly one widget", async () => {
     const t = setup(true);
-    await waitFor(() => expect(t.handle()).not.toBeNull());
+    await waitFor(() => expect(t.handle()).not.toBeNull(), SLOW);
     await new Promise((r) => setTimeout(r, 20));
     expect(widgets().length).toBe(1);
     t.unmount();
@@ -156,6 +169,6 @@ describe("usePulsarix", () => {
     seen.length = 0;
     render(<Probe />);
     expect(seen[0]).toBeNull();
-    await waitFor(() => expect(seen.at(-1)).not.toBeNull());
+    await waitFor(() => expect(seen.at(-1)).not.toBeNull(), SLOW);
   });
 });
