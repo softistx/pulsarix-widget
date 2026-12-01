@@ -95,7 +95,11 @@ try {
       try {
         const a = await open();
         await shot(a.page, "pane-empty");
+        // The open Attach menu: capture, upload and the checkable mask option.
+        await a.page.getByRole("button", { name: "Attach" }).click();
+        await a.page.getByRole("menuitemcheckbox").waitFor();
         await shot(a.page, "add-menu");
+        await a.page.keyboard.press("Escape");
         await a.page.getByRole("button", { name: "Attach" }).click();
         await a.page.getByRole("menuitemcheckbox").click();
         await a.page.keyboard.press("Escape");

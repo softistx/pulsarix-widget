@@ -1,7 +1,7 @@
 import {
   Button,
-  Checkbox,
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
@@ -75,6 +75,7 @@ export function AttachMenu({
       >
         <DropdownMenuItem
           className="pulsarix-tab-item"
+          inset
           disabled={busy}
           onSelect={onCapture}
         >
@@ -83,7 +84,7 @@ export function AttachMenu({
           ) : null}
           <span>{t.add}</span>
         </DropdownMenuItem>
-        <DropdownMenuItem className="pulsarix-tab-item" onSelect={pick}>
+        <DropdownMenuItem className="pulsarix-tab-item" inset onSelect={pick}>
           {icons ? (
             <Icon
               name="arrow-up-from-bracket"
@@ -94,31 +95,17 @@ export function AttachMenu({
           <span>{t.upload}</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        {/* The capture's option lives in the capture path: a checkable row that keeps the
-                menu open (the embed entry ships no checkbox item). */}
-        <DropdownMenuItem
+        {/* The capture's option lives in the capture path: a checkable row that keeps the menu open. */}
+        <DropdownMenuCheckboxItem
           className="pulsarix-tab-item"
-          role="menuitemcheckbox"
-          aria-checked={maskText}
+          checked={maskText}
           disabled={busy || locked}
-          onSelect={(event) => {
-            event.preventDefault();
-            onMaskText(!maskText);
-          }}
+          description={t.maskTextHint}
+          onSelect={(event) => event.preventDefault()}
+          onCheckedChange={onMaskText}
         >
-          <Checkbox
-            checked={maskText}
-            aria-hidden="true"
-            tabIndex={-1}
-            className="pointer-events-none"
-          />
-          <span className="grid">
-            <span>{t.maskText}</span>
-            <span className="text-muted-foreground text-xs">
-              {t.maskTextHint}
-            </span>
-          </span>
-        </DropdownMenuItem>
+          {t.maskText}
+        </DropdownMenuCheckboxItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
