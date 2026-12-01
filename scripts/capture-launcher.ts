@@ -9,6 +9,65 @@ import { mkdirSync } from "node:fs";
 import { chromium } from "playwright-core";
 import { serveFixture } from "./serve-fixture";
 
+/**
+ * The WCAG contrast of an element's text over its own fill (a translucent fill is composited over
+ * `behind`). Colours resolve through a canvas, so `color-mix` and `oklch` tokens read as sRGB.
+ * Runs in the page.
+ */
+const contrastOf = (
+  el: Element | null,
+  behind: string,
+  fallback = "#808080",
+) => {
+  if (!el) return null;
+  const ctx = document.createElement("canvas").getContext("2d", {
+    willReadFrequently: true,
+  }) as CanvasRenderingContext2D;
+  const rgba = (css: string) => {
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillStyle = "#000";
+    ctx.fillStyle = css;
+    ctx.fillRect(0, 0, 1, 1);
+    const d = ctx.getImageData(0, 0, 1, 1).data;
+    return [
+      d[0] as number,
+      d[1] as number,
+      d[2] as number,
+      (d[3] as number) / 255,
+    ];
+  };
+  const cs = getComputedStyle(el);
+  const fill = rgba(cs.backgroundColor);
+  let back = rgba(behind);
+  if (back[3] === 0) back = rgba(fallback); // a transparent `behind` falls back
+  const bg = [0, 1, 2].map(
+    (i) =>
+      (fill[i] as number) * (fill[3] as number) +
+      (back[i] as number) * (1 - (fill[3] as number)),
+  );
+  const fg = rgba(cs.color);
+  const text = [0, 1, 2].map(
+    (i) =>
+      (fg[i] as number) * (fg[3] as number) + bg[i]! * (1 - (fg[3] as number)),
+  );
+  const lum = (c: number[]) => {
+    const [r, g, b] = c.map((v) => {
+      const x = (v as number) / 255;
+      return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+    }) as [number, number, number];
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const [hi, lo] = [lum(bg), lum(text)].sort((a, b) => b - a) as [
+    number,
+    number,
+  ];
+  return {
+    fill: cs.backgroundColor,
+    text: cs.color,
+    ratio: Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100,
+  };
+};
+
 const out = process.argv[2] ?? "captures";
 mkdirSync(out, { recursive: true });
 const server = serveFixture(0);
@@ -66,7 +125,7 @@ try {
         fn: (root: ShadowRoot) => T,
       ) =>
         page.evaluate(
-          `(${fn.toString()})(document.querySelector("pulsarix-widget").shadowRoot)`,
+          `(() => { const contrastOf = ${contrastOf.toString()}; return (${fn.toString()})(document.querySelector("pulsarix-widget").shadowRoot); })()`,
         ) as Promise<T>;
 
       // Anonymous: rest, hover with the tooltip, the dialog open.
@@ -206,12 +265,21 @@ try {
         const icon = root.querySelector('svg[data-slot="icon"]');
         return {
           bubble: bubble ? getComputedStyle(bubble).boxShadow : null,
+          menuBadge: contrastOf(
+            root.querySelector('[role="menuitem"] [data-slot="badge"]'),
+            getComputedStyle(root.querySelector('[role="menuitem"]') as Element)
+              .backgroundColor,
+          ),
           secondary: icon
             ? getComputedStyle(icon).getPropertyValue("--fa-secondary-opacity")
             : null,
         };
       });
-      console.log("probe", JSON.stringify(probe));
+      console.log("probe", scheme, width, JSON.stringify(probe));
+      check(
+        !!probe.menuBadge && probe.menuBadge.ratio >= 4.5,
+        `the menu badge text is at least 4.5:1 on its fill (${probe.menuBadge?.ratio}) in ${scheme}`,
+      );
       // Keyboard focus on a menu row (opened with Enter, first row focused).
       await page.keyboard.press("Escape");
       await page.waitForTimeout(300);
@@ -268,6 +336,7 @@ try {
             bubble: rect(bubble),
             tab: rect(root.querySelector(".pulsarix-tab-button")),
             font: bubble ? getComputedStyle(bubble).fontSize : null,
+            contrast: contrastOf(bubble, "#808080"),
           };
         });
         const b = geometry.bubble;
@@ -289,6 +358,17 @@ try {
         check(
           !!b && b.h >= 16 && b.w >= b.h && geometry.font === "11px",
           `the ${count} badge is 11 px and at least as wide as high at ${width} px`,
+        );
+        console.log(
+          "badge contrast",
+          count,
+          scheme,
+          width,
+          JSON.stringify(geometry.contrast),
+        );
+        check(
+          !!geometry.contrast && geometry.contrast.ratio >= 4.5,
+          `the ${count} badge text is at least 4.5:1 on its fill (${geometry.contrast?.ratio}) in ${scheme}`,
         );
         const name = await tab(page).getAttribute("aria-label");
         check(

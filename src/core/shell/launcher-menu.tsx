@@ -61,7 +61,7 @@ export function LauncherMenu({
         }}
       >
         <DropdownMenuItem
-          className="pulsarix-tab-item"
+          className="pulsarix-tab-item text-body-md"
           onSelect={() => choose(onReport)}
         >
           {icons ? (
@@ -74,7 +74,7 @@ export function LauncherMenu({
           <span>{messages.title}</span>
         </DropdownMenuItem>
         <DropdownMenuItem
-          className="pulsarix-tab-item"
+          className="pulsarix-tab-item text-body-md"
           aria-label={
             unread > 0
               ? `${messages.myRequests}, ${messages.launcherUnread(unread)}`
@@ -87,7 +87,7 @@ export function LauncherMenu({
           ) : null}
           <span>{messages.myRequests}</span>
           {unread > 0 ? (
-            <Badge variant="soft" tone="primary" aria-hidden="true">
+            <Badge variant="default" aria-hidden="true">
               {unread}
             </Badge>
           ) : null}
