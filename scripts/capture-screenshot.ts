@@ -96,7 +96,9 @@ try {
         const a = await open();
         await shot(a.page, "pane-empty");
         await shot(a.page, "add-menu");
-        await a.page.getByRole("switch").check();
+        await a.page.getByRole("button", { name: "Attach" }).click();
+        await a.page.getByRole("menuitemcheckbox").click();
+        await a.page.keyboard.press("Escape");
         await shot(a.page, "pane-mask-text");
         await pickAttach(a.page, "Capture this page");
         await notice(a.page);

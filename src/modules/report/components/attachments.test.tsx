@@ -18,7 +18,11 @@ afterEach(cleanup);
 const png = (name: string) =>
   new File([new Uint8Array(10)], name, { type: "image/png" });
 
-function show(items: Entry[], canCapture = true) {
+function show(
+  items: Entry[],
+  canCapture = true,
+  onMaskText: (value: boolean) => void = () => {},
+) {
   render(
     <AttachmentsControl
       messages={MESSAGES.en}
@@ -31,7 +35,7 @@ function show(items: Entry[], canCapture = true) {
       busy={false}
       notice={null}
       maskText={false}
-      onMaskText={() => {}}
+      onMaskText={onMaskText}
       onCapture={() => {}}
       onDrop={() => {}}
       onRemove={() => {}}
@@ -94,6 +98,22 @@ describe("the one attachments section", () => {
       screen.getByRole("menuitem", { name: MESSAGES.en.screenshot.upload }),
     ).toBeTruthy();
     expect(screen.queryByText("Screenshot")).toBeNull();
+    expect(screen.queryByRole("switch")).toBeNull();
+  });
+
+  test("the mask option is a checkable row of the menu and keeps it open", async () => {
+    const onMaskText = mock(() => {});
+    show([], true, onMaskText);
+    await userEvent.click(
+      screen.getByRole("button", { name: MESSAGES.en.screenshot.attach }),
+    );
+    const row = await screen.findByRole("menuitemcheckbox", {
+      name: new RegExp(MESSAGES.en.screenshot.maskText),
+    });
+    expect(row.getAttribute("aria-checked")).toBe("false");
+    await userEvent.click(row);
+    expect(onMaskText).toHaveBeenCalledWith(true);
+    expect(screen.queryByRole("menuitemcheckbox")).toBeTruthy();
   });
 
   test("without capture support the Attach button picks a file, with no menu nor mask switch", () => {

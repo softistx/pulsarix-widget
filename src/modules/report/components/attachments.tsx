@@ -5,10 +5,10 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
   FormCell,
   Icon,
-  SwitchField,
 } from "@softistx/material/embed";
 import {
   DropOverlay,
@@ -192,6 +192,33 @@ export function AttachmentsControl({
                       ) : null}
                       <span>{t.upload}</span>
                     </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    {/* The capture's option lives in the capture path: a checkable row that keeps the
+                        menu open (the embed entry ships no checkbox item). */}
+                    <DropdownMenuItem
+                      className="pulsarix-tab-item"
+                      role="menuitemcheckbox"
+                      aria-checked={maskText}
+                      disabled={busy || locked}
+                      onSelect={(event) => {
+                        event.preventDefault();
+                        onMaskText(!maskText);
+                      }}
+                    >
+                      {icons ? (
+                        <Icon
+                          name="circle-check"
+                          className={`size-5 ${maskText ? "text-primary-text" : "opacity-30"}`}
+                          aria-hidden="true"
+                        />
+                      ) : null}
+                      <span className="grid">
+                        <span>{t.maskText}</span>
+                        <span className="text-muted-foreground text-xs">
+                          {t.maskTextHint}
+                        </span>
+                      </span>
+                    </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               ) : (
@@ -209,16 +236,6 @@ export function AttachmentsControl({
               <p className="text-muted-foreground text-sm">
                 {messages.files.hint}
               </p>
-              {canCapture ? (
-                <SwitchField
-                  variant="plain"
-                  checked={maskText}
-                  disabled={busy || locked}
-                  onCheckedChange={(checked) => onMaskText(checked === true)}
-                  label={t.maskText}
-                  helperText={t.maskTextHint}
-                />
-              ) : null}
             </div>
           </FormCell>
           <PaneStatus messages={messages} busy={busy} notice={notice} />

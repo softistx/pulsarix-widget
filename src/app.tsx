@@ -200,19 +200,11 @@ export function App({
                 <DialogContent
                   id={DOCK_ID}
                   layout="stack"
-                  // The report is "lg" (its two-column grid); the requests list and thread stay compact
-                  // ("md"), the confirmation "sm". The editor needs room (px, not rem: the host owns
+                  // The report and the requests views are "md" (one column of fields, no over-wide inputs),
+                  // the confirmation "sm". The editor needs room (px, not rem: the host owns
                   // the root font size) and takes the whole screen on a phone; every other view is a
                   // bottom sheet there.
-                  size={
-                    editing
-                      ? "xl"
-                      : done
-                        ? "sm"
-                        : showing === "report"
-                          ? "lg"
-                          : "md"
-                  }
+                  size={editing ? "xl" : done ? "sm" : "md"}
                   mobilePresentation={editing ? "fullscreen" : "bottom-sheet"}
                   className="outline-none"
                   onCloseAutoFocus={(event) => {

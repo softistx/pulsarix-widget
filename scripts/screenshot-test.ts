@@ -449,6 +449,10 @@ try {
       !!box && box.width <= width && box.x >= 0,
       `identified, ${width}px: the dialog fits the window`,
     );
+    // The dialog body scrolls: bring the control into view first.
+    await page
+      .getByRole("button", { name: "Attach", exact: true })
+      .scrollIntoViewIfNeeded();
     const upload = await page
       .getByRole("button", { name: "Attach", exact: true })
       .boundingBox();
