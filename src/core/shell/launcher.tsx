@@ -122,6 +122,7 @@ export function Launcher({
         placement={side === "right" ? "top-start" : "top-end"}
         announce={false}
         animated
+        className="pulsarix-unread"
       >
         <span className="pulsarix-tab-face">
           <PulseMark />

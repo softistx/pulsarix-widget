@@ -148,6 +148,14 @@ progress::-moz-progress-bar {
   width: var(--tab-w);
   height: 44px;
 }
+/* The unread count (the tab's bubble and the menu's badge) is a filled error tone with margin over
+   4.5:1 in both schemes: the error token, a touch deeper (tokens only), under the error foreground.
+   The bubble and the badge both sit under `.pulsarix-unread` / carry it. */
+.pulsarix-unread > [data-slot="badge"][aria-hidden="true"],
+[data-slot="badge"][data-variant="error"].pulsarix-unread {
+  background-color: color-mix(in oklab, var(--error) 85%, black);
+  color: var(--error-foreground);
+}
 /* Temporary, until @softistx/material#5669: the count bubble's ring is not drawn in a shadow root. */
 [data-slot="count-badge"] > span[aria-hidden="true"] {
   box-shadow: 0 0 0 2px var(--background);
