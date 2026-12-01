@@ -90,20 +90,23 @@ export function Section({
   );
 }
 
-/** The report, in the order it is told: title and description, then the attachments, then the type and impact, then the e-mail. */
+/** The report, in the order it is told: title and description, then the type and impact, then the attachments, then the e-mail. */
 export function ReportFields({ messages, control }: FieldsProps) {
   return (
     <Section title={messages.fields.details} columns={2}>
+      {/* No single-line field pairs with the title: its cell is capped, not stretched over the dialog. */}
       <FormCell span="full">
-        <TextFormField
-          control={control}
-          name="title"
-          label={messages.fields.title}
-          helperText={messages.fields.titleHint}
-          maxLength={TITLE_MAX}
-          autoComplete="off"
-          required
-        />
+        <div className="max-w-[640px]">
+          <TextFormField
+            control={control}
+            name="title"
+            label={messages.fields.title}
+            helperText={messages.fields.titleHint}
+            maxLength={TITLE_MAX}
+            autoComplete="off"
+            required
+          />
+        </div>
       </FormCell>
       <FormCell span="full">
         <TextareaFormField
@@ -122,7 +125,7 @@ export function ReportFields({ messages, control }: FieldsProps) {
 }
 
 /** The last section of an anonymous report: the optional e-mail, with its privacy line. */
-/** The optional type and impact, after the attachments so the evidence is seen on open. */
+/** The optional type and impact, right under the description: each on a full row of three cards. */
 export function KindFields({ messages, control }: FieldsProps) {
   return (
     <Section title={messages.fields.kind} columns={2}>

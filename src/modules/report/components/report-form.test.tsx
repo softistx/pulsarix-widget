@@ -240,7 +240,7 @@ describe("the report form", () => {
     expect(
       screen.queryByRole("button", { name: /again|retry|réessayer/i }),
     ).toBeNull();
-    expect(screen.getByRole("dialog").getAttribute("data-size")).toBe("md");
+    expect(screen.getByRole("dialog").getAttribute("data-size")).toBe("lg");
     handler = () => ok(false);
     await send(user);
     await screen.findByText(m.done.body, {
@@ -292,14 +292,14 @@ describe("the report form", () => {
     ).toBe(true);
   });
 
-  test("the sections run in order, each under its title: details, files, kind, then contact (the e-mail last)", async () => {
+  test("the sections run in order, each under its title: details, kind, files, then contact (the e-mail last)", async () => {
     setup();
     await screen.findByRole("textbox", { name: /Title/ });
     // No page capture in this environment: the screenshot section is not offered.
     const titles = [
       m.fields.details,
-      m.files.label,
       m.fields.kind,
+      m.files.label,
       m.fields.contact,
     ];
     const headings = await waitFor(() => {

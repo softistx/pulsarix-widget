@@ -41,7 +41,7 @@ export function RequestList({
         <li
           key={request.id}
           // A container, so the badge moves by the list's width, not the window's.
-          className="@container min-w-0 rounded-lg bg-card"
+          className="@container min-w-0 bg-card"
         >
           <button
             type="button"
@@ -53,7 +53,7 @@ export function RequestList({
               .filter(Boolean)
               .join(", ")}
             onClick={() => onOpen(request)}
-            className="block w-full cursor-pointer rounded-lg text-left"
+            className="block w-full cursor-pointer text-left"
           >
             <ListRow
               unread={request.unread > 0}

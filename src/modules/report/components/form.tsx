@@ -114,8 +114,8 @@ export function Form({
           className="grid gap-6"
         >
           <ReportFields messages={messages} control={control} />
-          {attachments}
           <KindFields messages={messages} control={control} />
+          {attachments}
           {anonymous ? (
             <ContactFields
               messages={messages}

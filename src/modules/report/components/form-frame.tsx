@@ -19,7 +19,7 @@ export function FormHeader({
 }) {
   return (
     <DialogHeader>
-      <DialogClose />
+      <DialogClose className="min-h-11 min-w-11" />
       {projectName ? (
         <p
           data-testid="project-name"
