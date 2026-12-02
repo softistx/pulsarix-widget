@@ -496,7 +496,7 @@ MIT, see [LICENSE](LICENSE).
 
 ## Third-party notices
 
-The widget's bundle inlines a few glyphs (the type chips, the close X, the Attach paperclip and the
+The widget's bundle inlines a few glyphs (the type and severity chips, the close X, the Attach paperclip and the
 confirmation marks) from [Font Awesome Free](https://fontawesome.com) 7.3.1, icons licensed
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (fonts SIL OFL 1.1, code MIT), see
 <https://fontawesome.com/license/free>.
