@@ -114,3 +114,8 @@ bun run capture <dir> # 360 and 1440 px, light and dark, widget open
   file read from `ICON_SPRITES_DIR`. It is never committed and never in the npm package; it ships only
   as a hosted artifact beside the loader (the deploy builds with `REQUIRE_ICONS=1`, which makes a
   missing source an error instead of a warning). The widget reads it from `<apiBase>/widget/v1/icons/`.
+  The sheet holds only `ICON_NAMES` (`src/core/icons.ts`); `scripts/icon-guard.test.ts` scans the installed
+  material's image-editor and embed chunks and fails on an icon they draw that is not listed, so a material
+  bump cannot blank an icon silently. It catches literal icon names in those chunks only; the `<use>` check in
+  `scripts/screenshot-test.ts` (what the open editor really draws) is the safety net for the rest. Add the name
+  to the group of the component that draws it.

@@ -24,6 +24,38 @@ export const ICON_NAMES = [
   "pen",
   // The launcher menu's "New request" entry.
   "plus",
+  // material's ImageEditor (the screenshot editor): tool rail, shape and markup tools, rotate, crop,
+  // layer order and delete. Listed by scripts/icon-guard.test.ts against the installed material.
+  "arrow-pointer",
+  "arrow-rotate-left",
+  "arrow-rotate-right",
+  "arrow-up-right",
+  "bring-front",
+  "circle-1",
+  "clone",
+  "crop-simple",
+  "draw-circle",
+  "draw-square",
+  "eraser",
+  "eye-slash",
+  "font",
+  "highlighter",
+  "image-slash",
+  "rotate-left",
+  "rotate-right",
+  "slash",
+  "trash-can",
+  "trash-can-xmark",
+  // ChatThread / ChatMessage: retry, copy, row menu, reactions, reply, pin, delete.
+  "arrows-rotate",
+  "check",
+  "copy",
+  "ellipsis-vertical",
+  "face-smile-plus",
+  "reply",
+  "thumbtack",
+  "thumbtack-slash",
+  "trash",
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];

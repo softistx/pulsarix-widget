@@ -292,6 +292,22 @@ try {
       "the Redact tool offers no pixelate option (solid masking only)",
     );
     await drag(page, [0.4, 0.3], [0.75, 0.85]);
+    // Every sprite icon the open editor draws is in the hosted sheet (a blank tool rail otherwise).
+    const used = await page.evaluate(() => {
+      const root = document.querySelector("pulsarix-widget")?.shadowRoot;
+      return [...(root?.querySelectorAll("use") ?? [])].map(
+        (u) => u.getAttribute("href") ?? u.getAttribute("xlink:href") ?? "",
+      );
+    });
+    const sheet = await Bun.file("dist/icons/duotone.svg").text();
+    const unknown = used
+      // material namespaces the ids of a sheet (`<prefix>--arrow-pointer`).
+      .map((href) => (href.split("#").pop() ?? "").split("--").pop() ?? "")
+      .filter((id) => id && !sheet.includes(`id="${id}"`));
+    check(
+      unknown.length === 0,
+      `the editor's sprite icons are all in the hosted sheet (${used.length} drawn, missing: ${[...new Set(unknown)].join(", ") || "none"})`,
+    );
     await page.getByRole("button", { name: "Attach" }).click();
     await thumbs(page).first().waitFor();
     const hidden = await regionOf(page, [0.4, 0.3, 0.75, 0.85], 6);
