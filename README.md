@@ -484,12 +484,15 @@ The requests thread's scroll area injects one `<style>` element into the shadow 
 `<meta property="csp-nonce" content="...">`. The widget reads it and puts it on that element. The
 form, the dialog and the screenshot editor need no nonce.
 
-Nothing in the widget needs `style-src-attr 'unsafe-inline'`: it sets no inline `style=""` attribute that
-a policy such as `style-src-attr 'none'` would block. The team's replies are rendered as markdown
-(bold, lists, links, code) with math (KaTeX), diagrams (mermaid) and flowcharts turned off, so a
+Nothing in the widget needs `style-src-attr 'unsafe-inline'`: the team's replies set no style attribute
+that `style-src-attr` blocks, so a policy such as `style-src-attr 'none'` is fine. They are rendered as
+markdown (bold, lists, links, code) with math (KaTeX), diagrams (mermaid) and flowcharts turned off, so a
 `$x^2$` or a ` ```mermaid ` fence stays plain text. The lazy `chat-markdown` chunk still contains
 the code that sets style attributes for those features (a `grep` of `dist/` finds it), but the widget
-never runs it. `scripts/thread-test.ts` checks it in Chromium under `style-src-attr 'none'`.
+never runs it. A strict-CSP browser test checks it under `style-src-attr 'none'`.
+
+For the whole policy (`script-src`, `connect-src`, the nonce meta tag), see
+[docs/integration.md](docs/integration.md#4-content-security-policy).
 
 ## Serving (script-tag integrators)
 

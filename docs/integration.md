@@ -359,10 +359,10 @@ Content-Security-Policy:
 <meta property="csp-nonce" content="<per-request nonce>">
 ```
 
-No `style-src-attr 'unsafe-inline'` is needed, and `style-src-attr 'none'` is fine: the widget sets no
-inline `style` attribute. The team's replies render as markdown with math, diagrams and flowcharts
-turned off (their source stays text), so the lazy `chat-markdown` chunk never runs the KaTeX and
-mermaid code that sets style attributes, although a search of `dist/` finds it.
+No `style-src-attr 'unsafe-inline'` is needed, and `style-src-attr 'none'` is fine: the team's replies set
+no style attribute that `style-src-attr` blocks. They render as markdown with math (KaTeX), diagrams
+(mermaid) and flowcharts turned off (their source stays text), so the lazy `chat-markdown` chunk never
+runs the code that sets style attributes, although a search of `dist/` finds it.
 
 ## 5. Options and metadata
 
