@@ -2,17 +2,17 @@ import type { Messages } from "./types";
 
 /** The English words of the widget. */
 export const EN: Messages = {
-  launcher: "Report a problem",
+  launcher: "New request",
   launcherMenu: "Feedback and requests",
   launcherUnread: (n) => `${n} unread ${n === 1 ? "request" : "requests"}`,
   launcherHint: "Drag to move",
   launcherKeyHint: "Alt+↑/↓ to move",
   launcherKeyHintSpoken: "Alt plus Up or Down arrow to move",
   launcherMoved: (percent) => `Position: ${percent} %`,
-  title: "Report a problem",
-  intro: "Tell us what went wrong and we will look into it.",
+  title: "New request",
+  intro: "Tell us what you need and we will look into it.",
   introFor: (project) =>
-    `Tell us what went wrong in ${project} and we will look into it.`,
+    `Tell us what you need in ${project} and we will look into it.`,
   close: "Close",
   myRequests: "My requests",
   cancel: "Cancel",
@@ -43,14 +43,13 @@ export const EN: Messages = {
   },
   files: {
     label: "Attachments",
-    sectionHint: "Photos, documents or logs that help us look into it.",
     hint: "Up to 3 files: PNG, JPEG, WebP or PDF, 5 MB each.",
     dropTitle: "Drop files to attach",
     screenshot: "Screenshot",
-    count: "A report takes 3 files at most.",
-    total: "This file would take the report past 12 MB.",
+    count: "A request takes 3 files at most.",
+    total: "This file would take the request past 12 MB.",
     totalBlocked:
-      "The screenshot and the files together pass 12 MB. Remove one to send the report.",
+      "The screenshot and the files together pass 12 MB. Remove one to send the request.",
     reasons: {
       type: "Not accepted: use a PNG, JPEG, WebP or PDF.",
       size: "Too large: 5 MB at most.",
@@ -64,18 +63,23 @@ export const EN: Messages = {
   fields: {
     title: "Title",
     titleHint: "A short summary",
-    description: "What happened?",
-    descriptionHint: "What you did and saw",
+    description: {
+      none: { label: "Your request", hint: "Describe what you need" },
+      bug: { label: "What happened?", hint: "What you did and saw" },
+      question: { label: "Your question", hint: "What you would like to know" },
+      suggestion: { label: "Your idea", hint: "What it would change for you" },
+    },
     email: "Your e-mail (optional)",
-    emailHint: "To get a link to your report",
-    details: "Details",
-    kind: "About the problem",
-    contact: "Contact",
-    type: "Type (optional)",
+    emailHint: "To get a link to your request",
+    type: "Request type (optional)",
     impact: "Severity for you (optional)",
   },
   choices: {
-    type: { bug: "Bug", question: "Question", suggestion: "Suggestion" },
+    type: {
+      bug: "Report a problem",
+      question: "Ask a question",
+      suggestion: "Make a suggestion",
+    },
     impact: { blocking: "Blocking", annoying: "Annoying", minor: "Minor" },
   },
   choiceHints: {
@@ -91,30 +95,30 @@ export const EN: Messages = {
     },
   },
   privacy:
-    "Your e-mail, if given, the address of this page and your browser are sent with the report.",
+    "Your e-mail, if given, the address of this page and your browser are sent with the request.",
   privacyLink: "Privacy policy",
   submit: "Send",
   errors: {
     titleRequired: "Enter a title.",
     titleTooLong: "The title is too long (200 characters at most).",
-    descriptionRequired: "Describe the problem.",
+    descriptionRequired: "Describe your request.",
     descriptionTooLong:
       "The description is too long (10,000 characters at most).",
     emailInvalid: "Enter a valid e-mail address, or leave it empty.",
   },
   failure: {
-    summary: "Your report was not sent",
+    summary: "Your request was not sent",
     config: "This form is not set up correctly. Tell the owner of this site.",
     unavailable: "The service is busy right now. Try again in a moment.",
     rateLimited: (minutes) =>
-      `Too many reports from here. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`,
+      `Too many requests from here. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`,
     network:
-      "Could not reach the server. Check your connection, or ask the site owner whether reports are enabled here.",
+      "Could not reach the server. Check your connection, or ask the site owner whether requests are enabled here.",
     unknown: "Something went wrong. Try again in a moment.",
   },
   done: {
     title: "Thank you",
-    body: "Your report was sent.",
+    body: "Your request was sent.",
     tracking: "We e-mailed you a link to follow it.",
     noTracking: "You gave no e-mail, so there is no link to follow it.",
     attached: (count) =>

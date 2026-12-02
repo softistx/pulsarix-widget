@@ -55,7 +55,7 @@ export async function openWidget(
         document.querySelector("pulsarix-widget")?.setAttribute("theme", s),
       options.scheme,
     );
-  await page.getByRole("button", { name: "Report a problem" }).click();
+  await page.getByRole("button", { name: "New request" }).click();
   await page.getByRole("dialog").waitFor();
   await page.waitForTimeout(400);
   return { page, context, errors };
@@ -87,7 +87,7 @@ export async function chooseFiles(
 export async function fillAndSend(page: Page) {
   await page.getByRole("textbox", { name: /Title/ }).fill("Checkout fails");
   await page
-    .getByRole("textbox", { name: /What happened/ })
+    .getByRole("textbox", { name: /Your request/ })
     .fill("Pay does nothing");
   await page.getByRole("button", { name: "Send", exact: true }).click();
 }

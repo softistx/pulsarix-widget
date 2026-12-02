@@ -2,7 +2,7 @@ export interface Messages {
   launcher: string;
   /** The launcher's name and tooltip title for an identified reporter, whose tab opens a menu. */
   launcherMenu: string;
-  /** The launcher's accessible name with its unread count: "Report a problem, 2 unread requests". */
+  /** The launcher's accessible name with its unread count: "New request, 2 unread requests". */
   launcherUnread: (count: number) => string;
   /** The tooltip's second line, and the launcher's description for assistive technology. */
   launcherHint: string;
@@ -48,8 +48,8 @@ export interface Messages {
   };
   files: {
     label: string;
-    /** The attachments section's one line. */
-    sectionHint: string;
+    /** The attachments block's label (a field-style label above its button). */
+    /** The helper line under the Attach button. */
     hint: string;
     dropTitle: string;
     screenshot: string;
@@ -70,15 +70,13 @@ export interface Messages {
   fields: {
     title: string;
     titleHint: string;
-    description: string;
-    descriptionHint: string;
+    /** The description's label and hint follow the chosen type (`none` when no type is chosen). */
+    description: Record<
+      "none" | "bug" | "question" | "suggestion",
+      { label: string; hint: string }
+    >;
     email: string;
     emailHint: string;
-    /** The title of the first section: the title, the description and the two choices. */
-    details: string;
-    kind: string;
-    /** The title of the last section, which holds the e-mail. */
-    contact: string;
     type: string;
     impact: string;
   };

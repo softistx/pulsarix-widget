@@ -98,10 +98,10 @@ async function open(
       ?.shadowRoot?.querySelector("button"),
   );
   await page
-    .getByRole("button", { name: /^(Report a problem|Feedback and requests)/ })
+    .getByRole("button", { name: /^(New request|Feedback and requests)/ })
     .click();
   if (options.path === "/identified")
-    await page.getByRole("menuitem", { name: "Report a problem" }).click();
+    await page.getByRole("menuitem", { name: "New request" }).click();
   await page.getByRole("dialog").waitFor();
   await page.waitForTimeout(400);
   return { page, context, errors };
@@ -423,7 +423,7 @@ try {
     await context.close();
   }
 
-  // 4. The identified reporter: the FAB opens a menu, "Report a problem" opens the same one form
+  // 4. The identified reporter: the FAB opens a menu, "New request" opens the same one form
   // (no tabs), and "My requests" is its own view without the attachments control.
   for (const [width, height] of [
     [1440, 900],
@@ -471,7 +471,7 @@ try {
     await page.getByRole("dialog").waitFor({ state: "detached" });
     await page
       .getByRole("button", {
-        name: /^(Report a problem|Feedback and requests)/,
+        name: /^(New request|Feedback and requests)/,
       })
       .click();
     await page.getByRole("menuitem", { name: /My requests/ }).click();

@@ -7,7 +7,7 @@ import {
 } from "../../config";
 import type { Messages } from "../messages";
 import { LauncherMenu } from "./launcher-menu";
-import { useHostModalOpen } from "./use-host-modal";
+import { useHostDialogOpen } from "./use-host-dialog";
 import { useLauncherMove } from "./use-launcher-move";
 
 /**
@@ -39,7 +39,7 @@ function PulseMark() {
  * The launcher: a 44 px high icon button (24 px wide on phones) docked flush to the viewport edge (an edge tab), with corners on the
  * content side only, wearing the pulsarix mark and the unread count. Its label is a tooltip only
  * (hover or keyboard focus, hidden while dragging and on touch screens); its accessible name carries
- * the count ("Report a problem, 2 unread requests").
+ * the count ("New request, 2 unread requests").
  *
  * The host chooses the starting edge and height (`placement`). The reporter moves it along the edge by
  * dragging, or with Alt+ArrowUp / Alt+ArrowDown (each move announced in a live region); the fraction
@@ -47,7 +47,7 @@ function PulseMark() {
  * A drag never opens anything: only a click, Enter or Space does.
  *
  * A reporter with no identity has one task, so the tab opens the report form; an identified one has
- * two, so it opens a small menu beside the tab: "Report a problem" and "My requests" (with its unread
+ * two, so it opens a small menu beside the tab: "New request" and "My requests" (with its unread
  * badge). Escape and a click outside close the menu, and focus goes back to the tab.
  *
  * It is hidden, not unmounted, while the dialog is open, so focus can return to it on close.
@@ -80,7 +80,7 @@ export function Launcher({
   onReport: () => void;
   onRequests: () => void;
 }) {
-  const hostModal = useHostModalOpen();
+  const hostDialog = useHostDialogOpen();
   const side: LauncherSide = placement.side;
   const menuId = useId();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -139,7 +139,7 @@ export function Launcher({
 
   return (
     <div
-      hidden={open || !visible || hostModal}
+      hidden={open || !visible || hostDialog}
       data-launcher="tab"
       data-side={side}
       data-dragging={move.dragging || undefined}

@@ -40,7 +40,7 @@ try {
         page.screenshot({ path: `${out}/${name}-${width}-${scheme}.png` });
       await page
         .getByRole("button", {
-          name: /^(Report a problem|Feedback and requests)/,
+          name: /^(New request|Feedback and requests)/,
         })
         .click();
       await page.getByRole("menuitem", { name: /My requests/ }).click();

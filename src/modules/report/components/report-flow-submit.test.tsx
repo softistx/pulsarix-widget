@@ -198,7 +198,7 @@ async function send(user: ReturnType<typeof userEvent.setup>) {
   fireEvent.change(screen.getByRole("textbox", { name: /Title/ }), {
     target: { value: "Checkout" },
   });
-  fireEvent.change(screen.getByRole("textbox", { name: /What happened/ }), {
+  fireEvent.change(screen.getByRole("textbox", { name: /Your request/ }), {
     target: { value: "Pay does nothing" },
   });
   await user.click(screen.getByRole("button", { name: MESSAGES.en.submit }));
@@ -437,7 +437,7 @@ describe("the editor opens on capture and upload, and each capture keeps its pag
       await screen.findByRole("menuitem", { name: "Capture this page" }),
     );
     expect(
-      await screen.findByText("A report takes 3 files at most."),
+      await screen.findByText("A request takes 3 files at most."),
     ).toBeTruthy();
   });
 });

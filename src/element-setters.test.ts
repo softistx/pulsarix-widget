@@ -154,11 +154,11 @@ describe("run-time setters", () => {
 
   test("setLocale re-renders the strings and keeps the dialog and the draft", async () => {
     const h = await openWithDraft({ projectKey: "pk_live_abc" });
-    expect(shadowOf(h).textContent).toContain("Report a problem");
+    expect(shadowOf(h).textContent).toContain("New request");
     const form = field<HTMLFormElement>(h, "form");
     h.setLocale("fr");
     await waitFor(() =>
-      expect(shadowOf(h).textContent).toContain("Signaler un problème"),
+      expect(shadowOf(h).textContent).toContain("Nouvelle demande"),
     );
     expect(
       shadowOf(h).querySelector(".pulsarix-root")?.getAttribute("lang"),
@@ -169,7 +169,7 @@ describe("run-time setters", () => {
     expect(typed(h)).toEqual(DRAFT);
     h.setLocale("en");
     await waitFor(() =>
-      expect(shadowOf(h).textContent).toContain("Report a problem"),
+      expect(shadowOf(h).textContent).toContain("New request"),
     );
     expect(typed(h)).toEqual(DRAFT);
   });
@@ -222,7 +222,7 @@ describe("run-time setters", () => {
     h.setTheme("dark");
     h.setMetadata({ org: "z" });
     await waitFor(() =>
-      expect(shadowOf(h).textContent).toContain("Signaler un problème"),
+      expect(shadowOf(h).textContent).toContain("Nouvelle demande"),
     );
     expect(h.element.isOpen).toBe(true);
     expect(typed(h)).toEqual(DRAFT);
@@ -234,14 +234,14 @@ describe("run-time setters", () => {
       [...shadowOf(h).querySelectorAll("[role=radio],button")].find((el) =>
         el.textContent?.trim().startsWith(name),
       ) as HTMLElement;
-    fireEvent.click(chip("Bug"));
+    fireEvent.click(chip("Report a problem"));
     fireEvent.click(chip("Annoying"));
     const pressed = (el: HTMLElement) =>
       el.getAttribute("aria-checked") ?? el.getAttribute("aria-pressed");
-    expect(pressed(chip("Bug"))).toBe("true");
+    expect(pressed(chip("Report a problem"))).toBe("true");
     h.setLocale("fr");
     await waitFor(() =>
-      expect(shadowOf(h).textContent).toContain("Signaler un problème"),
+      expect(shadowOf(h).textContent).toContain("Nouvelle demande"),
     );
     const fr = MESSAGES.fr.choices;
     expect(pressed(chip(fr.type.bug))).toBe("true");
@@ -260,7 +260,7 @@ describe("run-time setters", () => {
     await waitFor(() => expect(shadowOf(h).textContent).toContain("log.txt"));
     h.setLocale("fr");
     await waitFor(() =>
-      expect(shadowOf(h).textContent).toContain("Signaler un problème"),
+      expect(shadowOf(h).textContent).toContain("Nouvelle demande"),
     );
     expect(shadowOf(h).textContent).toContain("log.txt");
     expect(typed(h)).toEqual(DRAFT);
@@ -278,7 +278,7 @@ describe("run-time setters", () => {
     await waitFor(() => expect(submitStarted).toBe(1), { timeout: 8_000 });
     h.setLocale("fr");
     await waitFor(() =>
-      expect(shadowOf(h).textContent).toContain("Signaler un problème"),
+      expect(shadowOf(h).textContent).toContain("Nouvelle demande"),
     );
     // Not re-keyed: the same form is still there, and the submit goes on.
     expect(form.isConnected).toBe(true);

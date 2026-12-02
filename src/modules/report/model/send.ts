@@ -155,7 +155,10 @@ export function buildInput({
     pageUrl: capturePages[0] || pageOf(),
     locale,
     ...(values.type ? { type: values.type } : {}),
-    ...(values.impact ? { impact: values.impact } : {}),
+    // The impact describes a problem: never sent without the bug type, even a stale value.
+    ...(values.type === "bug" && values.impact
+      ? { impact: values.impact }
+      : {}),
     website: honeypot,
     filledInMs,
     ...(allMetadata.length ? { metadata: allMetadata } : {}),

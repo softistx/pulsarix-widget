@@ -22,6 +22,8 @@ export const ICON_NAMES = [
   "paperclip",
   "arrow-up-from-bracket",
   "pen",
+  // The launcher menu's "New request" entry.
+  "plus",
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];

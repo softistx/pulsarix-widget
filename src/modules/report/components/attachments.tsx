@@ -11,7 +11,7 @@ import {
   filterFiles,
 } from "@softistx/material/files/drop";
 import { I18nProvider } from "@softistx/material/i18n";
-import { type Ref, useEffect, useRef } from "react";
+import { type RefObject, useEffect, useId, useRef } from "react";
 import type { Locale } from "../../../config";
 import type { Messages } from "../../../core/messages";
 import type { Entry } from "../../files/hooks/use-attachments";
@@ -19,13 +19,12 @@ import { ACCEPTED_TYPES, MAX_FILE_BYTES } from "../../files/model/rules";
 import { PaneStatus } from "../../screenshot/components/editor-host";
 import { AttachMenu } from "./attach-menu";
 import { canEdit, editName } from "./edit-name";
-import { Section } from "./fields";
 
 export interface AttachmentsControlProps {
   messages: Messages;
   locale: Locale;
   /** Where the capture hides the widget from (the host element is found from it). */
-  region: Ref<HTMLDivElement>;
+  region: RefObject<HTMLDivElement | null>;
   /** The kept screenshot, then the chosen files, in one list. */
   items: Entry[];
   /** Nothing is added or removed while the report is on its way. */
@@ -102,19 +101,22 @@ export function AttachmentsControl({
     );
     row?.scrollIntoView?.({ block: "nearest" });
   }, [items]);
+  const labelId = useId();
   return (
-    // The section is a direct child of the form's grid, so the rule above it is drawn. It is the
-    // focus target when the editor closes.
-    <Section
-      title={messages.files.label}
-      description={messages.files.sectionHint}
+    // A full row of the form grid, a labelled group with no heading or rule. It is the focus target when the editor closes.
+    <FormCell
+      span="full"
       role="group"
+      aria-labelledby={labelId}
       data-testid="files-section"
       ref={region}
       tabIndex={-1}
-      body="stack"
-      className="outline-none"
+      className="grid gap-2 outline-none"
     >
+      {/* A field-style label, like the other fields': no rule, no heading. */}
+      <span id={labelId} className="font-medium text-sm leading-none">
+        {messages.files.label}
+      </span>
       <I18nProvider
         key={locale}
         initialLanguage={locale}
@@ -128,6 +130,8 @@ export function AttachmentsControl({
           title={messages.files.dropTitle}
           description={messages.files.hint}
           onDrop={drop}
+          // Temporary, until @softistx/material#6649 (DropOverlay's idle overlay inflates scrollHeight): the overlay covers the whole form (`relative`), the drop is heard on this row only.
+          target={region}
           className="grid gap-3"
         >
           <input
@@ -150,23 +154,21 @@ export function AttachmentsControl({
               }
             }}
           />
-          <FormCell span="full">
-            <div className="grid justify-items-start gap-3">
-              <AttachMenu
-                messages={messages}
-                canCapture={canCapture}
-                locked={locked}
-                busy={busy}
-                maskText={maskText}
-                onMaskText={onMaskText}
-                onCapture={onCapture}
-                onPick={pick}
-              />
-              <p className="text-muted-foreground text-sm">
-                {messages.files.hint}
-              </p>
-            </div>
-          </FormCell>
+          <div className="grid justify-items-start gap-3">
+            <AttachMenu
+              messages={messages}
+              canCapture={canCapture}
+              locked={locked}
+              busy={busy}
+              maskText={maskText}
+              onMaskText={onMaskText}
+              onCapture={onCapture}
+              onPick={pick}
+            />
+            <p className="text-muted-foreground text-sm">
+              {messages.files.hint}
+            </p>
+          </div>
           <PaneStatus messages={messages} busy={busy} notice={notice} />
           <div
             ref={list}
@@ -209,6 +211,6 @@ export function AttachmentsControl({
           ) : null}
         </DropOverlay>
       </I18nProvider>
-    </Section>
+    </FormCell>
   );
 }

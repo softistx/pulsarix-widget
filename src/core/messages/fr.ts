@@ -2,7 +2,7 @@ import type { Messages } from "./types";
 
 /** The French words of the widget. */
 export const FR: Messages = {
-  launcher: "Signaler un problème",
+  launcher: "Nouvelle demande",
   launcherMenu: "Retours et demandes",
   launcherUnread: (n) =>
     `${n} ${n === 1 ? "demande non lue" : "demandes non lues"}`,
@@ -10,10 +10,10 @@ export const FR: Messages = {
   launcherKeyHint: "Alt+↑/↓ pour déplacer",
   launcherKeyHintSpoken: "Alt plus flèche haut ou bas pour déplacer",
   launcherMoved: (percent) => `Position : ${percent} %`,
-  title: "Signaler un problème",
-  intro: "Dites-nous ce qui ne va pas, nous allons regarder.",
+  title: "Nouvelle demande",
+  intro: "Dites-nous ce dont vous avez besoin, nous allons regarder.",
   introFor: (project) =>
-    `Dites-nous ce qui ne va pas dans ${project}, nous allons regarder.`,
+    `Dites-nous ce dont vous avez besoin dans ${project}, nous allons regarder.`,
   close: "Fermer",
   myRequests: "Mes demandes",
   cancel: "Annuler",
@@ -44,14 +44,13 @@ export const FR: Messages = {
   },
   files: {
     label: "Pièces jointes",
-    sectionHint: "Photos, documents ou journaux utiles à l'analyse.",
     hint: "3 fichiers au plus : PNG, JPEG, WebP ou PDF, 5 Mo chacun.",
     dropTitle: "Déposez les fichiers à joindre",
     screenshot: "Capture d'écran",
-    count: "Un signalement accepte 3 fichiers au plus.",
-    total: "Ce fichier ferait dépasser 12 Mo au signalement.",
+    count: "Une demande accepte 3 fichiers au plus.",
+    total: "Ce fichier ferait dépasser 12 Mo à la demande.",
     totalBlocked:
-      "La capture et les fichiers dépassent 12 Mo ensemble. Retirez-en un pour envoyer le signalement.",
+      "La capture et les fichiers dépassent 12 Mo ensemble. Retirez-en un pour envoyer la demande.",
     reasons: {
       type: "Refusé : utilisez un PNG, JPEG, WebP ou PDF.",
       size: "Trop volumineux : 5 Mo au plus.",
@@ -65,18 +64,35 @@ export const FR: Messages = {
   fields: {
     title: "Titre",
     titleHint: "Un bref résumé",
-    description: "Que s'est-il passé ?",
-    descriptionHint: "Ce que vous avez fait et vu",
+    description: {
+      none: {
+        label: "Votre demande",
+        hint: "Décrivez ce dont vous avez besoin",
+      },
+      bug: {
+        label: "Que s'est-il passé ?",
+        hint: "Ce que vous avez fait et vu",
+      },
+      question: {
+        label: "Votre question",
+        hint: "Ce que vous aimeriez savoir",
+      },
+      suggestion: {
+        label: "Votre idée",
+        hint: "Ce que cela changerait pour vous",
+      },
+    },
     email: "Votre e-mail (facultatif)",
     emailHint: "Ajoutez-le pour recevoir un lien de suivi",
-    details: "Détails",
-    kind: "À propos du problème",
-    contact: "Contact",
-    type: "Type (facultatif)",
+    type: "Type de demande (facultatif)",
     impact: "Gravité pour vous (facultatif)",
   },
   choices: {
-    type: { bug: "Bug", question: "Question", suggestion: "Suggestion" },
+    type: {
+      bug: "Signaler un problème",
+      question: "Poser une question",
+      suggestion: "Faire une suggestion",
+    },
     impact: { blocking: "Bloquant", annoying: "Gênant", minor: "Mineur" },
   },
   choiceHints: {
@@ -92,30 +108,30 @@ export const FR: Messages = {
     },
   },
   privacy:
-    "Votre e-mail, s'il est donné, l'adresse de cette page et votre navigateur sont envoyés avec le signalement.",
+    "Votre e-mail, s'il est donné, l'adresse de cette page et votre navigateur sont envoyés avec la demande.",
   privacyLink: "Politique de confidentialité",
   submit: "Envoyer",
   errors: {
     titleRequired: "Saisissez un titre.",
     titleTooLong: "Le titre est trop long (200 caractères au plus).",
-    descriptionRequired: "Décrivez le problème.",
+    descriptionRequired: "Décrivez votre demande.",
     descriptionTooLong:
       "La description est trop longue (10 000 caractères au plus).",
     emailInvalid: "Saisissez une adresse e-mail valide, ou laissez vide.",
   },
   failure: {
-    summary: "Votre signalement n'a pas été envoyé",
+    summary: "Votre demande n'a pas été envoyée",
     config: "Ce formulaire est mal configuré. Prévenez le responsable du site.",
     unavailable: "Le service est occupé. Réessayez dans un instant.",
     rateLimited: (minutes) =>
-      `Trop de signalements depuis ici. Réessayez dans ${minutes} minute${minutes === 1 ? "" : "s"}.`,
+      `Trop de demandes depuis ici. Réessayez dans ${minutes} minute${minutes === 1 ? "" : "s"}.`,
     network:
-      "Le serveur est injoignable. Vérifiez votre connexion, ou demandez au responsable du site si les signalements y sont activés.",
+      "Le serveur est injoignable. Vérifiez votre connexion, ou demandez au responsable du site si les demandes y sont activées.",
     unknown: "Une erreur est survenue. Réessayez dans un instant.",
   },
   done: {
     title: "Merci",
-    body: "Votre signalement a été envoyé.",
+    body: "Votre demande a été envoyée.",
     tracking: "Nous vous avons envoyé un lien pour le suivre.",
     noTracking: "Sans e-mail, il n'y a pas de lien de suivi.",
     attached: (count) =>

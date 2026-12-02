@@ -1,7 +1,7 @@
 /**
  * Captures "My requests" in the host fixture: 360 and 1440 px, light and dark.
  *   fab       the FAB, unread count in its name (identified)
- *   menu      the anchored menu: Report a problem, My requests (badge)
+ *   menu      the anchored menu: New request, My requests (badge)
  *   form      the report form (identified), with the type and impact chips
  *   list      My requests with six requests (Open, then All)
  *   empty     My requests of a reporter with no request
@@ -45,7 +45,7 @@ try {
       };
       const tab = (page: Awaited<ReturnType<typeof visit>>) =>
         page.getByRole("button", {
-          name: /^(Report a problem|Feedback and requests)/,
+          name: /^(New request|Feedback and requests)/,
         });
       const shoot = (page: Awaited<ReturnType<typeof visit>>, name: string) =>
         page.screenshot({ path: `${out}/${name}-${width}-${scheme}.png` });
@@ -60,7 +60,7 @@ try {
       await page.getByRole("menuitem", { name: /My requests/ }).waitFor();
       await page.waitForTimeout(400);
       await shoot(page, "menu");
-      await page.getByRole("menuitem", { name: /Report a problem/ }).click();
+      await page.getByRole("menuitem", { name: /New request/ }).click();
       await page.getByRole("dialog").waitFor();
       // The screenshot pane lazy-loads: wait for it, or the capture shows its loading state.
       await page
@@ -110,7 +110,7 @@ try {
 
       // No token: the FAB opens the form directly.
       page = await visit("/");
-      await page.getByRole("button", { name: "Report a problem" }).click();
+      await page.getByRole("button", { name: "New request" }).click();
       await page.getByRole("dialog").waitFor();
       await page.waitForTimeout(500);
       if ((await page.getByRole("tab").count()) !== 0) {

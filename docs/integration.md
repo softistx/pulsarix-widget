@@ -244,7 +244,7 @@ binding as a hook that returns the handle, or `null` until the widget is mounted
 
 ```tsx
 const widget = usePulsarix({ projectKey, apiBase, launcher: false });
-// <button onClick={() => widget?.open()}>Report a problem</button>
+// <button onClick={() => widget?.open()}>New request</button>
 ```
 
 `onError(error)` is called when the widget fails to load or mount (the failure is also logged, without values).
@@ -363,24 +363,24 @@ Content-Security-Policy:
 
 Script-tag attributes and `init` / `mount` options (all optional except the key):
 
-| Attribute / option                                   | Effect                                                            |
-| ---------------------------------------------------- | ----------------------------------------------------------------- |
-| `data-project-key` / `projectKey`                    | the public key (required)                                         |
-| `data-api-base` / `apiBase`                          | the pulsarix origin; required on the npm route                    |
-| `data-locale` / `locale`                             | `en` (default) or `fr`                                            |
-| `data-theme` / `theme`                               | `light`, `dark` or `auto` (default)                               |
-| `data-launcher-side` / `launcher.side`               | `right` (default) or `left` (section 11)                          |
-| `data-launcher-offset` / `launcher.offset`           | a fraction from 0 (top) to 1 (bottom), `0.5` default (section 11) |
-| `data-accent-color` / `accentColor`                  | a hex seed for the theme                                          |
-| `data-inherit-theme="false"` / `inheritTheme: false` | keep the widget's own look (section 9)                            |
-| `target` (`mount()` only)                            | the element to append the widget to; `document.body` by default   |
-| `data-launcher` / `launcher`                         | `false` for none; any other value gives the edge tab (section 11) |
-| `data-attachments="false"`                           | no screenshot and no file controls                                |
-| `data-mask-text="true"`                              | "Mask the text on the page" starts on                             |
-| `data-privacy-url` / `privacyUrl`                    | an http(s) link to your privacy page                              |
-| `data-prefill-email`, `data-prefill-title`           | starting values of the form                                       |
-| `data-identity` / `identity`                         | the signed token (section 3)                                      |
-| `data-metadata` / `metadata`                         | a JSON object of strings stored with each report                  |
+| Attribute / option                                   | Effect                                                             |
+| ---------------------------------------------------- | ------------------------------------------------------------------ |
+| `data-project-key` / `projectKey`                    | the public key (required)                                          |
+| `data-api-base` / `apiBase`                          | the pulsarix origin; required on the npm route                     |
+| `data-locale` / `locale`                             | `en` (default) or `fr`                                             |
+| `data-theme` / `theme`                               | `light`, `dark` or `auto` (default)                                |
+| `data-launcher-side` / `launcher.side`               | `right` (default) or `left` (section 11)                           |
+| `data-launcher-offset` / `launcher.offset`           | a fraction from 0 (top) to 1 (bottom), `0.72` default (section 11) |
+| `data-accent-color` / `accentColor`                  | a hex seed for the theme                                           |
+| `data-inherit-theme="false"` / `inheritTheme: false` | keep the widget's own look (section 9)                             |
+| `target` (`mount()` only)                            | the element to append the widget to; `document.body` by default    |
+| `data-launcher` / `launcher`                         | `false` for none; any other value gives the edge tab (section 11)  |
+| `data-attachments="false"`                           | no screenshot and no file controls                                 |
+| `data-mask-text="true"`                              | "Mask the text on the page" starts on                              |
+| `data-privacy-url` / `privacyUrl`                    | an http(s) link to your privacy page                               |
+| `data-prefill-email`, `data-prefill-title`           | starting values of the form                                        |
+| `data-identity` / `identity`                         | the signed token (section 3)                                       |
+| `data-metadata` / `metadata`                         | a JSON object of strings stored with each report                   |
 
 `metadata` carries facts about the session that help triage: at most 20 entries, keys of 64 characters,
 values of 512, 2 KB in all; the rest is dropped. The keys `capture-N-page` are reserved: the widget
@@ -578,6 +578,8 @@ Rules:
   64 characters, values of 512, 2 KB in all). A report already sent is not changed.
 - `setLocale` changes the widget's own strings at once. The built-in labels of `@softistx/material` (the close
   button, the file list, ...) are read once by its i18n context, so they change when the form is next idle:
+  - The impact row shows only when the type is "Report a problem" (bug); changing the type clears it.
+  - The form is one compact two-column grid without section headings: title beside the optional e-mail (anonymous reporters), then the type, the impact (bug only) and the description on full rows, then the attachments. The type comes first and words the description ("What happened?", "Your question", "Your idea", or "Your request" with no type). The launcher, its menu entry and the dialog title all read "New request".
   - On an idle form, the typed fields, the chosen type and impact are kept; files and a
     screenshot already attached are dropped.
   - While a report is being sent, on the confirmation screen, or in the "My requests" view, nothing is rebuilt:
@@ -596,25 +598,25 @@ The edge tab that opens the dialog. Two options shape it; each has script-tag at
 
 The launcher is an icon button, 44 x 44 px on wide screens, docked flush to the viewport edge and
 rounded on the content side only. On phones (viewport 600 px or less) it is 24 x 44 px: the mark shrinks to 16 px, there is no peek, and
-the hit area is exactly the visible tab. To avoid any overlap, reserve `padding-inline-end` (`-start`
-for a left tab) of 24 px up to 600 px and 48 px above.
+the hit area is exactly the visible tab (at rest too: the part of the tab that peeks off screen takes no clicks, and nothing invisible beside it does). The tab floats over the page and hosts reserve no lane for it: it is small, the
+reporter can drag it along the edge, and it never covers an open host dialog or sheet.
 It wears the pulsarix mark and the unread badge. On wide screens it peeks 6 px less at rest; it slides
 fully in on hover, focus and while dragged. Its label is a tooltip only
-("Report a problem", with "Drag to move" on a second line): shown on hover or keyboard focus after a short
+("New request", with "Drag to move" on a second line): shown on hover or keyboard focus after a short
 delay, hidden while dragging and on screens with no hover. The `launcher` option no longer changes its
 look: `"auto"`, `"pill"` and `"icon"` are still read so existing embeds keep working, and `false` removes it
 (open the dialog with `open()`).
 
 Without a token the tab opens the report form directly. With a token it opens a small menu beside it
-with two items, "Report a problem" and "My requests" (with its unread badge); each opens one
+with two items, "New request" and "My requests" (with its unread badge); each opens one
 view, never tabs. The tab keeps the localized label as its accessible name and carries the unread
-count in it ("Report a problem, 3 unread requests"). It has `aria-expanded`, `aria-controls` and
+count in it ("New request, 3 unread requests"). It has `aria-expanded`, `aria-controls` and
 `aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"`, a visible focus ring, and respects `prefers-reduced-motion`.
 
 ### Position: `launcher.side` and `launcher.offset`
 
 You choose where the tab starts: the edge (`"right"` default, or `"left"`) and a vertical fraction
-`offset` from `0` (top) to `1` (bottom), `0.5` by default. A value outside 0..1 is clamped, junk is the
+`offset` from `0` (top) to `1` (bottom), `0.72` by default (low on the screen, where a host's right-edge controls are less likely). A value outside 0..1 is clamped, junk is the
 default.
 
 ```ts
@@ -644,7 +646,7 @@ Alt+ArrowUp and Alt+ArrowDown may clash with an assistive technology or a window
 `--pulsarix-launcher-bottom` / `--pulsarix-launcher-side` are removed. Use `launcher.side` and
 `launcher.offset` (a fraction of the height, no longer pixels or CSS lengths). The tab is flush to the
 edge, so there is no side distance. A host that reserved room for the round button can drop that
-reserve. To clear a sticky bar, use `holdLauncher()` (below). The `Position` and `LauncherOffset`
+reserve (no lane is needed), including a `pe-6 min-[601px]:pe-12` lane added for the earlier tab. To clear a sticky bar, use `holdLauncher()` (below). The `Position` and `LauncherOffset`
 types are replaced by `LauncherSide` and `LauncherPlacement`.
 
 ### Visibility: `setLauncherVisible(visible)`
@@ -665,6 +667,10 @@ With the script tag: `window.PulsarixWidget.setLauncherVisible(false)`. `launche
 removes the launcher for good.
 
 The launcher also hides by itself while the host page shows a modal (an element with `aria-modal="true"`, a modal `<dialog>` (`dialog:modal`), or a shown `role="dialog"` or `role="alertdialog"` such as a Radix Dialog or Sheet, which sets no `aria-modal`), and returns when it closes, so at 360 px it never covers a modal's edge. It does not see modals inside another shadow root. Nothing to call.
+
+The tab follows the host live, including a dialog opened or closed only by a `class` or `style` change. An always-visible, non-modal `role="dialog"` of the host (a chat panel, a banner, a popover) keeps the tab hidden for as
+long as it is shown. Give such a panel `role="region"` or `role="complementary"` instead, or open the widget
+yourself with `open()` while the tab is hidden.
 
 ### Sticky bottom bars: `holdLauncher()`
 

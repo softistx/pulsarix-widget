@@ -47,6 +47,14 @@ progress::-moz-progress-bar {
   color: var(--foreground);
 }
 
+/* Temporary, until @softistx/material#6644 (menu items recolour a checkbox's tick): a menu item gives
+   every svg inside it `text-muted-foreground`, so the tick of a checked checkbox (stroke:
+   currentColor) took the muted colour and vanished on the primary fill. The tick keeps the
+   checkbox's own on-accent colour. */
+.pulsarix-tab-item .nxgt-checkbox .nxgt-checkbox-mark {
+  color: var(--nxgt-on-accent);
+}
+
 /* The launcher: an edge tab docked flush to the viewport edge (px only, never rem). At rest it
    peeks 6 px less (not on phones, where the tab is 24 px wide); it slides fully in on hover, focus, drag and
    while its menu is open. */
@@ -67,9 +75,12 @@ progress::-moz-progress-bar {
   /* The visible width stays on screen at rest after the peek translate: it is the tap target. */
   width: calc(var(--tab-w) + var(--peek));
   height: 44px;
+  /* The wrapper is wider than the visible tab by the peek: only the button takes the pointer, so no
+     invisible strip grabs a host's clicks. */
+  pointer-events: none;
 }
-/* On a phone (600 px or less) the tab is 24 x 44 px (owner, 2026-11-30): it fits the 24 px lane the
-   host reserves, does not peek, and its hit area is its visible area. The mark shrinks to 16 px; the
+/* On a phone (600 px or less) the tab is 24 x 44 px (owner, 2026-11-30): it is small enough to float over
+   a phone's content, does not peek, and its hit area is its visible area. The mark shrinks to 16 px; the
    count bubble may overhang toward the content side. Above 600 px it stays 44 x 44 px with its peek. */
 @media (max-width: 600px) {
   .pulsarix-tab {
@@ -97,6 +108,7 @@ progress::-moz-progress-bar {
   place-items: center;
   width: calc(var(--tab-w) + var(--peek));
   height: 44px;
+  pointer-events: auto;
   padding: 0;
   border: 0;
   cursor: pointer;
@@ -248,5 +260,20 @@ progress::-moz-progress-bar {
   .pulsarix-tab-button,
   .pulsarix-tab-tip {
     transition: none;
+  }
+}
+
+/* A row that appears in the form (the impact of a bug) fades in; the layout moves only by the row. */
+@keyframes pulsarix-reveal {
+  from {
+    opacity: 0;
+  }
+}
+.pulsarix-reveal {
+  animation: pulsarix-reveal 0.18s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulsarix-reveal {
+    animation: none;
   }
 }

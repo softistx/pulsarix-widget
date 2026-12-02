@@ -16,7 +16,7 @@ export interface LauncherPlacement {
 }
 export const DEFAULT_PLACEMENT: LauncherPlacement = {
   side: "right",
-  offset: 0.5,
+  offset: 0.72,
 };
 
 export interface WidgetConfig {
@@ -92,7 +92,7 @@ function oneOf<T extends string>(
   return allowed.includes(value as T) ? (value as T) : fallback;
 }
 
-/** A launcher offset: a number from 0 to 1 (a fraction of the free height), else the default 0.5. */
+/** A launcher offset: a number from 0 to 1 (a fraction of the free height), else the default 0.72. */
 export function offsetOf(value: string | number | null | undefined): number {
   const n =
     typeof value === "number"

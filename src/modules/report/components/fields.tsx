@@ -1,13 +1,16 @@
 import {
-  ChoiceCardGroupFormField,
+  ChipGroupField,
   EmailFormField,
   FormCell,
-  FormSection,
   TextareaFormField,
   TextFormField,
 } from "@softistx/material/embed";
-import type { ReactNode, Ref } from "react";
-import type { Control } from "react-hook-form";
+import {
+  type Control,
+  Controller,
+  useController,
+  useWatch,
+} from "react-hook-form";
 import { useHasIcons } from "../../../core/icon-sheets";
 import type { Messages } from "../../../core/messages";
 import {
@@ -26,138 +29,140 @@ interface FieldsProps {
 }
 
 /**
- * Single-choice and optional: cards in up to three columns (one on a phone, from the dialog's own width), pressing the chosen one clears it. Each field spans
- * the full row of the form grid, so Type and Gravité never share a row on wide screens.
+ * Single-choice and optional: compact chips on one row (they wrap on a phone), pressing the chosen one clears it.
+ * The one-line meaning of each choice stays the chip's accessible description. A chip group spans
+ * the full row of the form grid, so Type and Severity (shown for a bug only) never share a row with a single-line field.
  */
-function ChoiceCards({
+function ChoiceChips({
   name,
   messages,
   control,
-}: FieldsProps & { name: "type" | "impact" }) {
+  className,
+  onChoose,
+}: FieldsProps & {
+  name: "type" | "impact";
+  className?: string;
+  /** Called with the new value as it is chosen, before the form re-renders. */
+  onChoose?: (value: string) => void;
+}) {
   const labels: Record<string, string> = messages.choices[name];
   const hints: Record<string, string> = messages.choiceHints[name];
-  // No icon sheet: the cards carry no icon, so none reserves an empty slot.
+  // No icon sheet: the chips carry no icon, so none reserves an empty slot.
   const icons = useHasIcons();
   return (
-    <FormCell span="full">
-      <ChoiceCardGroupFormField
+    <FormCell span="full" className={className}>
+      <Controller
         control={control}
         name={name}
-        label={messages.fields[name]}
-        deselectable
-        columns={3}
-        density="compact"
-        options={Object.entries(labels).map(([value, title]) => ({
-          value,
-          title,
-          description: hints[value],
-          icon: icons ? CHOICE_ICONS[value] : undefined,
-        }))}
+        render={({ field }) => (
+          <ChipGroupField
+            type="single"
+            name={name}
+            label={messages.fields[name]}
+            deselectable
+            value={field.value || null}
+            onValueChange={(value) => {
+              field.onChange(value ?? "");
+              onChoose?.(value ?? "");
+            }}
+            options={Object.entries(labels).map(([value, label]) => ({
+              value,
+              label,
+              description: hints[value],
+              icon: icons ? CHOICE_ICONS[value] : undefined,
+            }))}
+          />
+        )}
       />
     </FormCell>
   );
 }
 
-/** A titled section of the form; the rule above it separates it from the section before. */
-export function Section({
-  title,
-  description,
-  children,
-  ...rest
-}: {
-  title?: string;
-  description?: ReactNode;
-  children: ReactNode;
-  "data-testid"?: string;
-  role?: string;
-  tabIndex?: number;
-  body?: "grid" | "stack";
-  columns?: 1 | 2 | 3;
-  className?: string;
-  ref?: Ref<HTMLDivElement>;
-}) {
+/**
+ * The report on one two-column grid: the title beside the optional e-mail (anonymous reporters), then the
+ * optional type chips, the impact chips (a bug only) and the description (its label follows the type) on
+ * full rows. Single-line fields pair with single-line fields only; everything long spans the row.
+ */
+export function ReportFields({
+  messages,
+  control,
+  anonymous,
+  privacyUrl,
+}: FieldsProps & { anonymous: boolean; privacyUrl?: string | null }) {
+  const type = useWatch({ control, name: "type" });
+  const { field: impact } = useController({ control, name: "impact" });
+  // The impact only describes a problem: choosing another type drops it in the same event, so no frame shows it stale.
+  const dropImpact = (chosen: string) => {
+    if (chosen !== "bug" && impact.value) impact.onChange("");
+  };
+  const words =
+    messages.fields.description[
+      type === "bug" || type === "question" || type === "suggestion"
+        ? type
+        : "none"
+    ];
   return (
-    <FormSection
-      {...rest}
-      variant="heading"
-      titleAs="h3"
-      title={title ?? ""}
-      description={description}
-      separated={!!title}
-    >
-      {children}
-    </FormSection>
-  );
-}
-
-/** The report, in the order it is told: title and description, then the type and impact, then the attachments, then the e-mail. */
-export function ReportFields({ messages, control }: FieldsProps) {
-  return (
-    <Section title={messages.fields.details} columns={3}>
-      {/* No single-line field pairs with the title: it takes two of three columns, on the choice cards' column line. */}
-      <FormCell span={2}>
-        <div>
-          <TextFormField
-            control={control}
-            name="title"
-            label={messages.fields.title}
-            helperText={messages.fields.titleHint}
-            maxLength={TITLE_MAX}
-            autoComplete="off"
-            required
-          />
-        </div>
+    <>
+      <FormCell span={anonymous ? undefined : "full"}>
+        <TextFormField
+          control={control}
+          name="title"
+          label={messages.fields.title}
+          helperText={messages.fields.titleHint}
+          maxLength={TITLE_MAX}
+          autoComplete="off"
+          required
+        />
       </FormCell>
+      {anonymous ? (
+        <>
+          <FormCell>
+            <EmailFormField
+              control={control}
+              name="email"
+              inputMode="email"
+              label={messages.fields.email}
+              helperText={messages.fields.emailHint}
+              maxLength={EMAIL_MAX}
+              autoComplete="email"
+            />
+          </FormCell>
+          <FormCell span="full">
+            <p className="text-muted-foreground text-xs">
+              <PrivacyNote messages={messages} privacyUrl={privacyUrl} />
+            </p>
+          </FormCell>
+        </>
+      ) : null}
+      {/* The choice comes first: it words the description. The impact row appears under the type for a
+          bug only (it fades in, no focus move, none under reduced motion). */}
+      <ChoiceChips
+        name="type"
+        messages={messages}
+        control={control}
+        onChoose={dropImpact}
+      />
+      {type === "bug" ? (
+        <ChoiceChips
+          name="impact"
+          messages={messages}
+          control={control}
+          className="pulsarix-reveal"
+        />
+      ) : null}
       <FormCell span="full">
         <TextareaFormField
           control={control}
           name="description"
-          label={messages.fields.description}
-          helperText={messages.fields.descriptionHint}
+          label={words.label}
+          helperText={words.hint}
           minRows={4}
           maxRows={10}
           maxLength={DESCRIPTION_MAX}
           required
         />
       </FormCell>
-    </Section>
-  );
-}
-
-/** The last section of an anonymous report: the optional e-mail, with its privacy line. */
-/** The optional type and impact, right under the description: each on a full row of three cards. */
-export function KindFields({ messages, control }: FieldsProps) {
-  return (
-    <Section title={messages.fields.kind} columns={2}>
-      <ChoiceCards name="type" messages={messages} control={control} />
-      <ChoiceCards name="impact" messages={messages} control={control} />
-    </Section>
-  );
-}
-
-export function ContactFields({
-  messages,
-  control,
-  privacyUrl,
-}: FieldsProps & { privacyUrl?: string | null }) {
-  return (
-    <Section
-      title={messages.fields.contact}
-      description={<PrivacyNote messages={messages} privacyUrl={privacyUrl} />}
-      columns={2}
-    >
-      <FormCell>
-        <EmailFormField
-          control={control}
-          name="email"
-          inputMode="email"
-          label={messages.fields.email}
-          helperText={messages.fields.emailHint}
-          maxLength={EMAIL_MAX}
-          autoComplete="email"
-        />
-      </FormCell>
-    </Section>
+    </>
   );
 }
 

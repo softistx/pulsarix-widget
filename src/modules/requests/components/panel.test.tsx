@@ -186,9 +186,7 @@ describe("My requests", () => {
     await openRequests();
     await screen.findByText(/Your session expired/);
     expect(screen.getByRole("button", { name: /Try again/ })).toBeTruthy();
-    expect(
-      screen.getByRole("button", { name: "Report a problem" }),
-    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: "New request" })).toBeTruthy();
   });
 
   test("the dialog has one Close, on the error too", async () => {
@@ -228,7 +226,7 @@ describe("My requests", () => {
       within(dialog).getByRole("heading", { name: "My requests" }),
     ).toBeTruthy();
     expect(
-      within(dialog).queryByRole("heading", { name: "Report a problem" }),
+      within(dialog).queryByRole("heading", { name: "New request" }),
     ).toBeNull();
     expect(screen.queryAllByRole("tab")).toHaveLength(0);
   });

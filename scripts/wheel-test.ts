@@ -22,7 +22,7 @@ try {
   await page.evaluate(() => {
     document.body.style.minHeight = "5000px";
   });
-  await page.getByRole("button", { name: "Report a problem" }).click();
+  await page.getByRole("button", { name: "New request" }).click();
   await page.getByRole("dialog").waitFor();
   await page.waitForTimeout(500);
   const probe = () =>

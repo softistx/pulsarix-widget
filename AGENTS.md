@@ -47,9 +47,9 @@ follow yet, the rule is the target and names its slice (tracking issue #134).
   movable by the reporter (drag, Alt+ArrowUp/Down, saved per host origin in `localStorage`; a drag never
   opens the dialog; breaking in 0.7: `position`, `offset` and `--pulsarix-launcher-*` are gone, see the README
   migration). The `launcher` values `auto|pill|icon` are still parsed and give the tab; an identified reporter's tab opens a
-  menu (report, My requests with its unread badge), each item one view, never tabs; the report is one
-  unsplit form (no tabs, no steps) with titled groups, the last being one "Attachments" / "Pièces jointes" section
-  (owner rule, #205): one "Attach" button that opens a menu of "Capture this page" and "Upload a file" (without capture the button picks a file), the capture's mask option as a checkable row of that menu, and one list
+  menu ("New request" / "Nouvelle demande" with a plus icon, My requests with its unread badge), each item one view, never tabs; the report is one
+  compact two-column form (no tabs, no steps, no section headings); the attachments are a full-row labelled group
+  "Attachments" / "Pièces jointes" (owner rule, #205, kept as a field-style label): one "Attach" button that opens a menu of "Capture this page" and "Upload a file" (without capture the button picks a file), the capture's mask option as a checkable row of that menu, and one list
   of captures and files together (the section also takes dropped files). The launcher hides while the host page shows a modal
   (`aria-modal="true"`, a modal `<dialog>` (`dialog:modal`) or a shown `role="dialog"`/`"alertdialog"`, #210, #228), and a menu item or choice card carries no icon (so no empty slot) when
   the icon sheet has no base to load from (#212). A capture and an uploaded image both open
