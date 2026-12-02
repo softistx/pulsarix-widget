@@ -10,6 +10,10 @@ import { DEFAULT_SPRITES_DIR } from "./icon-sprite";
  * tool rail that way). This reads the installed material's dist chunks of the components the widget
  * renders and fails on a name the sheet does not hold, so a material bump cannot regress it
  * silently. Add the name to ICON_NAMES, in the group of the component that draws it.
+ *
+ * It catches literal icon names in the listed chunks only (props, ternaries, helper calls); an icon
+ * named any other way is not seen. The `<use>` check in scripts/screenshot-test.ts, which looks at
+ * what the open editor really draws, is the safety net for the rest.
  */
 const DIST = join(
   dirname(Bun.resolveSync("@softistx/material/package.json", import.meta.dir)),
@@ -107,7 +111,10 @@ describe("the icon sheet covers what material draws", () => {
       const missing = [...drawn]
         .filter((name) => !(ICON_NAMES as readonly string[]).includes(name))
         .sort();
-      expect(missing, `add to ICON_NAMES: ${missing.join(", ")}`).toEqual([]);
+      expect(
+        missing,
+        `add to ICON_NAMES: ${missing.join(", ")} (without the source sheet, a non-icon \`name:\` prop can be flagged: check it before adding it)`,
+      ).toEqual([]);
     });
   }
 
