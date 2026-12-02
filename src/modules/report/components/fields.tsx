@@ -62,8 +62,8 @@ function ChoiceChips({
             name={name}
             label={messages.fields[name]}
             deselectable
-            // Three equal-width chips on one row at every width (one-word labels fit 360 px).
-            columns={{ base: 3 }}
+            // Below sm the chips size to their label and wrap, so no label truncates; from sm three equal columns.
+            columns={{ sm: 3 }}
             value={field.value || null}
             onValueChange={(value) => {
               field.onChange(value ?? "");

@@ -186,7 +186,7 @@ export function AttachmentsControl({
           <PaneStatus messages={messages} busy={busy} notice={notice} />
           <div
             ref={list}
-            className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 empty:hidden"
+            className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 empty:hidden has-[ul:empty]:hidden"
           >
             <AttachmentList
               items={items.map((item) => ({
