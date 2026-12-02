@@ -359,6 +359,11 @@ Content-Security-Policy:
 <meta property="csp-nonce" content="<per-request nonce>">
 ```
 
+No `style-src-attr 'unsafe-inline'` is needed, and `style-src-attr 'none'` is fine: the team's replies set
+no style attribute that `style-src-attr` blocks. They render as markdown with math (KaTeX), diagrams
+(mermaid) and flowcharts turned off (their source stays text), so the lazy `chat-markdown` chunk never
+runs the code that sets style attributes, although a search of `dist/` finds it.
+
 ## 5. Options and metadata
 
 Script-tag attributes and `init` / `mount` options (all optional except the key):
