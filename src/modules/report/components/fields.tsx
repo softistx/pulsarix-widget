@@ -5,6 +5,7 @@ import {
   TextareaFormField,
   TextFormField,
 } from "@softistx/material/embed";
+import { useSyncExternalStore } from "react";
 import {
   type Control,
   Controller,
@@ -20,6 +21,25 @@ import {
   TITLE_MAX,
 } from "../model/validation";
 import { CHOICE_TONES, SHEET_ICONS, TYPE_ICONS } from "./choice-icons";
+
+const WIDE = "(min-width: 640px)";
+const subscribeWide = (notify: () => void) => {
+  const query = window.matchMedia(WIDE);
+  query.addEventListener("change", notify);
+  return () => query.removeEventListener("change", notify);
+};
+/**
+ * Three equal columns from 640 px; below, no `columns` so the chips size to their label and wrap inline.
+ * Temporary, until @softistx/material#6676: `columns` has no content-width responsive form (`{ sm: 3 }` makes one column below sm).
+ */
+function useChipColumns() {
+  const wide = useSyncExternalStore(
+    subscribeWide,
+    () => window.matchMedia(WIDE).matches,
+    () => true,
+  );
+  return wide ? (3 as const) : undefined;
+}
 
 export const FORM_ID = "pulsarix-report-form";
 
@@ -51,6 +71,7 @@ function ChoiceChips({
     name === "type" ? messages.choiceLong.type : {};
   // The type glyphs are inline; the impact glyphs need the sheet and are left out without it, so no slot is empty.
   const icons = useHasIcons();
+  const columns = useChipColumns();
   return (
     <FormCell span="full" className={className}>
       <Controller
@@ -62,8 +83,7 @@ function ChoiceChips({
             name={name}
             label={messages.fields[name]}
             deselectable
-            // Below sm the chips size to their label and wrap, so no label truncates; from sm three equal columns.
-            columns={{ sm: 3 }}
+            columns={columns}
             value={field.value || null}
             onValueChange={(value) => {
               field.onChange(value ?? "");
