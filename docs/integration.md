@@ -578,7 +578,7 @@ Rules:
   64 characters, values of 512, 2 KB in all). A report already sent is not changed.
 - `setLocale` changes the widget's own strings at once. The built-in labels of `@softistx/material` (the close
   button, the file list, ...) are read once by its i18n context, so they change when the form is next idle:
-  - The impact row shows only when the type is "Report a problem" (bug); changing the type clears it.
+  - The impact row shows only when the type is "Problem" (bug); changing the type clears it.
   - The form is one compact two-column grid without section headings: title beside the optional e-mail (anonymous reporters), then the type, the impact (bug only) and the description on full rows, then the attachments. The type comes first and words the description ("What happened?", "Your question", "Your idea", or "Your request" with no type). The launcher, its menu entry and the dialog title all read "New request".
   - On an idle form, the typed fields, the chosen type and impact are kept; files and a
     screenshot already attached are dropped.

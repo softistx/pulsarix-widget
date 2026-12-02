@@ -1,5 +1,5 @@
 import { InlineIconSprites } from "@softistx/material/embed";
-import { createContext, type ReactNode, useContext } from "react";
+import { createContext, type ReactNode, useContext, useState } from "react";
 import { iconBase } from "./icons";
 
 const IconsAvailable = createContext(false);
@@ -21,10 +21,14 @@ export function IconSheets({
   children: ReactNode;
 }) {
   const base = iconBase(apiBase);
+  // A sheet that fails to load drops the sheet-only icons too, so none draws blank.
+  const [failedBase, setFailedBase] = useState<string | null>(null);
   return (
-    <IconsAvailable.Provider value={base !== null}>
+    <IconsAvailable.Provider value={base !== null && failedBase !== base}>
       {base ? (
-        <InlineIconSprites base={base}>{children}</InlineIconSprites>
+        <InlineIconSprites base={base} onError={() => setFailedBase(base)}>
+          {children}
+        </InlineIconSprites>
       ) : (
         children
       )}

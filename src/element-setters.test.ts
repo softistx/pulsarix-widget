@@ -234,11 +234,11 @@ describe("run-time setters", () => {
       [...shadowOf(h).querySelectorAll("[role=radio],button")].find((el) =>
         el.textContent?.trim().startsWith(name),
       ) as HTMLElement;
-    fireEvent.click(chip("Report a problem"));
+    fireEvent.click(chip("Problem"));
     fireEvent.click(chip("Annoying"));
     const pressed = (el: HTMLElement) =>
       el.getAttribute("aria-checked") ?? el.getAttribute("aria-pressed");
-    expect(pressed(chip("Report a problem"))).toBe("true");
+    expect(pressed(chip("Problem"))).toBe("true");
     h.setLocale("fr");
     await waitFor(() =>
       expect(shadowOf(h).textContent).toContain("Nouvelle demande"),

@@ -137,8 +137,8 @@ try {
         })
         .click();
       await page.getByRole("dialog").waitFor();
-      // The chosen cards (Report a problem, Blocking), then a card with keyboard focus (Annoying).
-      for (const name of [/^Report a problem/, /^Blocking/]) {
+      // The chosen cards (Problem, Blocking), then a card with keyboard focus (Annoying).
+      for (const name of [/^Problem/, /^Blocking/]) {
         const radio = page.getByRole("radio", { name });
         await radio.scrollIntoViewIfNeeded();
         await radio.check({ force: true });
@@ -162,19 +162,19 @@ try {
         ),
       );
       await page
-        .getByRole("radio", { name: /^Ask a question/ })
+        .getByRole("radio", { name: /^Question/ })
         .check({ force: true });
       await page.mouse.move(0, 0);
       await page.waitForTimeout(300);
       await shot("type-question");
       await page
-        .getByRole("radio", { name: /^Make a suggestion/ })
+        .getByRole("radio", { name: /^Suggestion/ })
         .check({ force: true });
       await page.mouse.move(0, 0);
       await page.waitForTimeout(300);
       await shot("type-suggestion");
       await page
-        .getByRole("radio", { name: /^Report a problem/ })
+        .getByRole("radio", { name: /^Problem/ })
         .check({ force: true });
       await page
         .getByRole("radio", { name: /^Blocking/ })

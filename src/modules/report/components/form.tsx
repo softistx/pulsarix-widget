@@ -110,7 +110,8 @@ export function Form({
       <DialogBody
         role="region"
         aria-label={messages.title}
-        className="scroll-pt-4"
+        // Temporary, until @softistx/material#6676: the body keeps 4 px of vertical padding that adds to the dialog gap.
+        className="scroll-pt-4 pb-0!"
       >
         <form
           id={FORM_ID}
@@ -123,7 +124,6 @@ export function Form({
               messages={messages}
               control={control}
               anonymous={anonymous}
-              privacyUrl={privacyUrl}
             />
             {attachments}
           </FormGrid>
@@ -140,6 +140,8 @@ export function Form({
         onClose={onClose}
         submitting={submitting}
         blocked={blocked}
+        privacyUrl={privacyUrl}
+        showPrivacy={anonymous}
       />
     </>
   );

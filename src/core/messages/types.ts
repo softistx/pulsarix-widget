@@ -47,8 +47,8 @@ export interface Messages {
     };
   };
   files: {
-    label: string;
     /** The attachments block's label (a field-style label above its button). */
+    label: string;
     /** The helper line under the Attach button. */
     hint: string;
     dropTitle: string;
@@ -84,6 +84,10 @@ export interface Messages {
   choices: {
     type: { bug: string; question: string; suggestion: string };
     impact: { blocking: string; annoying: string; minor: string };
+  };
+  /** The long wording of each type, read with its chip (the chip's label is one word). */
+  choiceLong: {
+    type: { bug: string; question: string; suggestion: string };
   };
   /** The one-line description under each choice card. */
   choiceHints: {

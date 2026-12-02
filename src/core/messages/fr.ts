@@ -89,11 +89,18 @@ export const FR: Messages = {
   },
   choices: {
     type: {
+      bug: "Problème",
+      question: "Question",
+      suggestion: "Suggestion",
+    },
+    impact: { blocking: "Bloquant", annoying: "Gênant", minor: "Mineur" },
+  },
+  choiceLong: {
+    type: {
       bug: "Signaler un problème",
       question: "Poser une question",
       suggestion: "Faire une suggestion",
     },
-    impact: { blocking: "Bloquant", annoying: "Gênant", minor: "Mineur" },
   },
   choiceHints: {
     type: {

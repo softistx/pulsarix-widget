@@ -1,28 +1,28 @@
-import { Icon } from "@softistx/material/embed";
-import type { CSSProperties, ReactNode } from "react";
-import type { IconName } from "../../../core/icons";
+import type { ReactNode } from "react";
+import { inlineGlyph } from "../../../core/glyphs";
 
-/** The duotone sprite icons of the type and impact cards (names in core/icons.ts; the tone is a theme `--color-<tone>-indicator` token (3:1 on a card) (the type glyphs carry their symbolic tone: bug error, question info, suggestion warning; the impact row uses error, warning and info for its states) (embed.css ships no such utility classes) on the icon only, the selected card stays primary; the reduced sheet is built by scripts/icon-sprite.ts and served at /widget/v1/icons/). */
-const glyph = (name: IconName, tone: string): ReactNode => (
-  <Icon
-    name={name}
-    className="size-5"
-    // Temporary, until @softistx/material#5680 (ChoiceCardGroup: per-option icon tone with 3:1
-    // duotone contrast): the tone is set here.
-    style={
-      {
-        color: `var(--color-${tone}-indicator)`,
-      } as CSSProperties
-    }
-    aria-hidden="true"
-  />
-);
+/*
+ * Both chip rows (type and severity) draw the same INLINE Font Awesome Free 7.3.1 solid glyphs (see
+ * `core/glyphs.tsx`): they never depend on the remote icon sheet, so the rows match with and without it
+ * and a chip never has an empty slot. The type glyphs carry the symbolic colour themselves (a token
+ * class on the glyph, the chip keeps its neutral/primary fill); the severity chips keep their tone.
+ */
+/** The type glyphs, coloured by token. */
+export const TYPE_ICONS: Record<string, ReactNode> = {
+  bug: inlineGlyph("bug", `size-5 text-error`),
+  question: inlineGlyph("circle-question", `size-5 text-info`),
+  suggestion: inlineGlyph("lightbulb", `size-5 text-success`),
+};
 
-export const CHOICE_ICONS: Record<string, ReactNode> = {
-  bug: glyph("bug", "error"),
-  question: glyph("circle-question", "info"),
-  suggestion: glyph("lightbulb", "warning"),
-  blocking: glyph("ban", "error"),
-  annoying: glyph("triangle-exclamation", "warning"),
-  minor: glyph("circle-info", "info"),
+/** The severity glyphs: they take the chip's own colour (its tone). */
+export const IMPACT_ICONS: Record<string, ReactNode> = {
+  blocking: inlineGlyph("ban"),
+  annoying: inlineGlyph("triangle-exclamation"),
+  minor: inlineGlyph("circle-info"),
+};
+
+/** The symbolic tone of the severity chips (blocking error, annoying warning, minor neutral). The type chips take none: their glyph carries the colour. */
+export const CHOICE_TONES: Partial<Record<string, "error" | "warning">> = {
+  blocking: "error",
+  annoying: "warning",
 };

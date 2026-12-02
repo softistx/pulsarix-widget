@@ -8,6 +8,7 @@ import {
   DropdownMenuTrigger,
   Icon,
 } from "@softistx/material/embed";
+import { inlineGlyph } from "../../../core/glyphs";
 import { useHasIcons } from "../../../core/icon-sheets";
 import type { Messages } from "../../../core/messages";
 
@@ -49,7 +50,7 @@ export function AttachMenu({
         disabled={locked}
         onClick={pick}
       >
-        {icons ? <Icon name="paperclip" aria-hidden="true" /> : null}
+        {inlineGlyph("paperclip", "size-4")}
         {t.attach}
       </Button>
     );
@@ -62,7 +63,7 @@ export function AttachMenu({
           className="min-h-11"
           disabled={locked}
         >
-          {icons ? <Icon name="paperclip" aria-hidden="true" /> : null}
+          {inlineGlyph("paperclip", "size-4")}
           {t.attach}
         </Button>
       </DropdownMenuTrigger>

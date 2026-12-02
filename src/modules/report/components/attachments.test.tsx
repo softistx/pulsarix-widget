@@ -205,3 +205,70 @@ describe("a refused file", () => {
     }
   });
 });
+
+describe("the drop target", () => {
+  test("is the form: a file dropped beside the attachments row is handled", () => {
+    const onDrop = mock(() => {});
+    render(
+      <form>
+        <input aria-label="Title" />
+        <AttachmentsControl
+          messages={MESSAGES.en}
+          locale="en"
+          region={createRef<HTMLDivElement>()}
+          items={[]}
+          locked={false}
+          overTotal={false}
+          canCapture={false}
+          busy={false}
+          notice={null}
+          maskText={false}
+          onMaskText={() => {}}
+          onCapture={() => {}}
+          onDrop={onDrop}
+          onRemove={() => {}}
+          onEdit={() => {}}
+        />
+      </form>,
+    );
+    fireEvent.drop(screen.getByLabelText("Title"), {
+      dataTransfer: { files: [png("a.png")], types: ["Files"] },
+    });
+    expect(onDrop).toHaveBeenCalled();
+  });
+});
+
+describe("the drop overlay", () => {
+  test("shows over another part of the form on dragenter", async () => {
+    render(
+      <form>
+        <input aria-label="Title" />
+        <AttachmentsControl
+          messages={MESSAGES.en}
+          locale="en"
+          region={createRef<HTMLDivElement>()}
+          items={[]}
+          locked={false}
+          overTotal={false}
+          canCapture={false}
+          busy={false}
+          notice={null}
+          maskText={false}
+          onMaskText={() => {}}
+          onCapture={() => {}}
+          onDrop={() => {}}
+          onRemove={() => {}}
+          onEdit={() => {}}
+        />
+      </form>,
+    );
+    fireEvent.dragEnter(screen.getByLabelText("Title"), {
+      dataTransfer: { files: [png("a.png")], types: ["Files"] },
+    });
+    await waitFor(() =>
+      expect(
+        screen.getAllByText(MESSAGES.en.files.dropTitle).length,
+      ).toBeGreaterThan(0),
+    );
+  });
+});

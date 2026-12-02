@@ -11,7 +11,13 @@ import {
   filterFiles,
 } from "@softistx/material/files/drop";
 import { I18nProvider } from "@softistx/material/i18n";
-import { type RefObject, useEffect, useId, useRef } from "react";
+import {
+  type RefObject,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+} from "react";
 import type { Locale } from "../../../config";
 import type { Messages } from "../../../core/messages";
 import type { Entry } from "../../files/hooks/use-attachments";
@@ -102,6 +108,11 @@ export function AttachmentsControl({
     row?.scrollIntoView?.({ block: "nearest" });
   }, [items]);
   const labelId = useId();
+  // The drop target is the form that holds this row: the overlay's containing block (FormGrid's `@container`) is the form.
+  const formTarget = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    formTarget.current = region.current?.closest("form") ?? null;
+  }, [region]);
   return (
     // A full row of the form grid, a labelled group with no heading or rule. It is the focus target when the editor closes.
     <FormCell
@@ -113,7 +124,8 @@ export function AttachmentsControl({
       tabIndex={-1}
       className="grid gap-2 outline-none"
     >
-      {/* A field-style label, like the other fields': no rule, no heading. */}
+      {/* A field-style label, like the other fields': no rule, no heading. Temporary, until
+          @softistx/material#6671 (the embed entry exports no field label): hand-styled to match. */}
       <span id={labelId} className="font-medium text-sm leading-none">
         {messages.files.label}
       </span>
@@ -130,8 +142,11 @@ export function AttachmentsControl({
           title={messages.files.dropTitle}
           description={messages.files.hint}
           onDrop={drop}
-          // Temporary, until @softistx/material#6649 (DropOverlay's idle overlay inflates scrollHeight): the overlay covers the whole form (`relative`), the drop is heard on this row only.
-          target={region}
+          // Temporary, until @softistx/material#6679 (the overlay plate is translucent and square). Also until
+          // @softistx/material#6649 (DropOverlay's idle overlay inflates scrollHeight): the
+          // overlay covers the form (`relative`) and the drop is heard on the same form, so leaving this
+          // row never hides the overlay while a drop elsewhere on the form is ignored.
+          target={formTarget}
           className="grid gap-3"
         >
           <input
@@ -165,14 +180,14 @@ export function AttachmentsControl({
               onCapture={onCapture}
               onPick={pick}
             />
-            <p className="text-muted-foreground text-sm">
+            <p className="text-muted-foreground text-xs">
               {messages.files.hint}
             </p>
           </div>
           <PaneStatus messages={messages} busy={busy} notice={notice} />
           <div
             ref={list}
-            className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 empty:hidden"
+            className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 empty:hidden has-[ul:empty]:hidden"
           >
             <AttachmentList
               items={items.map((item) => ({

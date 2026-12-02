@@ -305,7 +305,7 @@ attribute of the element, so it is visible in the DOM (prefer `identify()` when 
   `pulsarix:unread` with `{ count: 0 }`.
 - A token the API refuses (expired or forged) shows a message in My requests; reload the page
   to get a fresh one.
-- Everyone (identified or not) can give an optional request type (Report a problem, Ask a question, Make a suggestion) and an
+- Everyone (identified or not) can give an optional request type (Problem, Question, Suggestion; each chip's long wording is its accessible description) and an
   impact (blocking, annoying, minor); the impact row appears only once the type is a bug, and a type that is not a bug clears it.
 - The form is one compact two-column grid with no section headings: the title beside the optional e-mail (anonymous reporters; the privacy line sits under that row), then the type, the impact (bug only) and the description on full rows, then the attachments. The type comes first and words the description: "What happened?" for a problem, "Your question", "Your idea", or "Your request" when no type is chosen (French: « Que s'est-il passé ? », « Votre question », « Votre idée », « Votre demande »). The launcher, its menu entry and the dialog title all say "New request" (« Nouvelle demande »).
 
@@ -493,3 +493,10 @@ The pulsarix host serves `/widget/v1/loader.js` (short cache) and the hashed bun
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+## Third-party notices
+
+The widget's bundle inlines a few glyphs (the type and severity chips, the close X, the Attach paperclip and the
+confirmation marks) from [Font Awesome Free](https://fontawesome.com) 7.3.1, icons licensed
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (fonts SIL OFL 1.1, code MIT), see
+<https://fontawesome.com/license/free>.
