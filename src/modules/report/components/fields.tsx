@@ -2,11 +2,10 @@ import {
   ChipGroupField,
   EmailFormField,
   FormCell,
-  FormSection,
   TextareaFormField,
   TextFormField,
 } from "@softistx/material/embed";
-import { type ReactNode, type Ref, useEffect } from "react";
+import { useEffect } from "react";
 import {
   type Control,
   Controller,
@@ -71,50 +70,32 @@ function ChoiceChips({
   );
 }
 
-/** A titled section of the form; the rule above it separates it from the section before. */
-export function Section({
-  title,
-  description,
-  children,
-  ...rest
-}: {
-  title?: string;
-  description?: ReactNode;
-  children: ReactNode;
-  "data-testid"?: string;
-  role?: string;
-  tabIndex?: number;
-  body?: "grid" | "stack";
-  columns?: 1 | 2 | 3;
-  className?: string;
-  ref?: Ref<HTMLDivElement>;
-}) {
-  return (
-    <FormSection
-      {...rest}
-      variant="heading"
-      titleAs="h3"
-      title={title ?? ""}
-      description={description}
-      separated={!!title}
-    >
-      {children}
-    </FormSection>
-  );
-}
-
-/** The report, in the order it is told: the title, the description and the optional type and (for a bug only) impact, then the attachments, then the e-mail. */
-export function ReportFields({ messages, control }: FieldsProps) {
+/**
+ * The report on one two-column grid: the title beside the optional e-mail (anonymous reporters), then the
+ * optional type chips, the impact chips (a bug only) and the description (its label follows the type) on
+ * full rows. Single-line fields pair with single-line fields only; everything long spans the row.
+ */
+export function ReportFields({
+  messages,
+  control,
+  anonymous,
+  privacyUrl,
+}: FieldsProps & { anonymous: boolean; privacyUrl?: string | null }) {
   const type = useWatch({ control, name: "type" });
   const { field: impact } = useController({ control, name: "impact" });
   // The impact only describes a problem: a type that is not a bug drops a stale value.
   useEffect(() => {
     if (type !== "bug" && impact.value) impact.onChange("");
   }, [type, impact.value, impact.onChange]);
+  const words =
+    messages.fields.description[
+      type === "bug" || type === "question" || type === "suggestion"
+        ? type
+        : "none"
+    ];
   return (
-    <Section title={messages.fields.details} columns={2}>
-      {/* The title is the only single-line field of the section: the full row, like the description. */}
-      <FormCell span="full">
+    <>
+      <FormCell span={anonymous ? undefined : "full"}>
         <TextFormField
           control={control}
           name="title"
@@ -125,20 +106,28 @@ export function ReportFields({ messages, control }: FieldsProps) {
           required
         />
       </FormCell>
-      <FormCell span="full">
-        <TextareaFormField
-          control={control}
-          name="description"
-          label={messages.fields.description}
-          helperText={messages.fields.descriptionHint}
-          minRows={4}
-          maxRows={10}
-          maxLength={DESCRIPTION_MAX}
-          required
-        />
-      </FormCell>
-      {/* The optional type closes the section, one row of chips; the impact row appears under it
-          for a bug only (it fades in, no focus move, none under reduced motion). */}
+      {anonymous ? (
+        <>
+          <FormCell>
+            <EmailFormField
+              control={control}
+              name="email"
+              inputMode="email"
+              label={messages.fields.email}
+              helperText={messages.fields.emailHint}
+              maxLength={EMAIL_MAX}
+              autoComplete="email"
+            />
+          </FormCell>
+          <FormCell span="full">
+            <p className="text-muted-foreground text-xs">
+              <PrivacyNote messages={messages} privacyUrl={privacyUrl} />
+            </p>
+          </FormCell>
+        </>
+      ) : null}
+      {/* The choice comes first: it words the description. The impact row appears under the type for a
+          bug only (it fades in, no focus move, none under reduced motion). */}
       <ChoiceChips name="type" messages={messages} control={control} />
       {type === "bug" ? (
         <ChoiceChips
@@ -148,34 +137,19 @@ export function ReportFields({ messages, control }: FieldsProps) {
           className="pulsarix-reveal"
         />
       ) : null}
-    </Section>
-  );
-}
-
-/** The last section of an anonymous report: the optional e-mail, with its privacy line. */
-export function ContactFields({
-  messages,
-  control,
-  privacyUrl,
-}: FieldsProps & { privacyUrl?: string | null }) {
-  return (
-    <Section
-      title={messages.fields.contact}
-      description={<PrivacyNote messages={messages} privacyUrl={privacyUrl} />}
-      columns={2}
-    >
       <FormCell span="full">
-        <EmailFormField
+        <TextareaFormField
           control={control}
-          name="email"
-          inputMode="email"
-          label={messages.fields.email}
-          helperText={messages.fields.emailHint}
-          maxLength={EMAIL_MAX}
-          autoComplete="email"
+          name="description"
+          label={words.label}
+          helperText={words.hint}
+          minRows={4}
+          maxRows={10}
+          maxLength={DESCRIPTION_MAX}
+          required
         />
       </FormCell>
-    </Section>
+    </>
   );
 }
 

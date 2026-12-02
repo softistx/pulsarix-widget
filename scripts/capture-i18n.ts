@@ -19,8 +19,8 @@ try {
   ] as const) {
     for (const scheme of ["light", "dark"] as const) {
       for (const [locale, launcher, remove] of [
-        ["en", "Make a request", /^Remove/],
-        ["fr", "Faire une demande", /^Retirer|^Supprimer/],
+        ["en", "New request", /^Remove/],
+        ["fr", "Nouvelle demande", /^Retirer|^Supprimer/],
       ] as const) {
         try {
           const context = await browser.newContext({

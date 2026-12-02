@@ -98,7 +98,7 @@ async function open(
       ?.shadowRoot?.querySelector("button"),
   );
   await page
-    .getByRole("button", { name: /^(Make a request|Feedback and requests)/ })
+    .getByRole("button", { name: /^(New request|Feedback and requests)/ })
     .click();
   if (options.path === "/identified")
     await page.getByRole("menuitem", { name: "New request" }).click();
@@ -471,7 +471,7 @@ try {
     await page.getByRole("dialog").waitFor({ state: "detached" });
     await page
       .getByRole("button", {
-        name: /^(Make a request|Feedback and requests)/,
+        name: /^(New request|Feedback and requests)/,
       })
       .click();
     await page.getByRole("menuitem", { name: /My requests/ }).click();

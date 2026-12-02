@@ -118,7 +118,7 @@ try {
         page.screenshot({ path: `${out}/${name}-${width}-${scheme}.png` });
       const tab = (page: Awaited<ReturnType<typeof visit>>) =>
         page.getByRole("button", {
-          name: /^(Make a request|Feedback and requests)/,
+          name: /^(New request|Feedback and requests)/,
         });
       const inShadow = <T>(
         page: Awaited<ReturnType<typeof visit>>,
@@ -221,7 +221,7 @@ try {
         );
         await page.mouse.up();
         check(
-          !!pressed?.startsWith("Make a request"),
+          !!pressed?.startsWith("New request"),
           "a mouse press leaves focus on the tab",
         );
         await page.getByRole("dialog").waitFor();
@@ -241,7 +241,7 @@ try {
             ?.shadowRoot?.activeElement?.getAttribute("aria-label") ?? null,
       );
       check(
-        !!focused?.startsWith("Make a request"),
+        !!focused?.startsWith("New request"),
         "Escape returns focus to the tab",
       );
       await page.close();

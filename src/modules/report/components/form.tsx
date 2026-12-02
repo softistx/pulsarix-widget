@@ -3,6 +3,7 @@ import {
   DialogBody,
   DialogHeader,
   DialogTitle,
+  FormGrid,
 } from "@softistx/material/embed";
 import type { FormEventHandler, ReactNode, Ref } from "react";
 import type { Control } from "react-hook-form";
@@ -10,7 +11,7 @@ import type { IntakeError } from "../../../core/api/api";
 import type { Messages } from "../../../core/messages";
 import { failureText } from "../model/failure-text";
 import type { ReportValues } from "../model/validation";
-import { ContactFields, FORM_ID, ReportFields } from "./fields";
+import { FORM_ID, ReportFields } from "./fields";
 import { FormFooter, FormHeader } from "./form-frame";
 
 /** A field a person never sees; a bot that fills every field trips the API's check. */
@@ -40,7 +41,11 @@ function FailureAlert({
   alertBox: Ref<HTMLDivElement>;
 }) {
   return (
-    <div role="alert" ref={alertBox} className="scroll-mb-24">
+    <div
+      role="alert"
+      ref={alertBox}
+      className={failure ? "mt-4 scroll-mb-24" : "scroll-mb-24"}
+    >
       {failure ? (
         <Alert
           variant="error"
@@ -107,21 +112,16 @@ export function Form({
         aria-label={messages.title}
         className="scroll-pt-4"
       >
-        <form
-          id={FORM_ID}
-          onSubmit={onSubmit}
-          noValidate
-          className="grid gap-6"
-        >
-          <ReportFields messages={messages} control={control} />
-          {attachments}
-          {anonymous ? (
-            <ContactFields
+        <form id={FORM_ID} onSubmit={onSubmit} noValidate className="grid">
+          <FormGrid columns={2}>
+            <ReportFields
               messages={messages}
               control={control}
+              anonymous={anonymous}
               privacyUrl={privacyUrl}
             />
-          ) : null}
+            {attachments}
+          </FormGrid>
           <Honeypot inputRef={honeypot} />
           <FailureAlert
             messages={messages}

@@ -58,7 +58,7 @@ async function openList(page: Page, path: string) {
   await page.goto(`${base}${path}`);
   // An identified reporter's edge tab opens a menu; "My requests" opens the dock on the list.
   await page
-    .getByRole("button", { name: /^(Make a request|Feedback and requests)/ })
+    .getByRole("button", { name: /^(New request|Feedback and requests)/ })
     .click();
   await page.getByRole("menuitem", { name: /My requests/ }).click();
   await page

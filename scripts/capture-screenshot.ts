@@ -77,7 +77,7 @@ try {
             document.querySelector("pulsarix-widget")?.setAttribute("theme", s),
           scheme,
         );
-        await page.getByRole("button", { name: "Make a request" }).click();
+        await page.getByRole("button", { name: "New request" }).click();
         await page.getByRole("dialog").waitFor();
         await page.waitForTimeout(500);
         return { page, context };

@@ -198,7 +198,7 @@ async function send(user: ReturnType<typeof userEvent.setup>) {
   fireEvent.change(screen.getByRole("textbox", { name: /Title/ }), {
     target: { value: "Checkout" },
   });
-  fireEvent.change(screen.getByRole("textbox", { name: /What happened/ }), {
+  fireEvent.change(screen.getByRole("textbox", { name: /Your request/ }), {
     target: { value: "Pay does nothing" },
   });
   await user.click(screen.getByRole("button", { name: MESSAGES.en.submit }));

@@ -244,7 +244,7 @@ binding as a hook that returns the handle, or `null` until the widget is mounted
 
 ```tsx
 const widget = usePulsarix({ projectKey, apiBase, launcher: false });
-// <button onClick={() => widget?.open()}>Make a request</button>
+// <button onClick={() => widget?.open()}>New request</button>
 ```
 
 `onError(error)` is called when the widget fails to load or mount (the failure is also logged, without values).
@@ -579,6 +579,7 @@ Rules:
 - `setLocale` changes the widget's own strings at once. The built-in labels of `@softistx/material` (the close
   button, the file list, ...) are read once by its i18n context, so they change when the form is next idle:
   - The impact row shows only when the type is "Report a problem" (bug); changing the type clears it.
+  - The form is one compact two-column grid without section headings: title beside the optional e-mail (anonymous reporters), then the type, the impact (bug only) and the description on full rows, then the attachments. The type comes first and words the description ("What happened?", "Your question", "Your idea", or "Your request" with no type). The launcher, its menu entry and the dialog title all read "New request".
   - On an idle form, the typed fields, the chosen type and impact are kept; files and a
     screenshot already attached are dropped.
   - While a report is being sent, on the confirmation screen, or in the "My requests" view, nothing is rebuilt:
@@ -601,7 +602,7 @@ the hit area is exactly the visible tab (at rest too: the part of the tab that p
 reporter can drag it along the edge, and it never covers an open host dialog or sheet.
 It wears the pulsarix mark and the unread badge. On wide screens it peeks 6 px less at rest; it slides
 fully in on hover, focus and while dragged. Its label is a tooltip only
-("Make a request", with "Drag to move" on a second line): shown on hover or keyboard focus after a short
+("New request", with "Drag to move" on a second line): shown on hover or keyboard focus after a short
 delay, hidden while dragging and on screens with no hover. The `launcher` option no longer changes its
 look: `"auto"`, `"pill"` and `"icon"` are still read so existing embeds keep working, and `false` removes it
 (open the dialog with `open()`).
@@ -609,7 +610,7 @@ look: `"auto"`, `"pill"` and `"icon"` are still read so existing embeds keep wor
 Without a token the tab opens the report form directly. With a token it opens a small menu beside it
 with two items, "New request" and "My requests" (with its unread badge); each opens one
 view, never tabs. The tab keeps the localized label as its accessible name and carries the unread
-count in it ("Make a request, 3 unread requests"). It has `aria-expanded`, `aria-controls` and
+count in it ("New request, 3 unread requests"). It has `aria-expanded`, `aria-controls` and
 `aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"`, a visible focus ring, and respects `prefers-reduced-motion`.
 
 ### Position: `launcher.side` and `launcher.offset`

@@ -137,7 +137,7 @@ async function fill(
     );
   if (values.description !== undefined)
     await user.type(
-      screen.getByRole("textbox", { name: /What happened/ }),
+      screen.getByRole("textbox", { name: /Your request/ }),
       values.description,
     );
   if (values.email !== undefined)
@@ -156,7 +156,7 @@ describe("the report form", () => {
     const dialog = await screen.findByRole("dialog", { name: m.title });
     expect(dialog).toBeTruthy();
     expect(screen.getByRole("textbox", { name: /Title/ })).toBeTruthy();
-    expect(screen.getByRole("textbox", { name: /What happened/ })).toBeTruthy();
+    expect(screen.getByRole("textbox", { name: /Your request/ })).toBeTruthy();
     expect(screen.getByRole("textbox", { name: /e-mail/i })).toBeTruthy();
     expect(screen.getByRole("button", { name: m.submit })).toBeTruthy();
   });
@@ -258,10 +258,8 @@ describe("the report form", () => {
     const { user } = setup();
     await user.click(screen.getByRole("radio", { name: /Report a problem/ }));
     for (const name of [/Report a problem/, /Blocking/]) {
-      const cell = screen
-        .getByRole("radio", { name })
-        .closest('[class*="col-span-full"]');
-      expect(cell).not.toBeNull();
+      const cell = screen.getByRole("radio", { name }).closest("[data-span]");
+      expect(cell?.getAttribute("data-span")).toBe("full");
     }
   });
 
@@ -326,19 +324,52 @@ describe("the report form", () => {
     ).toBe(true);
   });
 
-  test("the sections run in order, each under its title: details (with the optional type and severity), files, then contact (the e-mail last)", async () => {
+  test("one compact grid, no section headings: title and e-mail pair, the type comes before the description, files last", async () => {
     setup();
-    await screen.findByRole("textbox", { name: /Title/ });
-    // No page capture in this environment: the screenshot section is not offered.
-    const titles = [m.fields.details, m.files.label, m.fields.contact];
-    const headings = await waitFor(() => {
-      const found = screen
-        .getAllByRole("heading", { level: 3 })
-        .map((h) => h.textContent);
-      expect(found).toEqual(titles);
-      return found;
-    });
-    expect(headings).toHaveLength(3);
+    const title = await screen.findByRole("textbox", { name: /Title/ });
+    expect(screen.queryAllByRole("heading", { level: 3 })).toHaveLength(0);
+    const email = screen.getByRole("textbox", { name: /e-mail/i });
+    const type = screen.getByRole("radio", { name: /Report a problem/ });
+    const description = screen.getByRole("textbox", { name: /Your request/ });
+    const files = screen.getByTestId("files-section");
+    const before = (a: Node, b: Node) =>
+      Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(before(title, email)).toBe(true);
+    expect(before(email, type)).toBe(true);
+    expect(before(type, description)).toBe(true);
+    expect(before(description, files)).toBe(true);
+    // Title and e-mail are single-line cells that share a row: neither spans the full row.
+    const span = (el: Element) =>
+      el.closest("[data-span]")?.getAttribute("data-span") ?? null;
+    expect(span(title)).toBeNull();
+    expect(span(email)).toBeNull();
+    expect(span(type)).toBe("full");
+    expect(span(description)).toBe("full");
+    expect(files.getAttribute("data-span")).toBe("full");
+  });
+
+  test("the description's label and hint follow the chosen type", async () => {
+    const { user } = setup();
+    await screen.findByRole("textbox", { name: /Your request/ });
+    for (const [type, label, hint] of [
+      ["bug", /What happened/, m.fields.description.bug.hint],
+      ["question", /Your question/, m.fields.description.question.hint],
+      ["suggestion", /Your idea/, m.fields.description.suggestion.hint],
+    ] as const) {
+      await user.click(
+        screen.getByRole("radio", { name: new RegExp(m.choices.type[type]) }),
+      );
+      expect(screen.getByRole("textbox", { name: label })).toBeTruthy();
+      expect(screen.getByText(hint)).toBeTruthy();
+    }
+    // Pressing the chosen type clears it: back to the neutral words.
+    await user.click(
+      screen.getByRole("radio", {
+        name: new RegExp(m.choices.type.suggestion),
+      }),
+    );
+    expect(screen.getByRole("textbox", { name: /Your request/ })).toBeTruthy();
+    expect(screen.getByText(m.fields.description.none.hint)).toBeTruthy();
   });
 
   test("empty required fields and a bad e-mail show their errors and send nothing", async () => {
@@ -540,7 +571,7 @@ describe("the report form", () => {
     await screen.findByText(fr.errors.titleRequired);
     await user.type(screen.getByRole("textbox", { name: /Titre/ }), "Panne");
     await user.type(
-      screen.getByRole("textbox", { name: /Que s'est-il passé/ }),
+      screen.getByRole("textbox", { name: /Votre demande/ }),
       "Rien ne marche",
     );
     await user.click(screen.getByRole("button", { name: fr.submit }));

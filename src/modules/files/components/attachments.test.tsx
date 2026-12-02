@@ -192,7 +192,7 @@ async function fillAndSend(
     "Checkout fails",
   );
   await user.type(
-    screen.getByRole("textbox", { name: /What happened|Que s'est-il passé/ }),
+    screen.getByRole("textbox", { name: /Your request|Votre demande/ }),
     "Pay does nothing",
   );
   await user.click(screen.getByRole("button", { name: m.submit }));
@@ -450,7 +450,9 @@ describe("French", () => {
     answer = () => ({ status: 413, code: "intake.errors.file-too-large" });
     const { user } = setup({ locale: "fr" });
     await screen.findByRole("dialog");
-    await waitFor(() => expect(screen.getByText(fr.files.label)).toBeTruthy());
+    await waitFor(() =>
+      expect(screen.getByRole("group", { name: fr.files.label })).toBeTruthy(),
+    );
     expect(
       screen.getByRole("button", { name: fr.screenshot.attach }),
     ).toBeTruthy();

@@ -49,7 +49,6 @@ export interface Messages {
   files: {
     label: string;
     /** The attachments section's one line. */
-    sectionHint: string;
     hint: string;
     dropTitle: string;
     screenshot: string;
@@ -70,14 +69,13 @@ export interface Messages {
   fields: {
     title: string;
     titleHint: string;
-    description: string;
-    descriptionHint: string;
+    /** The description's label and hint follow the chosen type (`none` when no type is chosen). */
+    description: Record<
+      "none" | "bug" | "question" | "suggestion",
+      { label: string; hint: string }
+    >;
     email: string;
     emailHint: string;
-    /** The title of the first section: the title, the description and the two choices. */
-    details: string;
-    /** The title of the last section, which holds the e-mail. */
-    contact: string;
     type: string;
     impact: string;
   };

@@ -19,7 +19,6 @@ import { ACCEPTED_TYPES, MAX_FILE_BYTES } from "../../files/model/rules";
 import { PaneStatus } from "../../screenshot/components/editor-host";
 import { AttachMenu } from "./attach-menu";
 import { canEdit, editName } from "./edit-name";
-import { Section } from "./fields";
 
 export interface AttachmentsControlProps {
   messages: Messages;
@@ -103,16 +102,14 @@ export function AttachmentsControl({
     row?.scrollIntoView?.({ block: "nearest" });
   }, [items]);
   return (
-    // The section is a direct child of the form's grid, so the rule above it is drawn. It is the
-    // focus target when the editor closes.
-    <Section
-      title={messages.files.label}
-      description={messages.files.sectionHint}
+    // A full row of the form grid, no heading or rule. It is the focus target when the editor closes.
+    <FormCell
+      span="full"
       role="group"
+      aria-label={messages.files.label}
       data-testid="files-section"
       ref={region}
       tabIndex={-1}
-      body="stack"
       className="outline-none"
     >
       <I18nProvider
@@ -128,7 +125,8 @@ export function AttachmentsControl({
           title={messages.files.dropTitle}
           description={messages.files.hint}
           onDrop={drop}
-          className="grid gap-3"
+          // The drop overlay is taller than this block: clipped, it adds no inner scroll to the dialog body (the 4 px padding keeps focus rings whole).
+          className="-m-1 grid gap-3 overflow-hidden p-1"
         >
           <input
             ref={input}
@@ -150,23 +148,21 @@ export function AttachmentsControl({
               }
             }}
           />
-          <FormCell span="full">
-            <div className="grid justify-items-start gap-3">
-              <AttachMenu
-                messages={messages}
-                canCapture={canCapture}
-                locked={locked}
-                busy={busy}
-                maskText={maskText}
-                onMaskText={onMaskText}
-                onCapture={onCapture}
-                onPick={pick}
-              />
-              <p className="text-muted-foreground text-sm">
-                {messages.files.hint}
-              </p>
-            </div>
-          </FormCell>
+          <div className="grid justify-items-start gap-3">
+            <AttachMenu
+              messages={messages}
+              canCapture={canCapture}
+              locked={locked}
+              busy={busy}
+              maskText={maskText}
+              onMaskText={onMaskText}
+              onCapture={onCapture}
+              onPick={pick}
+            />
+            <p className="text-muted-foreground text-sm">
+              {messages.files.hint}
+            </p>
+          </div>
           <PaneStatus messages={messages} busy={busy} notice={notice} />
           <div
             ref={list}
@@ -209,6 +205,6 @@ export function AttachmentsControl({
           ) : null}
         </DropOverlay>
       </I18nProvider>
-    </Section>
+    </FormCell>
   );
 }

@@ -128,7 +128,7 @@ function HelpMenu() {
     launcher: false, // your own button opens it
     onError: (error) => reportToYourLogger(error), // placeholder logger
   });
-  return <button onClick={() => widget?.open()}>Make a request</button>;
+  return <button onClick={() => widget?.open()}>New request</button>;
 }
 ```
 
@@ -302,7 +302,8 @@ attribute of the element, so it is visible in the DOM (prefer `identify()` when 
 - A token the API refuses (expired or forged) shows a message in My requests; reload the page
   to get a fresh one.
 - Everyone (identified or not) can give an optional request type (Report a problem, Ask a question, Make a suggestion) and an
-  impact (blocking, annoying, minor) in the form's Details group; the impact row appears only once the type is a bug, and a type that is not a bug clears it.
+  impact (blocking, annoying, minor); the impact row appears only once the type is a bug, and a type that is not a bug clears it.
+- The form is one compact two-column grid with no section headings: the title beside the optional e-mail (anonymous reporters; the privacy line sits under that row), then the type, the impact (bug only) and the description on full rows, then the attachments. The type comes first and words the description: "What happened?" for a problem, "Your question", "Your idea", or "Your request" when no type is chosen (French: « Que s'est-il passé ? », « Votre question », « Votre idée », « Votre demande »). The launcher, its menu entry and the dialog title all say "New request" (« Nouvelle demande »).
 
 ## Signing the identity on your server
 
@@ -389,10 +390,10 @@ With the npm route, call `widget.identify(token)` on the handle `mount()` return
 ## Screenshots
 
 A report can carry one optional screenshot, never taken without a click (and a per-report
-choice). The form has one "Attachments" section that holds both ways to add a picture or a file, with
+choice). The form has one attachments row (no heading) that holds both ways to add a picture or a file, with
 one list under them:
 
-- **Capture this page** (a choice of the Attachments section's one "Attach" menu): the browser's screen capture (`getDisplayMedia`). The widget hides itself
+- **Capture this page** (a choice of the attachments row's one "Attach" menu): the browser's screen capture (`getDisplayMedia`). The widget hides itself
   (`visibility`, not unmount, so the form keeps its text) while the frame is grabbed, then shows
   itself again. Not offered on a phone, without the API, or under a Permissions-Policy that blocks
   `display-capture`.
@@ -436,7 +437,7 @@ widget.on("pulsarix:error", (event) => console.warn(event.detail.code));
 ## Attached files
 
 Besides the screenshot, a reporter can attach up to 3 files (PNG, JPEG, WebP or PDF, 5 MB each,
-12 MB for the report, screenshot included) by dropping them on the Attachments section or with the "Attach" menu's "Upload a file". The
+12 MB for the report, screenshot included) by dropping them on the attachments row or with the "Attach" menu's "Upload a file". The
 checks mirror the API's, so a refused file is shown with its reason and never sent; the list shows
 each file's type icon, name, size, a thumbnail for images, a Remove button, and its progress while
 the report goes out.

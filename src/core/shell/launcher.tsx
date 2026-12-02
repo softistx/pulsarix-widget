@@ -39,7 +39,7 @@ function PulseMark() {
  * The launcher: a 44 px high icon button (24 px wide on phones) docked flush to the viewport edge (an edge tab), with corners on the
  * content side only, wearing the pulsarix mark and the unread count. Its label is a tooltip only
  * (hover or keyboard focus, hidden while dragging and on touch screens); its accessible name carries
- * the count ("Make a request, 2 unread requests").
+ * the count ("New request, 2 unread requests").
  *
  * The host chooses the starting edge and height (`placement`). The reporter moves it along the edge by
  * dragging, or with Alt+ArrowUp / Alt+ArrowDown (each move announced in a live region); the fraction

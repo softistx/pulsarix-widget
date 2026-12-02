@@ -2,7 +2,7 @@ import type { Messages } from "./types";
 
 /** The English words of the widget. */
 export const EN: Messages = {
-  launcher: "Make a request",
+  launcher: "New request",
   launcherMenu: "Feedback and requests",
   launcherUnread: (n) => `${n} unread ${n === 1 ? "request" : "requests"}`,
   launcherHint: "Drag to move",
@@ -43,7 +43,6 @@ export const EN: Messages = {
   },
   files: {
     label: "Attachments",
-    sectionHint: "Photos, documents or logs that help us look into it.",
     hint: "Up to 3 files: PNG, JPEG, WebP or PDF, 5 MB each.",
     dropTitle: "Drop files to attach",
     screenshot: "Screenshot",
@@ -64,12 +63,14 @@ export const EN: Messages = {
   fields: {
     title: "Title",
     titleHint: "A short summary",
-    description: "What happened?",
-    descriptionHint: "What you did and saw",
+    description: {
+      none: { label: "Your request", hint: "Describe what you need" },
+      bug: { label: "What happened?", hint: "What you did and saw" },
+      question: { label: "Your question", hint: "What you would like to know" },
+      suggestion: { label: "Your idea", hint: "What it would change for you" },
+    },
     email: "Your e-mail (optional)",
     emailHint: "To get a link to your request",
-    details: "Details",
-    contact: "Contact",
     type: "Request type (optional)",
     impact: "Severity for you (optional)",
   },

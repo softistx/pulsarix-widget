@@ -47,7 +47,7 @@ progress::-moz-progress-bar {
   color: var(--foreground);
 }
 
-/* Temporary, until the material issue "menu items recolour a checkbox's tick": a menu item gives
+/* Temporary, until @softistx/material#6644 (menu items recolour a checkbox's tick): a menu item gives
    every svg inside it `text-muted-foreground`, so the tick of a checked checkbox (stroke:
    currentColor) took the muted colour and vanished on the primary fill. The tick keeps the
    checkbox's own on-accent colour. */

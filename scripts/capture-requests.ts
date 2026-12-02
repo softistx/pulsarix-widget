@@ -45,7 +45,7 @@ try {
       };
       const tab = (page: Awaited<ReturnType<typeof visit>>) =>
         page.getByRole("button", {
-          name: /^(Make a request|Feedback and requests)/,
+          name: /^(New request|Feedback and requests)/,
         });
       const shoot = (page: Awaited<ReturnType<typeof visit>>, name: string) =>
         page.screenshot({ path: `${out}/${name}-${width}-${scheme}.png` });
@@ -110,7 +110,7 @@ try {
 
       // No token: the FAB opens the form directly.
       page = await visit("/");
-      await page.getByRole("button", { name: "Make a request" }).click();
+      await page.getByRole("button", { name: "New request" }).click();
       await page.getByRole("dialog").waitFor();
       await page.waitForTimeout(500);
       if ((await page.getByRole("tab").count()) !== 0) {

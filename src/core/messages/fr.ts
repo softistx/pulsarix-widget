@@ -2,7 +2,7 @@ import type { Messages } from "./types";
 
 /** The French words of the widget. */
 export const FR: Messages = {
-  launcher: "Faire une demande",
+  launcher: "Nouvelle demande",
   launcherMenu: "Retours et demandes",
   launcherUnread: (n) =>
     `${n} ${n === 1 ? "demande non lue" : "demandes non lues"}`,
@@ -44,7 +44,6 @@ export const FR: Messages = {
   },
   files: {
     label: "Pièces jointes",
-    sectionHint: "Photos, documents ou journaux utiles à l'analyse.",
     hint: "3 fichiers au plus : PNG, JPEG, WebP ou PDF, 5 Mo chacun.",
     dropTitle: "Déposez les fichiers à joindre",
     screenshot: "Capture d'écran",
@@ -65,12 +64,26 @@ export const FR: Messages = {
   fields: {
     title: "Titre",
     titleHint: "Un bref résumé",
-    description: "Que s'est-il passé ?",
-    descriptionHint: "Ce que vous avez fait et vu",
+    description: {
+      none: {
+        label: "Votre demande",
+        hint: "Décrivez ce dont vous avez besoin",
+      },
+      bug: {
+        label: "Que s'est-il passé ?",
+        hint: "Ce que vous avez fait et vu",
+      },
+      question: {
+        label: "Votre question",
+        hint: "Ce que vous aimeriez savoir",
+      },
+      suggestion: {
+        label: "Votre idée",
+        hint: "Ce que cela changerait pour vous",
+      },
+    },
     email: "Votre e-mail (facultatif)",
     emailHint: "Ajoutez-le pour recevoir un lien de suivi",
-    details: "Détails",
-    contact: "Contact",
     type: "Type de demande (facultatif)",
     impact: "Gravité pour vous (facultatif)",
   },

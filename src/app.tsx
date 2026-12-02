@@ -200,8 +200,8 @@ export function App({
                 <DialogContent
                   id={DOCK_ID}
                   layout="stack"
-                  // The report is "lg" from the lg breakpoint (type and impact on full rows of three cards, so
-                  // they show without scrolling; the title cell is capped), the requests views "md", the
+                  // The report is "lg" from the lg breakpoint (a two-column grid: title beside e-mail, the type,
+                  // impact and description on full rows, so it shows without scrolling), the requests views "md", the
                   // confirmation "sm". The editor needs room (px, not rem: the host owns
                   // the root font size) and takes the whole screen on a phone; every other view is a
                   // bottom sheet there.

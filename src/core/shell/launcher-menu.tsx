@@ -65,11 +65,7 @@ export function LauncherMenu({
           onSelect={() => choose(onReport)}
         >
           {icons ? (
-            <Icon
-              name="circle-exclamation"
-              className="size-5"
-              aria-hidden="true"
-            />
+            <Icon name="plus" className="size-5" aria-hidden="true" />
           ) : null}
           <span>{messages.title}</span>
         </DropdownMenuItem>

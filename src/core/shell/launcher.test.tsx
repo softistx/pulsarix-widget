@@ -797,8 +797,8 @@ describe("the unread count in the tab's name", () => {
   test("is in the accessible name, anonymous or identified, in both languages", () => {
     const names = {
       false: {
-        en: "Make a request, 2 unread requests",
-        fr: "Faire une demande, 2 demandes non lues",
+        en: "New request, 2 unread requests",
+        fr: "Nouvelle demande, 2 demandes non lues",
       },
       true: {
         en: "Feedback and requests, 2 unread requests",
@@ -822,11 +822,11 @@ describe("the unread count in the tab's name", () => {
     const { unmount } = render(launcher(false, "en", 1));
     expect(
       screen.getByRole("button", {
-        name: "Make a request, 1 unread request",
+        name: "New request, 1 unread request",
       }),
     ).toBeTruthy();
     unmount();
     render(launcher(false, "en", 0));
-    expect(screen.getByRole("button", { name: "Make a request" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "New request" })).toBeTruthy();
   });
 });

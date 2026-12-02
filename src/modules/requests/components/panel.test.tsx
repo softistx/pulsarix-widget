@@ -186,7 +186,7 @@ describe("My requests", () => {
     await openRequests();
     await screen.findByText(/Your session expired/);
     expect(screen.getByRole("button", { name: /Try again/ })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Make a request" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "New request" })).toBeTruthy();
   });
 
   test("the dialog has one Close, on the error too", async () => {

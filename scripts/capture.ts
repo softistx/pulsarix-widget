@@ -42,19 +42,33 @@ try {
       await shot("closed");
       await page
         .getByRole("button", {
-          name: /^(Make a request|Feedback and requests)/,
+          name: /^(New request|Feedback and requests)/,
         })
         .click();
       await page.getByRole("dialog").waitFor();
       await page.waitForTimeout(500);
       await shot("form");
+      // The anonymous form must fit without an inner scroll (body scrollHeight vs clientHeight).
+      console.log(
+        `SCROLL form ${width}x${height}-${scheme}`,
+        JSON.stringify(
+          await widget.evaluate((el) => {
+            const body = el.shadowRoot?.querySelector(
+              '[data-slot="dialog-body"]',
+            );
+            return {
+              overflow: (body?.scrollHeight ?? 0) - (body?.clientHeight ?? 0),
+            };
+          }),
+        ),
+      );
       await page.getByRole("button", { name: "Send", exact: true }).click();
       await page.getByText("Enter a title.").waitFor();
       await page.waitForTimeout(300);
       await shot("errors");
       await page.getByRole("textbox", { name: /Title/ }).fill("Checkout busy");
       await page
-        .getByRole("textbox", { name: /What happened/ })
+        .getByRole("textbox", { name: /Your request/ })
         .fill("The pay button does nothing on the cart page.");
       await page.getByRole("button", { name: "Send", exact: true }).click();
       await page.getByText("Your request was not sent").waitFor();
@@ -97,7 +111,7 @@ try {
       await page.getByRole("dialog").waitFor({ state: "detached" });
       await page
         .getByRole("button", {
-          name: /^(Make a request|Feedback and requests)/,
+          name: /^(New request|Feedback and requests)/,
         })
         .click();
       await page.getByRole("dialog").waitFor();
@@ -112,6 +126,25 @@ try {
       await page.waitForTimeout(200);
       await shot("choices-selected");
       await shot("type-bug");
+      console.log(
+        `SCROLL type-bug ${width}x${height}-${scheme}`,
+        JSON.stringify(
+          await widget.evaluate((el) => {
+            const body = el.shadowRoot?.querySelector(
+              '[data-slot="dialog-body"]',
+            );
+            return {
+              overflow: (body?.scrollHeight ?? 0) - (body?.clientHeight ?? 0),
+            };
+          }),
+        ),
+      );
+      await page
+        .getByRole("radio", { name: /^Ask a question/ })
+        .check({ force: true });
+      await page.mouse.move(0, 0);
+      await page.waitForTimeout(300);
+      await shot("type-question");
       await page
         .getByRole("radio", { name: /^Make a suggestion/ })
         .check({ force: true });
@@ -147,7 +180,7 @@ try {
         (el) =>
           el.shadowRoot?.activeElement?.getAttribute("aria-label") ?? null,
       );
-      if (focused !== "Make a request") {
+      if (focused !== "New request") {
         failed = true;
         console.error(`focus did not return to the launcher (${focused})`);
       }
@@ -195,7 +228,7 @@ try {
       );
       await page
         .getByRole("button", {
-          name: /^(Make a request|Feedback and requests)/,
+          name: /^(New request|Feedback and requests)/,
         })
         .click();
       await page
@@ -206,7 +239,7 @@ try {
       await page.getByRole("dialog").waitFor();
       await page.getByRole("textbox", { name: /Title/ }).fill("Checkout fails");
       await page
-        .getByRole("textbox", { name: /What happened/ })
+        .getByRole("textbox", { name: /Your request/ })
         .fill("The pay button does nothing on the cart page.");
       await page.getByRole("button", { name: "Send", exact: true }).click();
       await page.getByRole("button", { name: "My requests" }).waitFor();
@@ -232,7 +265,7 @@ try {
         el?.setAttribute("theme", s);
         el?.setAttribute("locale", "fr");
       }, scheme);
-      await fr.getByRole("button", { name: "Faire une demande" }).click();
+      await fr.getByRole("button", { name: "Nouvelle demande" }).click();
       await fr.getByRole("dialog").waitFor();
       await fr.waitForTimeout(500);
       await fr.screenshot({ path: `${out}/form-fr-${width}-${scheme}.png` });

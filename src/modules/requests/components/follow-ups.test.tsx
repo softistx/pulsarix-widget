@@ -48,7 +48,7 @@ const base: AppProps = {
 const titleBox = () =>
   screen.getByRole("textbox", { name: /Title/ }) as HTMLInputElement;
 const descriptionBox = () =>
-  screen.getByRole("textbox", { name: /What happened/ }) as HTMLTextAreaElement;
+  screen.getByRole("textbox", { name: /Your request/ }) as HTMLTextAreaElement;
 const emailBox = () =>
   screen.getByRole("textbox", { name: /e-mail/i }) as HTMLInputElement;
 
