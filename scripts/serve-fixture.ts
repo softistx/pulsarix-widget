@@ -25,7 +25,7 @@ const root = join(import.meta.dir, "..");
 
 /** Every connection the page may make is to its own origin: that is the whole policy a host needs. */
 const STRICT_CSP =
-  "default-src 'none'; script-src 'self'; style-src 'nonce-host'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'";
+  "default-src 'none'; script-src 'self'; style-src 'nonce-host'; style-src-attr 'none'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'";
 
 /** The pages that hand the loader an identity token. */
 const IDENTITIES: Record<string, string> = {

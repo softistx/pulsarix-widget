@@ -376,6 +376,43 @@ describe("request thread", () => {
     expect(log.querySelectorAll("a")).toHaveLength(1);
   });
 
+  test("a team reply with math and diagrams draws no style attribute (strict CSP, #247)", async () => {
+    // KaTeX and mermaid build markup full of `style=""`, which a host with
+    // `style-src-attr 'none'` blocks. The widget turns `math`, `mermaid` and `flow` off on
+    // ChatMarkdown, so the source stays text and no such attribute reaches the thread.
+    await openThread({
+      thread: [
+        message(
+          "m1",
+          "team",
+          [
+            "Inline $x^2$ and a block:",
+            "",
+            "$$\\frac{a}{b}$$",
+            "",
+            "```mermaid",
+            "graph TD; A-->B",
+            "```",
+            "",
+            "```flow",
+            "st=>start: Start",
+            "```",
+            "",
+            "Then **bold**.",
+          ].join("\n"),
+        ),
+      ],
+    });
+    const log = await screen.findByRole("log");
+    await waitFor(() =>
+      expect(log.querySelector("strong")?.textContent).toBe("bold"),
+    );
+    expect(log.querySelector("[style]")).toBeNull();
+    expect(log.querySelector(".katex, svg[id^='mermaid']")).toBeNull();
+    expect(log.textContent).toContain("x^2");
+    expect(log.textContent).toContain("A-->B");
+  });
+
   test("a read-only thread keeps its messages and says why the composer is off", async () => {
     await openThread({ canReply: false, publicState: "declined" });
     await screen.findByText("Under Account, then Billing.");
