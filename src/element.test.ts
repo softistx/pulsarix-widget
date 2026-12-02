@@ -170,7 +170,7 @@ describe("the launcher options", () => {
     handle = mount({ projectKey: "pk_live_abc" });
     expect(handle.element.config.launcher).toEqual({
       side: "right",
-      offset: 0.5,
+      offset: 0.72,
     });
     await settle();
     expect(box()?.dataset.side).toBe("right");
@@ -184,7 +184,7 @@ describe("the launcher options", () => {
     });
     expect(handle.element.config.launcher).toEqual({
       side: "right",
-      offset: 0.5,
+      offset: 0.72,
     });
   });
 

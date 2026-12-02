@@ -201,14 +201,12 @@ describe("the report form", () => {
     expect(calls[0]?.body.variables.input.email).toBe("ada@example.com");
   });
 
-  test("type and gravité are cards with a one-line description, sent when chosen", async () => {
+  test("type and gravité are chips with a one-line accessible description, sent when chosen", async () => {
     const { user } = setup();
     await fill(user, { title: "Crash", description: "On save" });
-    const bug = screen.getByRole("radio", { name: /Bug/ });
-    expect(bug.textContent).toContain(m.choiceHints.type.bug);
-    expect(
-      screen.getByRole("radio", { name: /Blocking/ }).textContent,
-    ).toContain(m.choiceHints.impact.blocking);
+    const bug = screen.getByRole("radio", { name: /Report a problem/ });
+    expect(bug.getAttribute("aria-describedby")).not.toBeNull();
+    expect(screen.getByText(m.choiceHints.type.bug)).toBeDefined();
     await user.click(bug);
     await user.click(screen.getByRole("radio", { name: /Annoying/ }));
     await send(user);
@@ -221,9 +219,45 @@ describe("the report form", () => {
     });
   });
 
-  test("type and gravité each span the full row of the form grid", () => {
-    setup();
-    for (const name of [/Bug/, /Blocking/]) {
+  test("the impact row is hidden by default, shown for a bug, and cleared and hidden again for a question", async () => {
+    const { user } = setup();
+    expect(screen.queryByRole("radio", { name: /Blocking/ })).toBeNull();
+    await user.click(screen.getByRole("radio", { name: /Report a problem/ }));
+    await user.click(screen.getByRole("radio", { name: /Blocking/ }));
+    expect(
+      screen
+        .getByRole("radio", { name: /Blocking/ })
+        .getAttribute("aria-checked"),
+    ).toBe("true");
+    await user.click(screen.getByRole("radio", { name: /Ask a question/ }));
+    expect(screen.queryByRole("radio", { name: /Blocking/ })).toBeNull();
+    await user.click(screen.getByRole("radio", { name: /Report a problem/ }));
+    expect(
+      screen
+        .getByRole("radio", { name: /Blocking/ })
+        .getAttribute("aria-checked"),
+    ).toBe("false");
+  });
+
+  test("the impact is never sent without the bug type", async () => {
+    const { user } = setup();
+    await fill(user, { title: "Crash", description: "On save" });
+    await user.click(screen.getByRole("radio", { name: /Report a problem/ }));
+    await user.click(screen.getByRole("radio", { name: /Blocking/ }));
+    await user.click(screen.getByRole("radio", { name: /Make a suggestion/ }));
+    await send(user);
+    await screen.findByText(m.done.body, {
+      selector: "[data-slot=dialog-description], *",
+    });
+    const input = calls[0]?.body.variables.input as Record<string, unknown>;
+    expect(input.type).toBe("suggestion");
+    expect("impact" in input).toBe(false);
+  });
+
+  test("type and gravité each span the full row of the form grid", async () => {
+    const { user } = setup();
+    await user.click(screen.getByRole("radio", { name: /Report a problem/ }));
+    for (const name of [/Report a problem/, /Blocking/]) {
       const cell = screen
         .getByRole("radio", { name })
         .closest('[class*="col-span-full"]');
@@ -292,16 +326,11 @@ describe("the report form", () => {
     ).toBe(true);
   });
 
-  test("the sections run in order, each under its title: details, kind, files, then contact (the e-mail last)", async () => {
+  test("the sections run in order, each under its title: details (with the optional type and severity), files, then contact (the e-mail last)", async () => {
     setup();
     await screen.findByRole("textbox", { name: /Title/ });
     // No page capture in this environment: the screenshot section is not offered.
-    const titles = [
-      m.fields.details,
-      m.fields.kind,
-      m.files.label,
-      m.fields.contact,
-    ];
+    const titles = [m.fields.details, m.files.label, m.fields.contact];
     const headings = await waitFor(() => {
       const found = screen
         .getAllByRole("heading", { level: 3 })
@@ -309,7 +338,7 @@ describe("the report form", () => {
       expect(found).toEqual(titles);
       return found;
     });
-    expect(headings).toHaveLength(4);
+    expect(headings).toHaveLength(3);
   });
 
   test("empty required fields and a bad e-mail show their errors and send nothing", async () => {

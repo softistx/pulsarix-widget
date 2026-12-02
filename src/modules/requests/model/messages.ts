@@ -75,7 +75,7 @@ export interface RequestsMessages {
 
 export const REQUESTS_MESSAGES: Record<Locale, RequestsMessages> = {
   en: {
-    description: "Follow what you reported and read the team's replies.",
+    description: "Follow your requests and read the team's replies.",
     filterLabel: "Filter requests",
     filters: {
       OPEN: "Open",
@@ -92,7 +92,7 @@ export const REQUESTS_MESSAGES: Record<Locale, RequestsMessages> = {
     loading: "Loading your requests...",
     none: {
       title: "No requests yet",
-      body: "What you report shows here, with the team's replies.",
+      body: "What you send shows here, with the team's replies.",
       action: "New request",
     },
     empty: {
@@ -162,7 +162,7 @@ export const REQUESTS_MESSAGES: Record<Locale, RequestsMessages> = {
     },
   },
   fr: {
-    description: "Suivez vos signalements et lisez les réponses de l'équipe.",
+    description: "Suivez vos demandes et lisez les réponses de l'équipe.",
     filterLabel: "Filtrer les demandes",
     filters: {
       OPEN: "Ouvertes",
@@ -179,7 +179,7 @@ export const REQUESTS_MESSAGES: Record<Locale, RequestsMessages> = {
     loading: "Chargement de vos demandes...",
     none: {
       title: "Aucune demande",
-      body: "Ce que vous signalez s'affiche ici, avec les réponses de l'équipe.",
+      body: "Ce que vous envoyez s'affiche ici, avec les réponses de l'équipe.",
       action: "Nouvelle demande",
     },
     empty: {

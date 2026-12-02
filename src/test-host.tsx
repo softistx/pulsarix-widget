@@ -23,7 +23,7 @@ export function TestHost(props: Omit<AppProps, "open"> & { open?: boolean }) {
 export async function openRequests() {
   await userEvent.click(
     await screen.findByRole("button", {
-      name: /^(Report a problem|Feedback and requests)/,
+      name: /^(Make a request|Feedback and requests)/,
     }),
   );
   await userEvent.click(

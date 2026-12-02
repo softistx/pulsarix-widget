@@ -23,7 +23,7 @@ export interface AppProps {
   launcherMode?: LauncherMode;
   /** `setLauncherVisible(false)` hides the launcher only, never an open dialog. */
   launcherVisible?: boolean;
-  /** The launcher's starting edge and height (default: right, 0.5). */
+  /** The launcher's starting edge and height (default: right, 0.72). */
   placement?: LauncherPlacement;
   /** The screenshot's mask-text option starts on. */
   maskText?: boolean;
@@ -35,7 +35,7 @@ export interface AppProps {
   metadata?: MetadataEntry[];
   /** The integrator's privacy page, linked in the privacy line. */
   privacyUrl?: string | null;
-  /** The host's signed identity token; with it the edge tab opens a menu: report a problem, or My requests (one view each, no tabs). */
+  /** The host's signed identity token; with it the edge tab opens a menu: make a new request, or My requests (one view each, no tabs). */
   identity?: string | null;
   onOpenChange: (open: boolean) => void;
   onSubmitted: (detail: SubmitDetail) => void;

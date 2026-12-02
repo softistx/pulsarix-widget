@@ -12,7 +12,7 @@ import { useHasIcons } from "../icon-sheets";
 import type { Messages } from "../messages";
 
 /**
- * The identified reporter's menu beside the tab: "Report a problem" and "My requests" (with its unread
+ * The identified reporter's menu beside the tab: "New request" and "My requests" (with its unread
  * badge). Escape and a click outside close it, and focus goes back to the tab (`trigger`).
  */
 export function LauncherMenu({

@@ -10,7 +10,7 @@ import type { IntakeError } from "../../../core/api/api";
 import type { Messages } from "../../../core/messages";
 import { failureText } from "../model/failure-text";
 import type { ReportValues } from "../model/validation";
-import { ContactFields, FORM_ID, KindFields, ReportFields } from "./fields";
+import { ContactFields, FORM_ID, ReportFields } from "./fields";
 import { FormFooter, FormHeader } from "./form-frame";
 
 /** A field a person never sees; a bot that fills every field trips the API's check. */
@@ -114,7 +114,6 @@ export function Form({
           className="grid gap-6"
         >
           <ReportFields messages={messages} control={control} />
-          <KindFields messages={messages} control={control} />
           {attachments}
           {anonymous ? (
             <ContactFields

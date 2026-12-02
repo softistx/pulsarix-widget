@@ -71,7 +71,7 @@ try {
           path: `${out}/theme-${name}-${width}-${scheme}.png`,
         });
       await shot("closed");
-      await page.getByRole("button", { name: "Report a problem" }).click();
+      await page.getByRole("button", { name: "Make a request" }).click();
       await page.getByRole("dialog").waitFor();
       await page.waitForTimeout(500);
       await shot("form");

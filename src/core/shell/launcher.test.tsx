@@ -20,6 +20,7 @@ import {
   TOP_GAP,
   topOf as topFor,
 } from "./launcher-position";
+import { useHostDialogOpen } from "./use-host-dialog";
 
 afterEach(() => {
   cleanup();
@@ -52,7 +53,11 @@ const topOfRatio = (ratio: number) => topFor(ratio, window.innerHeight);
 const launcherBox = () =>
   document.querySelector<HTMLElement>("[data-launcher]") as HTMLElement;
 
-describe("a modal of the host page", () => {
+function Probe() {
+  return <output>{String(useHostDialogOpen())}</output>;
+}
+
+describe("a dialog of the host page", () => {
   test("hides the tab while an aria-modal element is present, not for a non-modal dialog", async () => {
     renderApp(false);
     await screen.findByRole("button", { name: MESSAGES.en.launcher });
@@ -138,6 +143,41 @@ describe("a non-modal dialog role of the host page (#228)", () => {
     await new Promise((r) => setTimeout(r, 20));
     expect(launcherBox().hidden).toBe(false);
     for (const el of [closed, hidden, none]) el.remove();
+  });
+
+  test("ignores a host dialog under a hidden ancestor or a visibility:hidden ancestor", async () => {
+    renderApp(false);
+    await screen.findByRole("button", { name: MESSAGES.en.launcher });
+    const under = (attr: (el: HTMLElement) => void) => {
+      const wrap = document.createElement("div");
+      attr(wrap);
+      const el = document.createElement("div");
+      el.setAttribute("role", "dialog");
+      el.setAttribute("data-state", "open");
+      wrap.append(el);
+      document.body.append(wrap);
+      return wrap;
+    };
+    const a = under((w) => {
+      w.hidden = true;
+    });
+    const b = under((w) => {
+      w.style.visibility = "hidden";
+    });
+    await new Promise((r) => setTimeout(r, 50));
+    expect(launcherBox().hidden).toBe(false);
+    a.remove();
+    b.remove();
+  });
+
+  test("the exclusion of the widget's own dialog (its id) is not a close path", async () => {
+    const own = document.createElement("div");
+    own.setAttribute("role", "dialog");
+    own.id = "pulsarix-dock";
+    document.body.append(own);
+    render(<Probe />);
+    expect(screen.getByRole("status").textContent).toBe("false");
+    own.remove();
   });
 
   test("the widget's own dialog does not count as a host dialog", async () => {
@@ -234,6 +274,25 @@ describe("focus", () => {
     globalThis.fetch = realFetch;
   });
 
+  test("opening from the launcher then pressing Cancel puts focus back on it", async () => {
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ data: { widgetConfig: null } }), {
+        status: 200,
+      })) as unknown as typeof fetch;
+    const user = userEvent.setup();
+    render(<Host />);
+    const launcher = await screen.findByRole("button", {
+      name: MESSAGES.en.launcher,
+    });
+    await user.click(launcher);
+    await screen.findByRole("dialog");
+    await user.click(screen.getByRole("button", { name: MESSAGES.en.cancel }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(launcher));
+    globalThis.fetch = realFetch;
+  });
+
   test("with the launcher hidden meanwhile, closing does not force focus onto it", async () => {
     const realFetch = globalThis.fetch;
     globalThis.fetch = (async () =>
@@ -306,10 +365,29 @@ describe("the launcher's look", () => {
 });
 
 describe("the launcher's side and starting height", () => {
-  test("defaults to the right edge, halfway down", () => {
+  test("defaults to the right edge, low on the screen (72% of the free height)", () => {
     renderApp(false);
     expect(launcherBox().dataset.side).toBe("right");
-    expect(topOf(launcherBox())).toBe(topOfRatio(0.5));
+    expect(topOf(launcherBox())).toBe(topOfRatio(0.72));
+  });
+
+  test("the pointer hit area is the visible tab: the wrapper takes no pointer events", () => {
+    const css = readFileSync(
+      new URL("../../base.css", import.meta.url),
+      "utf8",
+    );
+    expect(css).toMatch(/\.pulsarix-tab \{[^}]*pointer-events: none/);
+    expect(css).toMatch(/\.pulsarix-tab-button \{[^}]*pointer-events: auto/);
+  });
+
+  test("the tick of the checked mask checkbox keeps its on-accent colour inside a menu item", () => {
+    const css = readFileSync(
+      new URL("../../base.css", import.meta.url),
+      "utf8",
+    );
+    expect(css).toMatch(
+      /\.pulsarix-tab-item \.nxgt-checkbox \.nxgt-checkbox-mark \{[^}]*color: var\(--nxgt-on-accent\)/,
+    );
   });
 
   test("the left side and the host's offset are used", () => {
@@ -453,7 +531,7 @@ describe("moving the launcher", () => {
     expect(topOf(launcherBox())).toBeLessThan(start);
     await waitFor(() =>
       expect(screen.getByRole("status").textContent).toBe(
-        MESSAGES.en.launcherMoved(45),
+        MESSAGES.en.launcherMoved(67),
       ),
     );
     fireEvent.keyDown(button, { key: "ArrowDown", altKey: true });
@@ -461,7 +539,7 @@ describe("moving the launcher", () => {
     expect(topOf(launcherBox())).toBeGreaterThan(start);
     await waitFor(() =>
       expect(screen.getByRole("status").textContent).toBe(
-        MESSAGES.en.launcherMoved(55),
+        MESSAGES.en.launcherMoved(77),
       ),
     );
   });
@@ -485,7 +563,7 @@ describe("moving the launcher", () => {
     const saved = localStorage.getItem(
       `pulsarix-widget:launcher:${location.origin}`,
     );
-    expect(JSON.parse(saved ?? "null")).toEqual({ offset: 0.55 });
+    expect(JSON.parse(saved ?? "null")).toEqual({ offset: 0.77 });
     const moved = topOf(launcherBox());
     cleanup();
     renderApp(false, { placement: { side: "right", offset: 0.1 } });
@@ -498,7 +576,7 @@ describe("moving the launcher", () => {
       "{nope",
     );
     renderApp(false);
-    expect(topOf(launcherBox())).toBe(topOfRatio(0.5));
+    expect(topOf(launcherBox())).toBe(topOfRatio(0.72));
     cleanup();
     const get = spyOn(Storage.prototype, "getItem").mockImplementation(() => {
       throw new Error("blocked");
@@ -508,7 +586,7 @@ describe("moving the launcher", () => {
     });
     renderApp(false);
     fireEvent.keyDown(tabButton(), { key: "ArrowDown", altKey: true });
-    expect(topOf(launcherBox())).toBeGreaterThan(topOfRatio(0.5));
+    expect(topOf(launcherBox())).toBeGreaterThan(topOfRatio(0.72));
     get.mockRestore();
     set.mockRestore();
   });
@@ -719,8 +797,8 @@ describe("the unread count in the tab's name", () => {
   test("is in the accessible name, anonymous or identified, in both languages", () => {
     const names = {
       false: {
-        en: "Report a problem, 2 unread requests",
-        fr: "Signaler un problème, 2 demandes non lues",
+        en: "Make a request, 2 unread requests",
+        fr: "Faire une demande, 2 demandes non lues",
       },
       true: {
         en: "Feedback and requests, 2 unread requests",
@@ -744,13 +822,11 @@ describe("the unread count in the tab's name", () => {
     const { unmount } = render(launcher(false, "en", 1));
     expect(
       screen.getByRole("button", {
-        name: "Report a problem, 1 unread request",
+        name: "Make a request, 1 unread request",
       }),
     ).toBeTruthy();
     unmount();
     render(launcher(false, "en", 0));
-    expect(
-      screen.getByRole("button", { name: "Report a problem" }),
-    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Make a request" })).toBeTruthy();
   });
 });

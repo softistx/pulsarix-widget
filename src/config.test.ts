@@ -11,13 +11,13 @@ import {
 const read = (attrs: Record<string, string>) =>
   readConfig((name) => attrs[name] ?? null);
 
-test("defaults: en, auto, right edge at 0.5, no accent (lavande)", () => {
+test("defaults: en, auto, right edge at 0.72, no accent (lavande)", () => {
   expect(read({})).toEqual({
     projectKey: null,
     locale: "en",
     theme: "auto",
     launcherMode: "auto",
-    launcher: { side: "right", offset: 0.5 },
+    launcher: { side: "right", offset: 0.72 },
     accentColor: null,
     inheritTheme: true,
     apiBase: null,
@@ -68,7 +68,7 @@ test("unknown values fall back, nothing throws", () => {
   });
   expect(config.locale).toBe("en");
   expect(config.theme).toBe("auto");
-  expect(config.launcher).toEqual({ side: "right", offset: 0.5 });
+  expect(config.launcher).toEqual({ side: "right", offset: 0.72 });
   expect(config.accentColor).toBeNull();
 });
 
@@ -195,14 +195,14 @@ describe("the launcher attributes", () => {
     expect(read({ launcher: "huge" }).launcherMode).toBe("auto");
   });
 
-  test("the launcher offset is a fraction from 0 to 1, junk is the default 0.5", () => {
+  test("the launcher offset is a fraction from 0 to 1, junk is the default 0.72", () => {
     expect(read({ "launcher-offset": "0.8" }).launcher.offset).toBe(0.8);
     expect(read({ "launcher-offset": "2" }).launcher.offset).toBe(1);
     expect(read({ "launcher-offset": "-1" }).launcher.offset).toBe(0);
     expect(read({ "launcher-offset": "0" }).launcher.offset).toBe(0);
-    expect(offsetOf("bogus")).toBe(0.5);
-    expect(offsetOf("")).toBe(0.5);
-    expect(offsetOf(null)).toBe(0.5);
+    expect(offsetOf("bogus")).toBe(0.72);
+    expect(offsetOf("")).toBe(0.72);
+    expect(offsetOf(null)).toBe(0.72);
     expect(offsetOf(0.3)).toBe(0.3);
   });
 

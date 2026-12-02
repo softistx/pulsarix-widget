@@ -1,6 +1,6 @@
 # @softistx/pulsarix-widget
 
-An intake widget that lets your users report a problem to your pulsarix project:
+An intake widget that lets your users send a request (a problem, a question or a suggestion) to your pulsarix project:
 a title, a description and an optional e-mail, with no account. It renders inside a
 Shadow DOM, so your page's styles and the widget's never touch.
 
@@ -29,7 +29,7 @@ and isolated in the widget's shadow root, so it never clashes with the page's ow
 ```
 
 Attributes (all optional but the key): `data-locale` (`en` default, `fr`), `data-theme`
-(`light`, `dark`, `auto` default), `data-launcher-side` (`right` default, `left`) and `data-launcher-offset` (a fraction from 0, top, to 1, bottom; `0.5` default),
+(`light`, `dark`, `auto` default), `data-launcher-side` (`right` default, `left`) and `data-launcher-offset` (a fraction from 0, top, to 1, bottom; `0.72` default),
 `data-accent-color` (a hex seed for the theme; without it the widget wears the host's `@softistx/material` theme, else material's built-in `lavande`), `data-inherit-theme="false"` (never inherit the host's theme; see "Theme"), `data-api-base` (the
 pulsarix origin; defaults to the host that served the loader), `data-launcher="false"` (no
 floating button; open it with `window.PulsarixWidget.open()`) or `data-launcher="auto|pill|icon"`
@@ -128,7 +128,7 @@ function HelpMenu() {
     launcher: false, // your own button opens it
     onError: (error) => reportToYourLogger(error), // placeholder logger
   });
-  return <button onClick={() => widget?.open()}>Report a problem</button>;
+  return <button onClick={() => widget?.open()}>Make a request</button>;
 }
 ```
 
@@ -149,17 +149,17 @@ React binding: `@softistx/pulsarix-widget/react` exports `PulsarixWidget`, `useP
 `WidgetHandle`, `WidgetEvent`, `WidgetConfig`, `Locale`, `ThemeMode`, `LauncherMode`,
 `LauncherPlacement`, `LauncherSide`.
 
-| `MountOptions` | Type                                                          | Default                                                    |
-| -------------- | ------------------------------------------------------------- | ---------------------------------------------------------- |
-| `projectKey`   | `string`                                                      | required; missing reports `pulsarix:error` `config`        |
-| `apiBase`      | `string`                                                      | none; required on the npm route                            |
-| `locale`       | `"en" \| "fr"`                                                | `"en"`                                                     |
-| `theme`        | `"light" \| "dark" \| "auto"`                                 | `"auto"`                                                   |
-| `accentColor`  | hex string                                                    | none: the built-in `lavande` theme                         |
-| `inheritTheme` | `boolean`                                                     | `true`: wear the host's `@softistx/material` theme         |
-| `launcher`     | `boolean \| "auto" \| "pill" \| "icon" \| { side?, offset? }` | `{ side: "right", offset: 0.5 }` (`false` removes the tab) |
-| `identity`     | `string \| null`                                              | none: today's form only (see "Identified reporters")       |
-| `target`       | `Element`                                                     | `document.body`                                            |
+| `MountOptions` | Type                                                          | Default                                                     |
+| -------------- | ------------------------------------------------------------- | ----------------------------------------------------------- |
+| `projectKey`   | `string`                                                      | required; missing reports `pulsarix:error` `config`         |
+| `apiBase`      | `string`                                                      | none; required on the npm route                             |
+| `locale`       | `"en" \| "fr"`                                                | `"en"`                                                      |
+| `theme`        | `"light" \| "dark" \| "auto"`                                 | `"auto"`                                                    |
+| `accentColor`  | hex string                                                    | none: the built-in `lavande` theme                          |
+| `inheritTheme` | `boolean`                                                     | `true`: wear the host's `@softistx/material` theme          |
+| `launcher`     | `boolean \| "auto" \| "pill" \| "icon" \| { side?, offset? }` | `{ side: "right", offset: 0.72 }` (`false` removes the tab) |
+| `identity`     | `string \| null`                                              | none: today's form only (see "Identified reporters")        |
+| `target`       | `Element`                                                     | `document.body`                                             |
 
 `WidgetHandle`: `open()`, `close()`, `setLauncherVisible(visible)`, `holdLauncher()` (returns a release function), `destroy()`, `identify(token \| null)`, `setTheme(theme)`, `setLocale(locale)`,
 `setMetadata(metadata \| null)` (see "Changing theme, locale and metadata at run time"), `on(name, callback)` (returns the function that
@@ -207,19 +207,19 @@ works, and its limits: [docs/integration.md](docs/integration.md#9-inheriting-th
 The launcher is an **edge tab**: a 44 x 44 px icon button (24 x 44 px on phones, 600 px or less, with no peek) docked flush to the viewport edge, rounded on the
 content side only, with the pulsarix mark and the unread badge. At rest it peeks 6 px less; it slides fully
 in on hover, focus and while it is dragged. Its label is a tooltip only (hover or keyboard focus, hidden
-while dragging and on touch screens), and its accessible name carries the unread count ("Report a
-problem, 2 unread requests"). Without an identity token a click opens the report form; with one it opens a
-menu with "Report a problem" and "My requests" (unread badge).
+while dragging and on touch screens), and its accessible name carries the unread count ("Make a
+request, 2 unread requests"). Without an identity token a click opens the report form; with one it opens a
+menu with "New request" and "My requests" (unread badge).
 
 You choose where it starts, `launcher: { side: "right" | "left", offset: 0..1 }` (`offset` is a fraction of
-the free height, `0.5` by default; script tag: `data-launcher-side`, `data-launcher-offset`). The reporter can move it
+the free height, `0.72` by default; script tag: `data-launcher-side`, `data-launcher-offset`). The reporter can move it
 along the edge: by dragging it, or with Alt+ArrowUp / Alt+ArrowDown (each move is announced). Their
 position is saved in `localStorage` for your origin and wins over your starting point; it stays inside the
 viewport, also when the window is resized. A drag never opens the dialog.
 
 `false` removes the tab (`"auto"`, `"pill"` and `"icon"` are still read and give the default tab). With the
 launcher removed or held hidden, an identified reporter has no way to the requests list: keep it visible for them.
-`setLauncherVisible(false)` hides only the launcher, never an open dialog, and `holdLauncher()` hides it the same way while a host's own sticky bar is up (ref-counted, call the returned function to release). It also hides by itself while the host page shows a modal (an element with `aria-modal="true"` or an open `<dialog>`) and shows again once it closes, so the tab never covers a modal's edge; with the script tag it is
+`setLauncherVisible(false)` hides only the launcher, never an open dialog, and `holdLauncher()` hides it the same way while a host's own sticky bar is up (ref-counted, call the returned function to release). It also hides by itself while the host page shows a modal (an element with `aria-modal="true"` or an open `<dialog>`, or a shown `role="dialog"` or `role="alertdialog"`) and shows again once it closes, so the tab never covers a modal's edge (an always-visible non-modal `role="dialog"` keeps it hidden: give such a panel `role="region"` instead); with the script tag it is
 `window.PulsarixWidget.setLauncherVisible(false)`. Details and examples:
 [docs/integration.md](docs/integration.md).
 
@@ -235,7 +235,7 @@ The floating round button, its `position` and its offsets are gone:
 | `--pulsarix-launcher-bottom`, `--pulsarix-launcher-side` | removed: no longer read                                                                           |
 | `LauncherOffset`, `Position` types                       | `LauncherPlacement`, `LauncherSide`                                                               |
 
-A host that reserved space for the round button (a right padding, say) no longer needs it: the tab is 44 px
+A host that reserved space for the round button (a right padding, say, or a `pe-6 min-[601px]:pe-12` lane added for the earlier tab) no longer needs it: the tab is 44 px
 wide (24 px on phones), sits on the edge and the reporter can move it out of the way. To clear a sticky bar, use
 `holdLauncher()`.
 
@@ -272,7 +272,7 @@ is kept in the widget's memory and is not written to the page; a token in `data-
 attribute of the element, so it is visible in the DOM (prefer `identify()` when that matters).
 
 - Without a token the dialog is the one report form, and the e-mail field is asked.
-- With one, the tab opens a menu with "Report a problem" and "My requests" (no e-mail field). My requests is its own view, with its own title, and one list with
+- With one, the tab opens a menu with "New request" and "My requests" (no e-mail field). My requests is its own view, with its own title, and one list with
   filter chips and their counts (Open by default, Resolved, Declined, All); requests with
   unread replies come first, and the list is read again each time the dialog opens.
 - The tab (in its name) and the My requests menu item show the unread count.
@@ -301,8 +301,8 @@ attribute of the element, so it is visible in the DOM (prefer `identify()` when 
   `pulsarix:unread` with `{ count: 0 }`.
 - A token the API refuses (expired or forged) shows a message in My requests; reload the page
   to get a fresh one.
-- Everyone (identified or not) can give an optional type (bug, question, suggestion) and an
-  impact (blocking, annoying, minor) in the form's Details group.
+- Everyone (identified or not) can give an optional request type (Report a problem, Ask a question, Make a suggestion) and an
+  impact (blocking, annoying, minor) in the form's Details group; the impact row appears only once the type is a bug, and a type that is not a bug clears it.
 
 ## Signing the identity on your server
 
@@ -444,7 +444,7 @@ the report goes out.
 - On submit the widget declares the files to `submitClientReport`, then PUTs each one to the signed
   single-use ticket the API answers (`/public/media/report-files/<slot>`), with progress, and one
   retry on a network failure or a 5xx. The report itself is already saved by then: if a file
-  cannot be attached, the confirmation says "Your report was sent, but N of M files could not be
+  cannot be attached, the confirmation says "Your request was sent, but N of M files could not be
   attached" and `pulsarix:submit` lists that file with `uploaded: false`.
 - Off for one embed with `data-attachments="false"` (`attachments: false` in `init` / `mount`), and
   off for a key when its project switches attachments off (`widgetConfig.attachments`); the

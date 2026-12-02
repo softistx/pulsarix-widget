@@ -55,7 +55,7 @@ export async function openWidget(
         document.querySelector("pulsarix-widget")?.setAttribute("theme", s),
       options.scheme,
     );
-  await page.getByRole("button", { name: "Report a problem" }).click();
+  await page.getByRole("button", { name: "Make a request" }).click();
   await page.getByRole("dialog").waitFor();
   await page.waitForTimeout(400);
   return { page, context, errors };

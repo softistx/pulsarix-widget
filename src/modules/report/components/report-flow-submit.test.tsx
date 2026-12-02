@@ -437,7 +437,7 @@ describe("the editor opens on capture and upload, and each capture keeps its pag
       await screen.findByRole("menuitem", { name: "Capture this page" }),
     );
     expect(
-      await screen.findByText("A report takes 3 files at most."),
+      await screen.findByText("A request takes 3 files at most."),
     ).toBeTruthy();
   });
 });

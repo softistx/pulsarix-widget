@@ -2,7 +2,7 @@ export interface Messages {
   launcher: string;
   /** The launcher's name and tooltip title for an identified reporter, whose tab opens a menu. */
   launcherMenu: string;
-  /** The launcher's accessible name with its unread count: "Report a problem, 2 unread requests". */
+  /** The launcher's accessible name with its unread count: "Make a request, 2 unread requests". */
   launcherUnread: (count: number) => string;
   /** The tooltip's second line, and the launcher's description for assistive technology. */
   launcherHint: string;
@@ -76,7 +76,6 @@ export interface Messages {
     emailHint: string;
     /** The title of the first section: the title, the description and the two choices. */
     details: string;
-    kind: string;
     /** The title of the last section, which holds the e-mail. */
     contact: string;
     type: string;
