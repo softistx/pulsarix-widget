@@ -142,15 +142,16 @@ try {
     "a team reply reaches the open thread and pulsarix:reply",
   );
 
-  // Math and diagrams in a team reply (#247): the lazy markdown chunk carries KaTeX and mermaid code that
-  // can set `style` attributes, which `style-src-attr` blocks (the policy here is `style-src 'nonce-host'; style-src-attr 'none'`). The widget keeps
-  // them off, so the source stays text and the page logs no violation. (Not a `[style]` check:
+  // Math, diagrams and flowcharts in a team reply (#247): the lazy markdown chunk carries
+  // KaTeX, mermaid and flow code that can set `style` attributes, which `style-src-attr` blocks
+  // (the policy here is `style-src 'nonce-host'; style-src-attr 'none'`). The widget keeps them
+  // off, so the source stays text and the page logs no violation. (Not a `[style]` check:
   // styles set through the CSSOM show up as attributes and are allowed.)
   await fetch(`${base}/__team-reply`, {
     method: "POST",
     body: JSON.stringify({
       id: "r2",
-      body: "Math $x^2$\n\n$$\\frac{a}{b}$$\n\n```mermaid\ngraph TD; A-->B\n```\n\nDone **bold**",
+      body: "Math $x^2$\n\n$$\\frac{a}{b}$$\n\n```mermaid\ngraph TD; A-->B\n```\n\n```flow\nst=>start: Begin\n```\n\nDone **bold**",
     }),
   });
   await page.getByText("bold", { exact: true }).last().waitFor();
@@ -165,6 +166,7 @@ try {
   );
   check(
     (await page.getByText("A-->B").count()) > 0 &&
+      (await page.getByText("st=>start: Begin").count()) > 0 &&
       (await page.locator("pulsarix-widget .katex").count()) === 0,
     "the math and diagram sources stay text",
   );
