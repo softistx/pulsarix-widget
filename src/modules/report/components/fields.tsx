@@ -5,14 +5,12 @@ import {
   TextareaFormField,
   TextFormField,
 } from "@softistx/material/embed";
-import { useSyncExternalStore } from "react";
 import {
   type Control,
   Controller,
   useController,
   useWatch,
 } from "react-hook-form";
-import { useHasIcons } from "../../../core/icon-sheets";
 import type { Messages } from "../../../core/messages";
 import {
   DESCRIPTION_MAX,
@@ -20,26 +18,7 @@ import {
   type ReportValues,
   TITLE_MAX,
 } from "../model/validation";
-import { CHOICE_TONES, SHEET_ICONS, TYPE_ICONS } from "./choice-icons";
-
-const WIDE = "(min-width: 640px)";
-const subscribeWide = (notify: () => void) => {
-  const query = window.matchMedia(WIDE);
-  query.addEventListener("change", notify);
-  return () => query.removeEventListener("change", notify);
-};
-/**
- * Three equal columns from 640 px; below, no `columns` so the chips size to their label and wrap inline.
- * Temporary, until @softistx/material#6676: `columns` has no content-width responsive form (`{ sm: 3 }` makes one column below sm).
- */
-function useChipColumns() {
-  const wide = useSyncExternalStore(
-    subscribeWide,
-    () => window.matchMedia(WIDE).matches,
-    () => true,
-  );
-  return wide ? (3 as const) : undefined;
-}
+import { CHOICE_TONES, IMPACT_ICONS, TYPE_ICONS } from "./choice-icons";
 
 export const FORM_ID = "pulsarix-report-form";
 
@@ -69,9 +48,6 @@ function ChoiceChips({
   const hints: Record<string, string> = messages.choiceHints[name];
   const longs: Record<string, string> =
     name === "type" ? messages.choiceLong.type : {};
-  // The type glyphs are inline; the impact glyphs need the sheet and are left out without it, so no slot is empty.
-  const icons = useHasIcons();
-  const columns = useChipColumns();
   return (
     <FormCell span="full" className={className}>
       <Controller
@@ -83,7 +59,8 @@ function ChoiceChips({
             name={name}
             label={messages.fields[name]}
             deselectable
-            columns={columns}
+            // Chips size to their label and wrap: no equal-width columns, so no label truncates.
+            overflow="wrap"
             value={field.value || null}
             onValueChange={(value) => {
               field.onChange(value ?? "");
@@ -95,8 +72,7 @@ function ChoiceChips({
               description: longs[value]
                 ? `${longs[value]}: ${hints[value]}`
                 : hints[value],
-              icon:
-                TYPE_ICONS[value] ?? (icons ? SHEET_ICONS[value] : undefined),
+              icon: TYPE_ICONS[value] ?? IMPACT_ICONS[value],
               tone: CHOICE_TONES[value],
             }))}
           />

@@ -142,7 +142,8 @@ export function AttachmentsControl({
           title={messages.files.dropTitle}
           description={messages.files.hint}
           onDrop={drop}
-          // Temporary, until @softistx/material#6649 (DropOverlay's idle overlay inflates scrollHeight): the
+          // Temporary, until @softistx/material#6679 (the overlay plate is translucent and square). Also until
+          // @softistx/material#6649 (DropOverlay's idle overlay inflates scrollHeight): the
           // overlay covers the form (`relative`) and the drop is heard on the same form, so leaving this
           // row never hides the overlay while a drop elsewhere on the form is ignored.
           target={formTarget}

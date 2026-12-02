@@ -750,43 +750,46 @@ describe("the form's chips and caption", () => {
     expect(screen.queryByText(new RegExp(m.privacy.slice(0, 20)))).toBeNull();
   });
 
-  test("with no icon base the type chips keep their svg and the impact chips hold none", async () => {
-    const { user } = setup({ apiBase: null });
-    await screen.findByRole("dialog");
-    for (const key of ["bug", "question", "suggestion"] as const) {
-      const chip = screen.getByRole("radio", {
-        name: new RegExp(m.choices.type[key]),
-      });
-      expect(
-        chip.querySelector("svg[data-glyph], svg:not([data-room])"),
-      ).not.toBeNull();
-    }
-    await user.click(screen.getByRole("radio", { name: /Problem/ }));
-    for (const key of ["blocking", "annoying", "minor"] as const) {
-      const chip = screen.getByRole("radio", {
-        name: new RegExp(m.choices.impact[key]),
-      });
-      // material's own empty `data-room` svg (the selected check's reserved room) is not an icon.
-      expect(chip.querySelector("svg:not([data-room])")).toBeNull();
-    }
-  });
+  test.each([
+    ["with", "https://api.example.com"],
+    ["without", null],
+  ])(
+    "both chip rows hold a glyph (the chosen one its check) %s an icon base",
+    async (_, apiBase) => {
+      const { user } = setup({ apiBase });
+      await screen.findByRole("dialog");
+      await user.click(screen.getByRole("radio", { name: /Problem/ }));
+      const keys = [
+        ...(["bug", "question", "suggestion"] as const).map(
+          (k) => m.choices.type[k],
+        ),
+        ...(["blocking", "annoying", "minor"] as const).map(
+          (k) => m.choices.impact[k],
+        ),
+      ];
+      for (const label of keys) {
+        const chip = screen.getByRole("radio", { name: new RegExp(label) });
+        expect(
+          chip.querySelector(
+            '[data-slot="chip-lead"] svg, [data-slot="chip-check"] svg',
+          ),
+        ).not.toBeNull();
+      }
+    },
+  );
 
   test("the chips carry their tone", async () => {
     const { user } = setup();
     await screen.findByRole("dialog");
     await user.click(screen.getByRole("radio", { name: /Problem/ }));
     const tone = (name: RegExp) =>
-      screen
-        .getByRole("radio", { name })
-        .closest("[data-tone]")
-        ?.getAttribute("data-tone") ??
       screen.getByRole("radio", { name }).getAttribute("data-tone");
-    expect(tone(/Problem/)).toBe("error");
-    expect(tone(/Question/)).toBe("info");
-    expect(tone(/Suggestion/)).toBe("success");
+    // The type chips take no tone (their glyph carries the colour); the severity chips do.
+    for (const name of [/Problem/, /Question/, /Suggestion/])
+      expect(tone(name)).toBe("neutral");
     expect(tone(/Blocking/)).toBe("error");
     expect(tone(/Annoying/)).toBe("warning");
-    expect(tone(/Minor/)).not.toBe("info");
+    expect(tone(/Minor/)).toBe("neutral");
   });
 
   test("the close X is drawn inline and named", async () => {
