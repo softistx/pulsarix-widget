@@ -112,7 +112,12 @@ export function Form({
         aria-label={messages.title}
         className="scroll-pt-4"
       >
-        <form id={FORM_ID} onSubmit={onSubmit} noValidate className="grid">
+        <form
+          id={FORM_ID}
+          onSubmit={onSubmit}
+          noValidate
+          className="relative grid"
+        >
           <FormGrid columns={2}>
             <ReportFields
               messages={messages}

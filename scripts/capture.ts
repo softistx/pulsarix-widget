@@ -62,6 +62,28 @@ try {
           }),
         ),
       );
+      // A file dragged over the empty form: the overlay covers the whole form, the drop is heard on the attachments row.
+      await widget.evaluate((el) => {
+        const row = el.shadowRoot?.querySelector(
+          '[data-testid="files-section"]',
+        );
+        const data = new DataTransfer();
+        data.items.add(new File(["x"], "shot.png", { type: "image/png" }));
+        row?.dispatchEvent(
+          new DragEvent("dragenter", {
+            bubbles: true,
+            cancelable: true,
+            dataTransfer: data,
+          }),
+        );
+      });
+      await page.waitForTimeout(400);
+      await shot("drag-over");
+      await widget.evaluate((el) => {
+        el.shadowRoot
+          ?.querySelector('[data-testid="files-section"]')
+          ?.dispatchEvent(new DragEvent("dragleave", { bubbles: true }));
+      });
       await page.getByRole("button", { name: "Send", exact: true }).click();
       await page.getByText("Enter a title.").waitFor();
       await page.waitForTimeout(300);

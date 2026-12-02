@@ -11,7 +11,7 @@ import {
   filterFiles,
 } from "@softistx/material/files/drop";
 import { I18nProvider } from "@softistx/material/i18n";
-import { type Ref, useEffect, useRef } from "react";
+import { type RefObject, useEffect, useId, useRef } from "react";
 import type { Locale } from "../../../config";
 import type { Messages } from "../../../core/messages";
 import type { Entry } from "../../files/hooks/use-attachments";
@@ -24,7 +24,7 @@ export interface AttachmentsControlProps {
   messages: Messages;
   locale: Locale;
   /** Where the capture hides the widget from (the host element is found from it). */
-  region: Ref<HTMLDivElement>;
+  region: RefObject<HTMLDivElement | null>;
   /** The kept screenshot, then the chosen files, in one list. */
   items: Entry[];
   /** Nothing is added or removed while the report is on its way. */
@@ -101,17 +101,22 @@ export function AttachmentsControl({
     );
     row?.scrollIntoView?.({ block: "nearest" });
   }, [items]);
+  const labelId = useId();
   return (
-    // A full row of the form grid, no heading or rule. It is the focus target when the editor closes.
+    // A full row of the form grid, a labelled group with no heading or rule. It is the focus target when the editor closes.
     <FormCell
       span="full"
       role="group"
-      aria-label={messages.files.label}
+      aria-labelledby={labelId}
       data-testid="files-section"
       ref={region}
       tabIndex={-1}
-      className="outline-none"
+      className="grid gap-2 outline-none"
     >
+      {/* A field-style label, like the other fields': no rule, no heading. */}
+      <span id={labelId} className="font-medium text-sm leading-none">
+        {messages.files.label}
+      </span>
       <I18nProvider
         key={locale}
         initialLanguage={locale}
@@ -125,8 +130,9 @@ export function AttachmentsControl({
           title={messages.files.dropTitle}
           description={messages.files.hint}
           onDrop={drop}
-          // The drop overlay is taller than this block: clipped, it adds no inner scroll to the dialog body (the 4 px padding keeps focus rings whole).
-          className="-m-1 grid gap-3 overflow-hidden p-1"
+          // Temporary, until @softistx/material#6649 (DropOverlay's idle overlay inflates scrollHeight): the overlay covers the whole form (`relative`), the drop is heard on this row only.
+          target={region}
+          className="grid gap-3"
         >
           <input
             ref={input}

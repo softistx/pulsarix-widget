@@ -5,7 +5,6 @@ import {
   TextareaFormField,
   TextFormField,
 } from "@softistx/material/embed";
-import { useEffect } from "react";
 import {
   type Control,
   Controller,
@@ -39,7 +38,13 @@ function ChoiceChips({
   messages,
   control,
   className,
-}: FieldsProps & { name: "type" | "impact"; className?: string }) {
+  onChoose,
+}: FieldsProps & {
+  name: "type" | "impact";
+  className?: string;
+  /** Called with the new value as it is chosen, before the form re-renders. */
+  onChoose?: (value: string) => void;
+}) {
   const labels: Record<string, string> = messages.choices[name];
   const hints: Record<string, string> = messages.choiceHints[name];
   // No icon sheet: the chips carry no icon, so none reserves an empty slot.
@@ -56,7 +61,10 @@ function ChoiceChips({
             label={messages.fields[name]}
             deselectable
             value={field.value || null}
-            onValueChange={(value) => field.onChange(value ?? "")}
+            onValueChange={(value) => {
+              field.onChange(value ?? "");
+              onChoose?.(value ?? "");
+            }}
             options={Object.entries(labels).map(([value, label]) => ({
               value,
               label,
@@ -83,10 +91,10 @@ export function ReportFields({
 }: FieldsProps & { anonymous: boolean; privacyUrl?: string | null }) {
   const type = useWatch({ control, name: "type" });
   const { field: impact } = useController({ control, name: "impact" });
-  // The impact only describes a problem: a type that is not a bug drops a stale value.
-  useEffect(() => {
-    if (type !== "bug" && impact.value) impact.onChange("");
-  }, [type, impact.value, impact.onChange]);
+  // The impact only describes a problem: choosing another type drops it in the same event, so no frame shows it stale.
+  const dropImpact = (chosen: string) => {
+    if (chosen !== "bug" && impact.value) impact.onChange("");
+  };
   const words =
     messages.fields.description[
       type === "bug" || type === "question" || type === "suggestion"
@@ -128,7 +136,12 @@ export function ReportFields({
       ) : null}
       {/* The choice comes first: it words the description. The impact row appears under the type for a
           bug only (it fades in, no focus move, none under reduced motion). */}
-      <ChoiceChips name="type" messages={messages} control={control} />
+      <ChoiceChips
+        name="type"
+        messages={messages}
+        control={control}
+        onChoose={dropImpact}
+      />
       {type === "bug" ? (
         <ChoiceChips
           name="impact"

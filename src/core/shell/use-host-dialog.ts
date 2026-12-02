@@ -53,7 +53,15 @@ export function useHostDialogOpen(): boolean {
       subtree: true,
       childList: true,
       attributes: true,
-      attributeFilter: ["aria-modal", "open", "role", "data-state", "hidden"],
+      attributeFilter: [
+        "aria-modal",
+        "open",
+        "role",
+        "data-state",
+        "hidden",
+        "class",
+        "style",
+      ],
     });
     return () => {
       observer.disconnect();

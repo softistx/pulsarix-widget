@@ -123,6 +123,24 @@ describe("a non-modal dialog role of the host page (#228)", () => {
     await waitFor(() => expect(launcherBox().hidden).toBe(false));
   });
 
+  test("follows a host dialog toggled only by its class", async () => {
+    renderApp(false);
+    await screen.findByRole("button", { name: MESSAGES.en.launcher });
+    const sheet = hostDialog("dialog");
+    sheet.className = "open";
+    const style = document.createElement("style");
+    style.textContent = ".shut{display:none}";
+    document.head.append(style);
+    await waitFor(() => expect(launcherBox().hidden).toBe(true));
+    sheet.className = "shut";
+    await waitFor(() => expect(launcherBox().hidden).toBe(false));
+    sheet.className = "open";
+    await waitFor(() => expect(launcherBox().hidden).toBe(true));
+    sheet.remove();
+    style.remove();
+    await waitFor(() => expect(launcherBox().hidden).toBe(false));
+  });
+
   test("hides the tab for a host role=alertdialog", async () => {
     renderApp(false);
     await screen.findByRole("button", { name: MESSAGES.en.launcher });

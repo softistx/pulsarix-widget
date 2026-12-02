@@ -668,7 +668,7 @@ removes the launcher for good.
 
 The launcher also hides by itself while the host page shows a modal (an element with `aria-modal="true"`, a modal `<dialog>` (`dialog:modal`), or a shown `role="dialog"` or `role="alertdialog"` such as a Radix Dialog or Sheet, which sets no `aria-modal`), and returns when it closes, so at 360 px it never covers a modal's edge. It does not see modals inside another shadow root. Nothing to call.
 
-An always-visible, non-modal `role="dialog"` of the host (a chat panel, a banner) keeps the tab hidden for as
+The tab follows the host live, including a dialog opened or closed only by a `class` or `style` change. An always-visible, non-modal `role="dialog"` of the host (a chat panel, a banner, a popover) keeps the tab hidden for as
 long as it is shown. Give such a panel `role="region"` or `role="complementary"` instead, or open the widget
 yourself with `open()` while the tab is hidden.
 

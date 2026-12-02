@@ -21,6 +21,16 @@ const base = {
   toSend: [],
 };
 
+describe("the impact", () => {
+  test("a suggestion never sends an impact, even a stale blocking one", () => {
+    const input = buildInput({
+      ...base,
+      values: { ...values, type: "suggestion", impact: "blocking" },
+    });
+    expect("impact" in input).toBe(false);
+  });
+});
+
 describe("the page of each capture", () => {
   test("the first capture's page is the report's page, each one is a metadata entry", () => {
     const input = buildInput({

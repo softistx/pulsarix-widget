@@ -28,7 +28,7 @@ export interface MountOptions {
   /**
    * The edge tab: `false` for none, `"auto"`, `"pill"` and `"icon"` (kept for compatibility) for the
    * default one, or `{ side, offset }` for its starting edge (`"right"` default or `"left"`) and
-   * height (a fraction from 0, top, to 1, bottom; 0.5 default). The reporter can move it along the
+   * height (a fraction from 0, top, to 1, bottom; 0.72 default). The reporter can move it along the
    * edge, and what they chose wins.
    */
   launcher?: boolean | LauncherMode | Partial<LauncherPlacement>;

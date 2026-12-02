@@ -2,7 +2,7 @@ export interface Messages {
   launcher: string;
   /** The launcher's name and tooltip title for an identified reporter, whose tab opens a menu. */
   launcherMenu: string;
-  /** The launcher's accessible name with its unread count: "Make a request, 2 unread requests". */
+  /** The launcher's accessible name with its unread count: "New request, 2 unread requests". */
   launcherUnread: (count: number) => string;
   /** The tooltip's second line, and the launcher's description for assistive technology. */
   launcherHint: string;
@@ -48,7 +48,8 @@ export interface Messages {
   };
   files: {
     label: string;
-    /** The attachments section's one line. */
+    /** The attachments block's label (a field-style label above its button). */
+    /** The helper line under the Attach button. */
     hint: string;
     dropTitle: string;
     screenshot: string;

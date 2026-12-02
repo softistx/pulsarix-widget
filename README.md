@@ -207,7 +207,7 @@ works, and its limits: [docs/integration.md](docs/integration.md#9-inheriting-th
 The launcher is an **edge tab**: a 44 x 44 px icon button (24 x 44 px on phones, 600 px or less, with no peek) docked flush to the viewport edge, rounded on the
 content side only, with the pulsarix mark and the unread badge. At rest it peeks 6 px less; it slides fully
 in on hover, focus and while it is dragged. Its label is a tooltip only (hover or keyboard focus, hidden
-while dragging and on touch screens), and its accessible name carries the unread count ("Make a
+while dragging and on touch screens), and its accessible name carries the unread count ("New
 request, 2 unread requests"). Without an identity token a click opens the report form; with one it opens a
 menu with "New request" and "My requests" (unread badge).
 
@@ -222,6 +222,10 @@ launcher removed or held hidden, an identified reporter has no way to the reques
 `setLauncherVisible(false)` hides only the launcher, never an open dialog, and `holdLauncher()` hides it the same way while a host's own sticky bar is up (ref-counted, call the returned function to release). It also hides by itself while the host page shows a modal (an element with `aria-modal="true"` or an open `<dialog>`, or a shown `role="dialog"` or `role="alertdialog"`) and shows again once it closes, so the tab never covers a modal's edge (an always-visible non-modal `role="dialog"` keeps it hidden: give such a panel `role="region"` instead); with the script tag it is
 `window.PulsarixWidget.setLauncherVisible(false)`. Details and examples:
 [docs/integration.md](docs/integration.md).
+
+### The tab's name changed
+
+The tab's accessible name is now "New request" (with the unread suffix, "New request, 2 unread requests"); it was "Report a problem". A host selector, test or script that finds the tab by its name must change.
 
 ### Migrating from 0.6 (breaking)
 
