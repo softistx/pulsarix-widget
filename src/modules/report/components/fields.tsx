@@ -47,6 +47,8 @@ function ChoiceChips({
 }) {
   const labels: Record<string, string> = messages.choices[name];
   const hints: Record<string, string> = messages.choiceHints[name];
+  const longs: Record<string, string> =
+    name === "type" ? messages.choiceLong.type : {};
   // The type glyphs are inline; the impact glyphs need the sheet and are left out without it, so no slot is empty.
   const icons = useHasIcons();
   return (
@@ -60,8 +62,8 @@ function ChoiceChips({
             name={name}
             label={messages.fields[name]}
             deselectable
-            // Equal-width chips filling the row from 640 px (a wide container); they wrap on a phone.
-            columns={{ sm: 3 }}
+            // Three equal-width chips on one row at every width (one-word labels fit 360 px).
+            columns={{ base: 3 }}
             value={field.value || null}
             onValueChange={(value) => {
               field.onChange(value ?? "");
@@ -70,7 +72,9 @@ function ChoiceChips({
             options={Object.entries(labels).map(([value, label]) => ({
               value,
               label,
-              description: hints[value],
+              description: longs[value]
+                ? `${longs[value]}: ${hints[value]}`
+                : hints[value],
               icon:
                 TYPE_ICONS[value] ?? (icons ? SHEET_ICONS[value] : undefined),
               tone: CHOICE_TONES[value],

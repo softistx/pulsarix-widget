@@ -179,7 +179,7 @@ export function AttachmentsControl({
               onCapture={onCapture}
               onPick={pick}
             />
-            <p className="text-muted-foreground text-sm">
+            <p className="text-muted-foreground text-xs">
               {messages.files.hint}
             </p>
           </div>

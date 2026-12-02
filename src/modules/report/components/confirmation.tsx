@@ -8,6 +8,7 @@ import {
   DialogTitle,
 } from "@softistx/material/embed";
 import type { Ref } from "react";
+import { inlineGlyph } from "../../../core/glyphs";
 import type { Messages } from "../../../core/messages";
 import type { UploadFailure } from "../../files/model/upload";
 
@@ -46,6 +47,8 @@ export function Confirmation({
         <div ref={doneRef} tabIndex={-1} role="status" className="outline-none">
           <Alert
             variant={tracking ? "success" : "info"}
+            // Temporary, until @softistx/material#6672 (Alert status icons read the sheet): inline.
+            icon={inlineGlyph(tracking ? "circle-check" : "circle-info")}
             description={
               tracking ? messages.done.tracking : messages.done.noTracking
             }

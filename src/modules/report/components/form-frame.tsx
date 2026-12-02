@@ -6,6 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@softistx/material/embed";
+import { inlineGlyph } from "../../../core/glyphs";
 import type { Messages } from "../../../core/messages";
 import { FORM_ID, PrivacyNote } from "./fields";
 
@@ -25,7 +26,10 @@ export function FormHeader({
         ) : undefined
       }
     >
-      <DialogClose className="min-h-11 min-w-11" />
+      {/* Temporary, until @softistx/material#6672 (the X reads the icon sheet): drawn inline. */}
+      <DialogClose className="min-h-11 min-w-11" aria-label={messages.close}>
+        {inlineGlyph("xmark")}
+      </DialogClose>
       <DialogTitle>{messages.title}</DialogTitle>
       <DialogDescription className="max-sm:sr-only">
         {projectName ? messages.introFor(projectName) : messages.intro}

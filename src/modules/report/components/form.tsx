@@ -110,7 +110,7 @@ export function Form({
       <DialogBody
         role="region"
         aria-label={messages.title}
-        className="scroll-pt-4"
+        className="scroll-pt-4 pb-0"
       >
         <form
           id={FORM_ID}

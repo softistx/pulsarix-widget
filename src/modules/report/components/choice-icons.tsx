@@ -57,15 +57,13 @@ export const SHEET_ICONS: Record<string, ReactNode> = {
   minor: sheetGlyph("circle-info"),
 };
 
-/** The symbolic tone of each choice (problem = error, question = info, suggestion = success; impact: error, warning, info). It sits on the whole chip, so it reads unselected (a soft tint) and selected (filled), with or without an icon. */
-export const CHOICE_TONES: Record<
-  string,
-  "error" | "info" | "success" | "warning"
+/** The symbolic tone of each choice (problem = error, question = info, suggestion = success; impact: blocking error, annoying warning, minor neutral). It sits on the whole chip, so it reads unselected (a soft tint) and selected (filled), with or without an icon. */
+export const CHOICE_TONES: Partial<
+  Record<string, "error" | "info" | "success" | "warning">
 > = {
   bug: "error",
   question: "info",
   suggestion: "success",
   blocking: "error",
   annoying: "warning",
-  minor: "info",
 };

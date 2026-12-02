@@ -204,9 +204,11 @@ describe("the report form", () => {
   test("type and gravité are chips with a one-line accessible description, sent when chosen", async () => {
     const { user } = setup();
     await fill(user, { title: "Crash", description: "On save" });
-    const bug = screen.getByRole("radio", { name: /Report a problem/ });
+    const bug = screen.getByRole("radio", { name: /Problem/ });
     expect(bug.getAttribute("aria-describedby")).not.toBeNull();
-    expect(screen.getByText(m.choiceHints.type.bug)).toBeDefined();
+    expect(
+      screen.getByText(`${m.choiceLong.type.bug}: ${m.choiceHints.type.bug}`),
+    ).toBeDefined();
     await user.click(bug);
     await user.click(screen.getByRole("radio", { name: /Annoying/ }));
     await send(user);
@@ -222,16 +224,16 @@ describe("the report form", () => {
   test("the impact row is hidden by default, shown for a bug, and cleared and hidden again for a question", async () => {
     const { user } = setup();
     expect(screen.queryByRole("radio", { name: /Blocking/ })).toBeNull();
-    await user.click(screen.getByRole("radio", { name: /Report a problem/ }));
+    await user.click(screen.getByRole("radio", { name: /Problem/ }));
     await user.click(screen.getByRole("radio", { name: /Blocking/ }));
     expect(
       screen
         .getByRole("radio", { name: /Blocking/ })
         .getAttribute("aria-checked"),
     ).toBe("true");
-    await user.click(screen.getByRole("radio", { name: /Ask a question/ }));
+    await user.click(screen.getByRole("radio", { name: /Question/ }));
     expect(screen.queryByRole("radio", { name: /Blocking/ })).toBeNull();
-    await user.click(screen.getByRole("radio", { name: /Report a problem/ }));
+    await user.click(screen.getByRole("radio", { name: /Problem/ }));
     expect(
       screen
         .getByRole("radio", { name: /Blocking/ })
@@ -242,9 +244,9 @@ describe("the report form", () => {
   test("the impact is never sent without the bug type", async () => {
     const { user } = setup();
     await fill(user, { title: "Crash", description: "On save" });
-    await user.click(screen.getByRole("radio", { name: /Report a problem/ }));
+    await user.click(screen.getByRole("radio", { name: /Problem/ }));
     await user.click(screen.getByRole("radio", { name: /Blocking/ }));
-    await user.click(screen.getByRole("radio", { name: /Make a suggestion/ }));
+    await user.click(screen.getByRole("radio", { name: /Suggestion/ }));
     await send(user);
     await screen.findByText(m.done.body, {
       selector: "[data-slot=dialog-description], *",
@@ -256,8 +258,8 @@ describe("the report form", () => {
 
   test("type and gravité each span the full row of the form grid", async () => {
     const { user } = setup();
-    await user.click(screen.getByRole("radio", { name: /Report a problem/ }));
-    for (const name of [/Report a problem/, /Blocking/]) {
+    await user.click(screen.getByRole("radio", { name: /Problem/ }));
+    for (const name of [/Problem/, /Blocking/]) {
       const cell = screen.getByRole("radio", { name }).closest("[data-span]");
       expect(cell?.getAttribute("data-span")).toBe("full");
     }
@@ -329,7 +331,7 @@ describe("the report form", () => {
     const title = await screen.findByRole("textbox", { name: /Title/ });
     expect(screen.queryAllByRole("heading", { level: 3 })).toHaveLength(0);
     const email = screen.getByRole("textbox", { name: /e-mail/i });
-    const type = screen.getByRole("radio", { name: /Report a problem/ });
+    const type = screen.getByRole("radio", { name: /Problem/ });
     const description = screen.getByRole("textbox", { name: /Your request/ });
     const files = screen.getByTestId("files-section");
     const before = (a: Node, b: Node) =>
@@ -732,5 +734,64 @@ describe("the split dialog", () => {
     await screen.findByText(m.intro);
     expect(screen.queryByTestId("project-name")).toBeNull();
     globalThis.fetch = real;
+  });
+});
+
+describe("the form's chips and caption", () => {
+  test("the privacy caption shows for an anonymous reporter only", async () => {
+    setup();
+    await screen.findByRole("dialog");
+    expect(
+      screen.queryByText(new RegExp(m.privacy.slice(0, 20))),
+    ).not.toBeNull();
+    cleanup();
+    setup({ identity: "fixture.token" });
+    await screen.findByRole("dialog");
+    expect(screen.queryByText(new RegExp(m.privacy.slice(0, 20)))).toBeNull();
+  });
+
+  test("with no icon base the type chips keep their svg and the impact chips hold none", async () => {
+    const { user } = setup({ apiBase: null });
+    await screen.findByRole("dialog");
+    for (const key of ["bug", "question", "suggestion"] as const) {
+      const chip = screen.getByRole("radio", {
+        name: new RegExp(m.choices.type[key]),
+      });
+      expect(
+        chip.querySelector("svg[data-glyph], svg:not([data-room])"),
+      ).not.toBeNull();
+    }
+    await user.click(screen.getByRole("radio", { name: /Problem/ }));
+    for (const key of ["blocking", "annoying", "minor"] as const) {
+      const chip = screen.getByRole("radio", {
+        name: new RegExp(m.choices.impact[key]),
+      });
+      // material's own empty `data-room` svg (the selected check's reserved room) is not an icon.
+      expect(chip.querySelector("svg:not([data-room])")).toBeNull();
+    }
+  });
+
+  test("the chips carry their tone", async () => {
+    const { user } = setup();
+    await screen.findByRole("dialog");
+    await user.click(screen.getByRole("radio", { name: /Problem/ }));
+    const tone = (name: RegExp) =>
+      screen
+        .getByRole("radio", { name })
+        .closest("[data-tone]")
+        ?.getAttribute("data-tone") ??
+      screen.getByRole("radio", { name }).getAttribute("data-tone");
+    expect(tone(/Problem/)).toBe("error");
+    expect(tone(/Question/)).toBe("info");
+    expect(tone(/Suggestion/)).toBe("success");
+    expect(tone(/Blocking/)).toBe("error");
+    expect(tone(/Annoying/)).toBe("warning");
+    expect(tone(/Minor/)).not.toBe("info");
+  });
+
+  test("the close X is drawn inline and named", async () => {
+    setup({ apiBase: null });
+    const close = await screen.findByRole("button", { name: m.close });
+    expect(close.querySelector('svg[data-glyph="xmark"]')).not.toBeNull();
   });
 });

@@ -27,9 +27,9 @@ describe("choice icons", () => {
     expect(CHOICE_TONES.suggestion).toBe("success");
   });
 
-  test("the impact choices keep their state tones", () => {
+  test("the impact choices: blocking error, annoying warning, minor neutral", () => {
     expect(CHOICE_TONES.blocking).toBe("error");
     expect(CHOICE_TONES.annoying).toBe("warning");
-    expect(CHOICE_TONES.minor).toBe("info");
+    expect(CHOICE_TONES.minor).toBeUndefined();
   });
 });

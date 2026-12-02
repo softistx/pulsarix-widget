@@ -85,6 +85,10 @@ export interface Messages {
     type: { bug: string; question: string; suggestion: string };
     impact: { blocking: string; annoying: string; minor: string };
   };
+  /** The long wording of each type, read with its chip (the chip's label is one word). */
+  choiceLong: {
+    type: { bug: string; question: string; suggestion: string };
+  };
   /** The one-line description under each choice card. */
   choiceHints: {
     type: { bug: string; question: string; suggestion: string };
