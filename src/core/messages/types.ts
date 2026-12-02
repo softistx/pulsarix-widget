@@ -47,8 +47,8 @@ export interface Messages {
     };
   };
   files: {
-    label: string;
     /** The attachments block's label (a field-style label above its button). */
+    label: string;
     /** The helper line under the Attach button. */
     hint: string;
     dropTitle: string;

@@ -205,3 +205,35 @@ describe("a refused file", () => {
     }
   });
 });
+
+describe("the drop target", () => {
+  test("is the form: a file dropped beside the attachments row is handled", () => {
+    const onDrop = mock(() => {});
+    render(
+      <form>
+        <input aria-label="Title" />
+        <AttachmentsControl
+          messages={MESSAGES.en}
+          locale="en"
+          region={createRef<HTMLDivElement>()}
+          items={[]}
+          locked={false}
+          overTotal={false}
+          canCapture={false}
+          busy={false}
+          notice={null}
+          maskText={false}
+          onMaskText={() => {}}
+          onCapture={() => {}}
+          onDrop={onDrop}
+          onRemove={() => {}}
+          onEdit={() => {}}
+        />
+      </form>,
+    );
+    fireEvent.drop(screen.getByLabelText("Title"), {
+      dataTransfer: { files: [png("a.png")], types: ["Files"] },
+    });
+    expect(onDrop).toHaveBeenCalled();
+  });
+});

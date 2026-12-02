@@ -51,8 +51,8 @@ follow yet, the rule is the target and names its slice (tracking issue #134).
   compact two-column form (no tabs, no steps, no section headings); the attachments are a full-row labelled group
   "Attachments" / "Pièces jointes" (owner rule, #205, kept as a field-style label): one "Attach" button that opens a menu of "Capture this page" and "Upload a file" (without capture the button picks a file), the capture's mask option as a checkable row of that menu, and one list
   of captures and files together (the section also takes dropped files). The launcher hides while the host page shows a modal
-  (`aria-modal="true"`, a modal `<dialog>` (`dialog:modal`) or a shown `role="dialog"`/`"alertdialog"`, #210, #228), and a menu item or choice card carries no icon (so no empty slot) when
-  the icon sheet has no base to load from (#212). A capture and an uploaded image both open
+  (`aria-modal="true"`, a modal `<dialog>` (`dialog:modal`) or a shown `role="dialog"`/`"alertdialog"`, #210, #228), and a menu item or impact chip carries no icon (so no empty slot) when
+  the icon sheet has no base to load from (#212); the three type chips draw inline Font Awesome Free glyphs and a symbolic tone (error, info, success) on the chip itself, so they never depend on the sheet (#242). A capture and an uploaded image both open
   straight in the editor (Cancel keeps the raw file), every image has an "Edit" button, and each capture
   stores the page it was taken on (`pageUrl`, shown as "Captured on ...", sent as the report's `pageUrl`
   for the first and as `capture-N-page` metadata for each). The editor is wrapped by

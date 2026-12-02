@@ -1,21 +1,35 @@
 import { describe, expect, test } from "bun:test";
-import type { ReactElement } from "react";
-import { CHOICE_ICONS } from "./choice-icons";
-
-const colorOf = (key: string): string =>
-  (CHOICE_ICONS[key] as ReactElement<{ style: { color: string } }>).props.style
-    .color;
+import { isValidElement, type ReactElement } from "react";
+import { CHOICE_TONES, SHEET_ICONS, TYPE_ICONS } from "./choice-icons";
 
 describe("choice icons", () => {
-  test("each type glyph carries its symbolic theme tone", () => {
-    expect(colorOf("bug")).toBe("var(--color-error-indicator)");
-    expect(colorOf("question")).toBe("var(--color-info-indicator)");
-    expect(colorOf("suggestion")).toBe("var(--color-warning-indicator)");
+  test("the three type glyphs are inline SVG paths, never a sheet reference", () => {
+    for (const key of ["bug", "question", "suggestion"]) {
+      const node = TYPE_ICONS[key] as ReactElement<{ viewBox: string }>;
+      expect(isValidElement(node)).toBe(true);
+      expect(node.type).toBe("svg");
+      expect(node.props.viewBox).toMatch(/^0 0 \d+ 512$/);
+    }
   });
 
-  test("the impact glyphs keep their state tones", () => {
-    expect(colorOf("blocking")).toBe("var(--color-error-indicator)");
-    expect(colorOf("annoying")).toBe("var(--color-warning-indicator)");
-    expect(colorOf("minor")).toBe("var(--color-info-indicator)");
+  test("the impact glyphs are the only ones that read the sheet", () => {
+    expect(Object.keys(SHEET_ICONS).sort()).toEqual([
+      "annoying",
+      "blocking",
+      "minor",
+    ]);
+    expect(Object.keys(TYPE_ICONS)).not.toContain("blocking");
+  });
+
+  test("each type carries its symbolic tone", () => {
+    expect(CHOICE_TONES.bug).toBe("error");
+    expect(CHOICE_TONES.question).toBe("info");
+    expect(CHOICE_TONES.suggestion).toBe("success");
+  });
+
+  test("the impact choices keep their state tones", () => {
+    expect(CHOICE_TONES.blocking).toBe("error");
+    expect(CHOICE_TONES.annoying).toBe("warning");
+    expect(CHOICE_TONES.minor).toBe("info");
   });
 });

@@ -214,6 +214,8 @@ export function App({
                           ? "lg"
                           : "md"
                   }
+                  // Temporary, until @softistx/material#6671 (a grab handle on the bottom-sheet presentation): the sheet
+                  // has the close X of its header and no handle.
                   mobilePresentation={editing ? "fullscreen" : "bottom-sheet"}
                   className="outline-none"
                   onCloseAutoFocus={(event) => {

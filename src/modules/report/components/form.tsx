@@ -123,7 +123,6 @@ export function Form({
               messages={messages}
               control={control}
               anonymous={anonymous}
-              privacyUrl={privacyUrl}
             />
             {attachments}
           </FormGrid>
@@ -140,6 +139,8 @@ export function Form({
         onClose={onClose}
         submitting={submitting}
         blocked={blocked}
+        privacyUrl={privacyUrl}
+        showPrivacy={anonymous}
       />
     </>
   );

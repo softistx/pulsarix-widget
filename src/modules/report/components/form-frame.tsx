@@ -7,7 +7,7 @@ import {
   DialogTitle,
 } from "@softistx/material/embed";
 import type { Messages } from "../../../core/messages";
-import { FORM_ID } from "./fields";
+import { FORM_ID, PrivacyNote } from "./fields";
 
 /** The project name, the title and the intro. */
 export function FormHeader({
@@ -39,14 +39,19 @@ export function FormFooter({
   onClose,
   submitting,
   blocked,
+  privacyUrl,
+  showPrivacy,
 }: {
   messages: Messages;
   onClose: () => void;
   submitting: boolean;
   blocked: boolean;
+  privacyUrl?: string | null;
+  /** The reporter is anonymous: the privacy caption sits under the actions. */
+  showPrivacy?: boolean;
 }) {
   return (
-    <DialogFooter>
+    <DialogFooter className="flex-wrap">
       <Button type="button" variant="tonal" onClick={onClose}>
         {messages.cancel}
       </Button>
@@ -58,6 +63,11 @@ export function FormFooter({
       >
         {messages.submit}
       </Button>
+      {showPrivacy ? (
+        <p className="order-last flex-[0_0_100%]! text-muted-foreground text-xs">
+          <PrivacyNote messages={messages} privacyUrl={privacyUrl} />
+        </p>
+      ) : null}
     </DialogFooter>
   );
 }

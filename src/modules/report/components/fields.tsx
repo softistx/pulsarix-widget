@@ -19,7 +19,7 @@ import {
   type ReportValues,
   TITLE_MAX,
 } from "../model/validation";
-import { CHOICE_ICONS } from "./choice-icons";
+import { CHOICE_TONES, SHEET_ICONS, TYPE_ICONS } from "./choice-icons";
 
 export const FORM_ID = "pulsarix-report-form";
 
@@ -47,7 +47,7 @@ function ChoiceChips({
 }) {
   const labels: Record<string, string> = messages.choices[name];
   const hints: Record<string, string> = messages.choiceHints[name];
-  // No icon sheet: the chips carry no icon, so none reserves an empty slot.
+  // The type glyphs are inline; the impact glyphs need the sheet and are left out without it, so no slot is empty.
   const icons = useHasIcons();
   return (
     <FormCell span="full" className={className}>
@@ -60,6 +60,8 @@ function ChoiceChips({
             name={name}
             label={messages.fields[name]}
             deselectable
+            // Equal-width chips filling the row from 640 px (a wide container); they wrap on a phone.
+            columns={{ sm: 3 }}
             value={field.value || null}
             onValueChange={(value) => {
               field.onChange(value ?? "");
@@ -69,7 +71,9 @@ function ChoiceChips({
               value,
               label,
               description: hints[value],
-              icon: icons ? CHOICE_ICONS[value] : undefined,
+              icon:
+                TYPE_ICONS[value] ?? (icons ? SHEET_ICONS[value] : undefined),
+              tone: CHOICE_TONES[value],
             }))}
           />
         )}
@@ -87,8 +91,7 @@ export function ReportFields({
   messages,
   control,
   anonymous,
-  privacyUrl,
-}: FieldsProps & { anonymous: boolean; privacyUrl?: string | null }) {
+}: FieldsProps & { anonymous: boolean }) {
   const type = useWatch({ control, name: "type" });
   const { field: impact } = useController({ control, name: "impact" });
   // The impact only describes a problem: choosing another type drops it in the same event, so no frame shows it stale.
@@ -115,24 +118,17 @@ export function ReportFields({
         />
       </FormCell>
       {anonymous ? (
-        <>
-          <FormCell>
-            <EmailFormField
-              control={control}
-              name="email"
-              inputMode="email"
-              label={messages.fields.email}
-              helperText={messages.fields.emailHint}
-              maxLength={EMAIL_MAX}
-              autoComplete="email"
-            />
-          </FormCell>
-          <FormCell span="full">
-            <p className="text-muted-foreground text-xs">
-              <PrivacyNote messages={messages} privacyUrl={privacyUrl} />
-            </p>
-          </FormCell>
-        </>
+        <FormCell>
+          <EmailFormField
+            control={control}
+            name="email"
+            inputMode="email"
+            label={messages.fields.email}
+            helperText={messages.fields.emailHint}
+            maxLength={EMAIL_MAX}
+            autoComplete="email"
+          />
+        </FormCell>
       ) : null}
       {/* The choice comes first: it words the description. The impact row appears under the type for a
           bug only (it fades in, no focus move, none under reduced motion). */}
@@ -156,7 +152,7 @@ export function ReportFields({
           name="description"
           label={words.label}
           helperText={words.hint}
-          minRows={4}
+          minRows={5}
           maxRows={10}
           maxLength={DESCRIPTION_MAX}
           required
