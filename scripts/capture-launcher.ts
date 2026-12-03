@@ -7,6 +7,7 @@
  */
 import { mkdirSync } from "node:fs";
 import { chromium } from "playwright-core";
+import { closeDialog } from "./close-dialog";
 import { serveFixture } from "./serve-fixture";
 
 /**
@@ -225,15 +226,13 @@ try {
           "a mouse press leaves focus on the tab",
         );
         await page.getByRole("dialog").waitFor();
-        await page.keyboard.press("Escape");
-        await page.getByRole("dialog").waitFor({ state: "detached" });
+        await closeDialog(page);
       }
       await tab(page).click();
       await page.getByRole("dialog").waitFor();
       await page.waitForTimeout(500);
       await shoot(page, "dock");
-      await page.keyboard.press("Escape");
-      await page.getByRole("dialog").waitFor({ state: "detached" });
+      await closeDialog(page);
       const focused = await page.evaluate(
         () =>
           document

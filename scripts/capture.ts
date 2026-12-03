@@ -5,6 +5,7 @@
  */
 import { mkdirSync } from "node:fs";
 import { chromium } from "playwright-core";
+import { closeDialog } from "./close-dialog";
 import { chooseFiles, fillAndSend, openWidget, png } from "./files-test";
 import { serveFixture } from "./serve-fixture";
 
@@ -129,8 +130,7 @@ try {
       await page.waitForTimeout(300);
       await shot("ratelimit");
       // A rate limit holds Send off: close and open the form again for the next steps.
-      await page.keyboard.press("Escape");
-      await page.getByRole("dialog").waitFor({ state: "detached" });
+      await closeDialog(page);
       await page
         .getByRole("button", {
           name: /^(New request|Feedback and requests)/,
@@ -196,8 +196,7 @@ try {
       await page.getByText("We e-mailed you a link").waitFor();
       await page.waitForTimeout(300);
       await shot("done");
-      await page.keyboard.press("Escape");
-      await page.getByRole("dialog").waitFor({ state: "detached" });
+      await closeDialog(page);
       const focused = await widget.evaluate(
         (el) =>
           el.shadowRoot?.activeElement?.getAttribute("aria-label") ?? null,

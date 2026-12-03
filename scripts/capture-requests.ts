@@ -10,6 +10,7 @@
  */
 import { mkdirSync } from "node:fs";
 import { chromium } from "playwright-core";
+import { closeDialog } from "./close-dialog";
 import { serveFixture } from "./serve-fixture";
 
 const out = process.argv[2] ?? "captures";
@@ -68,8 +69,7 @@ try {
         .waitFor({ state: "visible" });
       await page.waitForTimeout(500);
       await shoot(page, "form");
-      await page.keyboard.press("Escape");
-      await page.getByRole("dialog").waitFor({ state: "detached" });
+      await closeDialog(page);
       await tab(page).click();
       await page.getByRole("menuitem", { name: /My requests/ }).click();
       await page.getByText("The pay button does nothing").waitFor();

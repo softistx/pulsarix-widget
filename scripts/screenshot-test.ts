@@ -16,6 +16,7 @@ import {
   chromium,
   type Page,
 } from "playwright-core";
+import { closeDialog } from "./close-dialog";
 import { serveFixture } from "./serve-fixture";
 
 /** The one Attach button opens a menu; a choice of it is a menu item. */
@@ -510,8 +511,7 @@ try {
           upload.x + upload.width <= box.x + box.width),
       `identified, ${width}px: the attachments control is inside the dialog`,
     );
-    await page.keyboard.press("Escape");
-    await page.getByRole("dialog").waitFor({ state: "detached" });
+    await closeDialog(page);
     await page
       .getByRole("button", {
         name: /^(New request|Feedback and requests)/,
