@@ -62,6 +62,7 @@ export function FormFooter({
       <Button
         type="submit"
         form={FORM_ID}
+        className="pulsarix-send"
         loading={submitting}
         disabled={blocked}
       >

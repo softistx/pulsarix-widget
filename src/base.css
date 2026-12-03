@@ -274,3 +274,34 @@ progress::-moz-progress-bar {
     animation: none;
   }
 }
+
+/* Send keeps its normal primary fill after a click: material's primary button darkens on :focus, so
+   the button the reporter just pressed (focus stays on it after a failed send) read as a deeper indigo
+   in dark. Hover and press keep their own shades. Temporary, until material#6889. */
+.pulsarix-send:focus:not(:hover):not(:active):not(:disabled) {
+  background-color: var(--primary);
+}
+
+/* The type glyphs (error, info, success) read louder in light than in dark: the light error token is far
+   more saturated (chroma .245 against .16 in dark). In light each glyph is mixed a little toward the
+   muted text colour (Temporary, until material#6889); in dark the dim error glyph is lifted toward the foreground and the bright info glyph
+   is calmed toward the muted colour, so the three weigh the same in both schemes. The meaning
+   stays in the hue and the glyph keeps over 3:1 against the chip. */
+.pulsarix-type-glyph.text-error {
+  color: color-mix(in oklab, var(--error) 70%, var(--muted-foreground));
+}
+.pulsarix-type-glyph.text-info {
+  color: color-mix(in oklab, var(--info) 80%, var(--muted-foreground));
+}
+.pulsarix-type-glyph.text-success {
+  color: color-mix(in oklab, var(--success) 80%, var(--muted-foreground));
+}
+:host([data-resolved-theme="dark"]) .pulsarix-type-glyph.text-error {
+  color: color-mix(in oklab, var(--error) 78%, var(--foreground));
+}
+:host([data-resolved-theme="dark"]) .pulsarix-type-glyph.text-info {
+  color: color-mix(in oklab, var(--info) 62%, var(--muted-foreground));
+}
+:host([data-resolved-theme="dark"]) .pulsarix-type-glyph.text-success {
+  color: color-mix(in oklab, var(--success) 90%, var(--muted-foreground));
+}

@@ -102,7 +102,7 @@ follow yet, the rule is the target and names its slice (tracking issue #134).
 ## Develop
 
 ```sh
-bun run verify        # lint, schema and type checks, build, typecheck, unit tests, import direction, bundle sizes (loader at most 5 KB gzipped, main widget bundle at most 316 KiB gzipped, npm entry at most 320 KiB gzipped, dist/chunks at most 8.1 MiB with no chunk over 1.65 MiB)
+bun run verify        # lint, schema and type checks, build, typecheck, unit tests, import direction, bundle sizes (loader at most 5 KB gzipped, main widget bundle at most 318 KiB gzipped, npm entry at most 320 KiB gzipped, dist/chunks at most 8.1 MiB with no chunk over 1.65 MiB)
 bun run test:browser  # the host-fixture leak test in Chromium (local only, not in CI)
 bun run capture <dir> # 360 and 1440 px, light and dark, widget open
 ```
