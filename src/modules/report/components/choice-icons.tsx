@@ -9,9 +9,15 @@ import { inlineGlyph } from "../../../core/glyphs";
  */
 /** The type glyphs, coloured by token. */
 export const TYPE_ICONS: Record<string, ReactNode> = {
-  bug: inlineGlyph("bug", `size-5 text-error`),
-  question: inlineGlyph("circle-question", `size-5 text-info`),
-  suggestion: inlineGlyph("lightbulb", `size-5 text-success`),
+  bug: inlineGlyph("bug", `size-5 text-error pulsarix-type-glyph`),
+  question: inlineGlyph(
+    "circle-question",
+    `size-5 text-info pulsarix-type-glyph`,
+  ),
+  suggestion: inlineGlyph(
+    "lightbulb",
+    `size-5 text-success pulsarix-type-glyph`,
+  ),
 };
 
 /** The severity glyphs: they take the chip's own colour (its tone). */
