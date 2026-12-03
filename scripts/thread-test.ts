@@ -10,6 +10,7 @@
  * A browser test: local only, never in CI (see "Browser tests" in the owner's rules).
  */
 import { chromium, type Page } from "playwright-core";
+import { closeDialog } from "./close-dialog";
 import { serveFixture } from "./serve-fixture";
 
 const failures: string[] = [];
@@ -207,7 +208,7 @@ try {
     await until(async () => (await live()).open === 1),
     "the stream reopens with another thread",
   );
-  await page.keyboard.press("Escape");
+  await closeDialog(page);
   check(
     await until(async () => (await live()).open === 0),
     "the stream stops when the dialog closes",
