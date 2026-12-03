@@ -60,6 +60,25 @@ export const ICON_NAMES = [
 
 export type IconName = (typeof ICON_NAMES)[number];
 
+/**
+ * The status marks material draws from the `solid` sheet (dist/icons/solid.svg), since 3.356.0
+ * (#6843): its status components (Alert, Toast, Badge, ListTile accent, upload rows...) draw
+ * `circle-check`, `circle-xmark`, `circle-exclamation`, `triangle-exclamation`, `circle-info`,
+ * `clock`, `ban`, `circle-half-stroke`, `badge-check`, `hourglass`, `hourglass-half` and
+ * `arrows-rotate` solid. Only the marks the widget's material chunks really draw are listed: the
+ * Alert tones (info, success, warning, error) and the thread's `arrows-rotate`. `scripts/icon-guard.test.ts` fails when a scanned
+ * chunk draws another of those marks. Without the sheet these marks are blank.
+ */
+export const SOLID_ICON_NAMES = [
+  "circle-info",
+  "circle-check",
+  "triangle-exclamation",
+  "circle-exclamation",
+  // The chat thread's retry and regenerate rows name it; the guard cannot tell which style a literal
+  // name draws, so it is kept in both sheets.
+  "arrows-rotate",
+] as const;
+
 const ABSOLUTE_BASE =
   /^(?:https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*|http:\/\/localhost)(?::\d{1,5})?(?:\/[\w./~-]*)?$/i;
 

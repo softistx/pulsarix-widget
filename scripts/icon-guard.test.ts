@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { ICON_NAMES } from "../src/core/icons";
+import { ICON_NAMES, SOLID_ICON_NAMES } from "../src/core/icons";
 import { DEFAULT_SPRITES_DIR } from "./icon-sprite";
 
 /**
@@ -67,15 +67,48 @@ const SHEET = join(
   process.env.ICON_SPRITES_DIR ?? DEFAULT_SPRITES_DIR,
   "duotone.svg",
 );
-const sheetIds: Set<string> | null = existsSync(SHEET)
-  ? new Set(
-      [
-        ...readFileSync(SHEET, "utf8").matchAll(
-          /<symbol\b[^>]*?\bid="([^"]+)"/g,
-        ),
-      ].map((match) => match[1] as string),
-    )
-  : null;
+const SOLID_SHEET = join(
+  process.env.ICON_SPRITES_DIR ?? DEFAULT_SPRITES_DIR,
+  "solid.svg",
+);
+function idsOf(path: string): Set<string> | null {
+  return existsSync(path)
+    ? new Set(
+        [
+          ...readFileSync(path, "utf8").matchAll(
+            /<symbol\b[^>]*?\bid="([^"]+)"/g,
+          ),
+        ].map((match) => match[1] as string),
+      )
+    : null;
+}
+const sheetIds = idsOf(SHEET);
+const solidIds = idsOf(SOLID_SHEET);
+
+/**
+ * The status marks material draws solid (3.356.0): the set its status components test an icon name
+ * against, read from the installed dist (a chunk holding `"circle-half-stroke"` in a list).
+ */
+function solidMarks(): Set<string> {
+  const files = [DIST, join(DIST, "embed-chunks")].flatMap((dir) =>
+    existsSync(dir)
+      ? readdirSync(dir)
+          .filter((file) => file.endsWith(".js"))
+          .map((file) => join(dir, file))
+      : [],
+  );
+  for (const file of files) {
+    const source = readFileSync(file, "utf8");
+    const list =
+      /new Set\(\[\s*("circle-check"(?:\s*,\s*"[a-z-]+")*)\s*\]\)/.exec(source);
+    if (list?.[1] && source.includes('? "solid"')) {
+      return new Set(
+        [...list[1].matchAll(/"([a-z-]+)"/g)].map((m) => m[1] as string),
+      );
+    }
+  }
+  return new Set();
+}
 
 describe("iconNamesIn", () => {
   test("reads props, ternaries and helper calls", () => {
@@ -122,4 +155,35 @@ describe("the icon sheet covers what material draws", () => {
     if (sheetIds === null) return;
     expect(ICON_NAMES.filter((name) => !sheetIds.has(name))).toEqual([]);
   });
+
+  test("every solid status mark is in the solid source sheet when it is present", () => {
+    if (solidIds === null) return;
+    expect(SOLID_ICON_NAMES.filter((name) => !solidIds.has(name))).toEqual([]);
+  });
+});
+
+describe("the solid sheet covers the status marks material draws", () => {
+  test("material still lists status marks (the guard is not a no-op)", () => {
+    expect(solidMarks().size).toBeGreaterThan(0);
+  });
+
+  for (const [component, prefixes] of Object.entries(CHUNKS)) {
+    test(component, () => {
+      const marks = solidMarks();
+      const drawn = new Set<string>();
+      for (const file of prefixes.flatMap(chunkFiles)) {
+        for (const name of iconNamesIn(readFileSync(file, "utf8"))) {
+          if (marks.has(name)) drawn.add(name);
+        }
+      }
+      const missing = [...drawn]
+        .filter(
+          (name) => !(SOLID_ICON_NAMES as readonly string[]).includes(name),
+        )
+        .sort();
+      expect(missing, `add to SOLID_ICON_NAMES: ${missing.join(", ")}`).toEqual(
+        [],
+      );
+    });
+  }
 });

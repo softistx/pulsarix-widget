@@ -144,6 +144,37 @@ const stage = (page: Page) => page.locator("pulsarix-widget canvas").first();
 const thumbs = (page: Page) =>
   page.locator("pulsarix-widget [data-slot='attachment']");
 
+/**
+ * The sprite icons the widget draws now, and those missing from the hosted sheets. material
+ * namespaces the ids of a sheet (`<prefix><style>--arrow-pointer`): the style picks the sheet
+ * (duotone, or solid for the status marks since 3.356), the last part is the name.
+ */
+async function spriteIcons(
+  page: Page,
+): Promise<{ used: number; unknown: string[] }> {
+  const used = await page.evaluate(() => {
+    const root = document.querySelector("pulsarix-widget")?.shadowRoot;
+    return [...(root?.querySelectorAll("use") ?? [])].map(
+      (u) => u.getAttribute("href") ?? u.getAttribute("xlink:href") ?? "",
+    );
+  });
+  const sheets = {
+    duotone: await Bun.file("dist/icons/duotone.svg").text(),
+    solid: await Bun.file("dist/icons/solid.svg").text(),
+  };
+  const unknown = used
+    .map((href) => {
+      const id = href.split("#").pop() ?? "";
+      const style = id.split("--")[0]?.endsWith("solid") ? "solid" : "duotone";
+      return { style, name: id.split("--").pop() ?? "" } as const;
+    })
+    .filter(
+      ({ style, name }) => name && !sheets[style].includes(`id="${name}"`),
+    )
+    .map(({ style, name }) => `${style}:${name}`);
+  return { used: used.length, unknown: [...new Set(unknown)] };
+}
+
 /** Draws on the editor's stage between two fractions of the image, with the mouse. */
 async function drag(page: Page, from: [number, number], to: [number, number]) {
   const box = await stage(page).boundingBox();
@@ -293,20 +324,10 @@ try {
     );
     await drag(page, [0.4, 0.3], [0.75, 0.85]);
     // Every sprite icon the open editor draws is in the hosted sheet (a blank tool rail otherwise).
-    const used = await page.evaluate(() => {
-      const root = document.querySelector("pulsarix-widget")?.shadowRoot;
-      return [...(root?.querySelectorAll("use") ?? [])].map(
-        (u) => u.getAttribute("href") ?? u.getAttribute("xlink:href") ?? "",
-      );
-    });
-    const sheet = await Bun.file("dist/icons/duotone.svg").text();
-    const unknown = used
-      // material namespaces the ids of a sheet (`<prefix>--arrow-pointer`).
-      .map((href) => (href.split("#").pop() ?? "").split("--").pop() ?? "")
-      .filter((id) => id && !sheet.includes(`id="${id}"`));
+    const icons = await spriteIcons(page);
     check(
-      unknown.length === 0,
-      `the editor's sprite icons are all in the hosted sheet (${used.length} drawn, missing: ${[...new Set(unknown)].join(", ") || "none"})`,
+      icons.unknown.length === 0,
+      `the editor's sprite icons are all in the hosted sheets (duotone and solid) (${icons.used} drawn, missing: ${icons.unknown.join(", ") || "none"})`,
     );
     await page.getByRole("button", { name: "Attach" }).click();
     await thumbs(page).first().waitFor();
@@ -428,6 +449,12 @@ try {
         .filter({ hasText: "The capture was refused." })
         .isVisible(),
       "after a refusal the alert says so",
+    );
+    // The alert's status mark is drawn from the solid sheet (material 3.356): it must resolve.
+    const alertIcons = await spriteIcons(page);
+    check(
+      alertIcons.unknown.length === 0,
+      `the refusal alert's status mark is in the hosted sheets (${alertIcons.used} drawn, missing: ${alertIcons.unknown.join(", ") || "none"})`,
     );
     check(
       await page

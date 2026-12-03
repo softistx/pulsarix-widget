@@ -250,9 +250,6 @@ progress::-moz-progress-bar {
   outline: 2px solid var(--primary-indicator, var(--primary));
   outline-offset: -2px;
 }
-.pulsarix-tab-item {
-  min-height: 44px;
-}
 .pulsarix-tab-item > span:first-of-type {
   flex: 1;
 }

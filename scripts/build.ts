@@ -12,7 +12,7 @@
  *   4. Bun bundles the React binding (src/react.tsx) apart: `react` stays external and its import
  *      of the widget (`./mount`) is rewritten to the sibling `./index.js`, so it carries neither
  *      React nor a second copy of the widget. Then the server helper (src/server.ts) to dist/server.js, apart from the widget.
- *   5. dist/icons/duotone.svg: the icons of src/core/icons.ts cut from the licensed full sheet
+ *   5. dist/icons/duotone.svg and solid.svg: the icons of src/core/icons.ts cut from the licensed full sheet
  *      (scripts/icon-sprite.ts; skipped with a warning when the sheet is absent).
  *   6. Bun bundles the loader to a classic script (IIFE): dist/loader.js, with the
  *      hashed file name baked in.
