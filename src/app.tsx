@@ -203,8 +203,9 @@ export function App({
                   // The report is "lg" from the lg breakpoint (a two-column grid: title beside e-mail, the type,
                   // impact and description on full rows, so it shows without scrolling), the requests views "md", the
                   // confirmation "sm". The editor needs room (px, not rem: the host owns
-                  // the root font size) and takes the whole screen on a phone; every other view is a
-                  // bottom sheet there.
+                  // the root font size). On a phone every task view (report, requests, thread, editor)
+                  // takes the whole screen (owner, 2026-12-04); only the short confirmation stays a
+                  // bottom sheet.
                   size={
                     editing
                       ? "xl"
@@ -216,7 +217,9 @@ export function App({
                   }
                   // Temporary, until @softistx/material#6671 (a grab handle on the bottom-sheet presentation): the sheet
                   // has the close X of its header and no handle.
-                  mobilePresentation={editing ? "fullscreen" : "bottom-sheet"}
+                  mobilePresentation={
+                    done && !editing ? "bottom-sheet" : "fullscreen"
+                  }
                   className="outline-none"
                   onCloseAutoFocus={(event) => {
                     // A hidden or missing opener (launcher off or hidden) cannot take focus:
