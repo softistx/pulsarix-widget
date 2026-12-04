@@ -27,7 +27,7 @@ export function FormHeader({
       }
     >
       {/* Temporary, until @softistx/material#6672 (the X reads the icon sheet): drawn inline. */}
-      <DialogClose className="min-h-11 min-w-11" aria-label={messages.close}>
+      <DialogClose aria-label={messages.close}>
         {inlineGlyph("xmark")}
       </DialogClose>
       <DialogTitle>{messages.title}</DialogTitle>

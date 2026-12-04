@@ -43,13 +43,7 @@ export function AttachMenu({
   const icons = useHasIcons();
   if (!canCapture)
     return (
-      <Button
-        type="button"
-        variant="tonal"
-        className="min-h-11"
-        disabled={locked}
-        onClick={pick}
-      >
+      <Button type="button" variant="tonal" disabled={locked} onClick={pick}>
         {inlineGlyph("paperclip", "size-4")}
         {t.attach}
       </Button>
@@ -57,12 +51,7 @@ export function AttachMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          type="button"
-          variant="tonal"
-          className="min-h-11"
-          disabled={locked}
-        >
+        <Button type="button" variant="tonal" disabled={locked}>
           {inlineGlyph("paperclip", "size-4")}
           {t.attach}
         </Button>

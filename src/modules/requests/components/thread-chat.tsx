@@ -98,7 +98,7 @@ export function ThreadChat({
               : "h-auto max-h-[min(460px,58dvh)] max-sm:max-h-[42dvh]"
           }
           messageListProps={{ itemCount: items.length + 1 }}
-          // The disabled Send arrow is faint: Temporary, until material#5602 (ChatComposer contrast).
+          composerPlacement="auto"
           composerProps={
             detail.canReply
               ? {
@@ -111,6 +111,7 @@ export function ThreadChat({
                   placeholder: t.placeholder,
                   sendLabel: t.send,
                   attachmentLabel: t.attach,
+                  attachmentSources: ["photo", "file"],
                   accept: ACCEPTED_TYPES.join(","),
                   maxFiles: 3,
                   maxLength: 4000,
@@ -136,9 +137,6 @@ export function ThreadChat({
               avatarFallback={t.team.charAt(0)}
               timestamp={formatTime(message.at)}
               text={message.from === "reporter" ? message.body : undefined}
-              // Copy's hover toolbar floats over the bubble's corner and hides its words on a
-              // phone; the words stay selectable. Temporary, until material#5601 (ChatMessage copy toolbar placement).
-              copyable={false}
               footer={
                 message.files.length ? (
                   <ul
