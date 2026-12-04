@@ -24,6 +24,12 @@ export const ICON_NAMES = [
   "pen",
   // The launcher menu's "New request" entry.
   "plus",
+  // material's ChatComposer (3.366): Send and Stop, the "+" menu chevron, and the voice and segment buttons the guard sees in its chunk.
+  "arrow-up",
+  "stop",
+  "chevron-down",
+  "microphone",
+  "brackets-curly",
   // material's ImageEditor (the screenshot editor): tool rail, shape and markup tools, rotate, crop,
   // layer order and delete. Listed by scripts/icon-guard.test.ts against the installed material.
   "arrow-pointer",

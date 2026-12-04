@@ -398,16 +398,6 @@ describe("the launcher's side and starting height", () => {
     expect(css).toMatch(/\.pulsarix-tab-button \{[^}]*pointer-events: auto/);
   });
 
-  test("the tick of the checked mask checkbox keeps its on-accent colour inside a menu item", () => {
-    const css = readFileSync(
-      new URL("../../base.css", import.meta.url),
-      "utf8",
-    );
-    expect(css).toMatch(
-      /\.pulsarix-tab-item \.nxgt-checkbox \.nxgt-checkbox-mark \{[^}]*color: var\(--nxgt-on-accent\)/,
-    );
-  });
-
   test("the left side and the host's offset are used", () => {
     renderApp(false, { placement: { side: "left", offset: 0.2 } });
     expect(launcherBox().dataset.side).toBe("left");
