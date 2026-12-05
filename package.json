@@ -18,7 +18,7 @@
     "@graphql-codegen/typescript": "^7.0.1",
     "@graphql-codegen/typescript-operations": "^7.0.3",
     "@happy-dom/global-registrator": "^21.0.4",
-    "@softistx/material": "^3.369.0",
+    "@softistx/material": "^3.376.0",
     "@softistx/material-core": "^0.107.3",
     "@tailwindcss/cli": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
