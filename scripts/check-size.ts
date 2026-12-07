@@ -10,10 +10,11 @@ const LOADER_BUDGET = 5 * 1024;
 // Main bundle (dist/widget.<hash>.js) gzipped at level 9. Measured 291 649 B (about 284.8 KiB)
 // on the W2 build; budget = measured + about 10 %, raised to a whole KiB.
 // Raised to 324 KiB: material embed.css grows with each release (+0.8 KiB gz in 3.346.x, +0.3 KiB in 3.358.x, +2.5 KiB in 3.359-3.361.x), +0.2 KiB in 3.362-3.367 (ChatComposer remaster), +0.8 KiB in 3.376, +1.1 KiB in 3.380-3.385 (3.385.0: widget 322.4 KiB); Temporary, until material#6776 (trim).
-const WIDGET_BUDGET = 324 * 1024;
+// M3 Expressive look (material 3.393) adds ~4 KB gzipped; raised 2026-12-07
+const WIDGET_BUDGET = 330 * 1024;
 // npm entry (dist/index.js, split: its heavy parts sit in dist/chunks/). Measured about 1.27 MB
 // raw (9.2 MB before the split); budget = a bit over the measured gzip, in whole KiB.
-const NPM_ENTRY_BUDGET = 324 * 1024;
+const NPM_ENTRY_BUDGET = 330 * 1024;
 /** The lazy chunks the npm package ships: the biggest one, and all of them together (raw bytes). */
 const NPM_CHUNK_BUDGET = 1.65 * 1024 * 1024;
 const NPM_CHUNKS_TOTAL_BUDGET = 8.1 * 1024 * 1024;

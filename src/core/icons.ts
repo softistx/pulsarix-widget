@@ -62,6 +62,9 @@ export const ICON_NAMES = [
   "thumbtack",
   "thumbtack-slash",
   "trash",
+  // material 3.393 (ChatComposer): the recording lock hint, slide up while holding the mic.
+  "chevron-up",
+  "lock",
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];
