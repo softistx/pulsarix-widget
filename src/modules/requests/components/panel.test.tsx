@@ -149,7 +149,7 @@ describe("My requests", () => {
     await openRequests();
     await screen.findByText("No open requests.");
     expect(screen.queryByText("No requests yet")).toBeNull();
-    // Only the footer's action: the first-use state's own call to action is not shown.
+    // Only the body's action: the first-use state's own call to action is not shown.
     expect(
       screen.queryAllByRole("button", { name: /New request/ }).length,
     ).toBe(1);
@@ -187,6 +187,32 @@ describe("My requests", () => {
     await screen.findByText(/Your session expired/);
     expect(screen.getByRole("button", { name: /Try again/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: "New request" })).toBeTruthy();
+  });
+
+  test("the list has no footer: Close is the header X and one filled New request leads the body", async () => {
+    answer([row("r1", "Pay button broken")]);
+    render(<TestHost {...props("a.b")} />);
+    await openRequests();
+    await screen.findByText("Pay button broken");
+    const dialog = screen.getByRole("dialog");
+    expect(
+      dialog.querySelector('[data-slot="dialog-footer"], footer'),
+    ).toBeNull();
+    expect(screen.getAllByRole("button", { name: /^Close$/ })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: /New request/ })).toHaveLength(
+      1,
+    );
+    await userEvent.click(screen.getByRole("button", { name: /^Close$/ }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  test("New request in the list body opens the form", async () => {
+    answer([row("r1", "Pay button broken")]);
+    render(<TestHost {...props("a.b")} />);
+    await openRequests();
+    await screen.findByText("Pay button broken");
+    await userEvent.click(screen.getByRole("button", { name: /New request/ }));
+    await screen.findByRole("textbox", { name: /Title/ });
   });
 
   test("the dialog has one Close, on the error too", async () => {

@@ -120,7 +120,6 @@ export function App({
             onReply={onReply}
             onError={onError}
             onErase={onErase}
-            onClose={() => onOpenChange(false)}
             onNewRequest={() => {
               setEditing(false);
               setView("report");
