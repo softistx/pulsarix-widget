@@ -133,3 +133,36 @@ export async function publicCall<I extends PersistedId>({
   if (!data) throw new IntakeError("unknown", "empty-response");
   return data;
 }
+
+/**
+ * A file's thumbnail as a blob: `GET <apiBase><thumbnailUrl>?key=<projectKey>` with the identity
+ * header (an `<img src>` cannot carry it), credentials omitted. Throws on any failure.
+ */
+export async function fetchThumbnail({
+  apiBase,
+  thumbnailUrl,
+  projectKey,
+  locale,
+  identity,
+  fetch: doFetch = fetch,
+  signal,
+}: {
+  apiBase: string;
+  thumbnailUrl: string;
+  projectKey: string;
+  locale: string;
+  identity: string;
+  fetch?: typeof fetch;
+  signal?: AbortSignal;
+}): Promise<Blob> {
+  const url = `${apiBase.replace(/\/+$/, "")}${thumbnailUrl}${
+    thumbnailUrl.includes("?") ? "&" : "?"
+  }key=${encodeURIComponent(projectKey)}`;
+  const response = await doFetch(url, {
+    headers: { "accept-language": locale, [IDENTITY_HEADER]: identity },
+    credentials: "omit",
+    signal,
+  });
+  if (!response.ok) throw new IntakeError("network", `http-${response.status}`);
+  return response.blob();
+}

@@ -65,6 +65,14 @@ export function serveFixture(port = 0) {
         };
         return Response.json({ ok: requests.teamReplies(id, body) });
       }
+      // A file thumbnail: the identity header is required, as on the API.
+      if (url.pathname.startsWith("/public/requests/files/"))
+        return request.headers.get("x-pulsarix-identity")
+          ? new Response(
+              '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#cdd5f4"/><rect x="12" y="14" width="72" height="14" rx="3" fill="#4a5296"/><rect x="12" y="38" width="44" height="44" rx="3" fill="#8f98d8"/></svg>',
+              { headers: { "content-type": "image/svg+xml" } },
+            )
+          : new Response("no", { status: 401 });
       if (url.pathname === "/public/live/requests")
         return requests.live(
           request.headers.get("x-pulsarix-identity"),

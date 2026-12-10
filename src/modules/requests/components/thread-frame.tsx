@@ -71,7 +71,7 @@ export function ThreadFooter({
       {detail && !declined && !resolved ? (
         <Button
           type="button"
-          variant="tonal"
+          variant="filled"
           loading={acting}
           onClick={onResolve}
         >
@@ -81,7 +81,7 @@ export function ThreadFooter({
       {resolved && detail?.canReopen ? (
         <Button
           type="button"
-          variant="tonal"
+          variant="filled"
           loading={acting}
           onClick={onReopen}
         >
