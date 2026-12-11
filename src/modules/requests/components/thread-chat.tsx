@@ -1,5 +1,4 @@
 import {
-  Badge,
   ChatMarkdown,
   ChatMessage,
   ChatMessageSeparator,
@@ -11,6 +10,7 @@ import { ACCEPTED_TYPES } from "../../files/model/rules";
 import type { RequestDetail } from "../api";
 import type { RequestsMessages } from "../model/messages";
 import { pageNonce } from "../model/nonce";
+import { FileChip, type ThumbnailSource } from "./thread-files";
 
 export interface Composer {
   value: string;
@@ -67,12 +67,14 @@ export function ThreadChat({
   composer,
   formatDate,
   formatTime,
+  thumbnails,
 }: {
   text: RequestsMessages;
   detail: RequestDetail;
   composer: Composer;
   formatDate: (iso: string) => string;
   formatTime: (iso: string) => string;
+  thumbnails: ThumbnailSource;
 }) {
   const t = text.thread;
   const host = useRef<HTMLDivElement>(null);
@@ -141,11 +143,11 @@ export function ThreadChat({
                 message.files.length ? (
                   <ul
                     aria-label={t.attachments}
-                    className="m-0 flex list-none flex-wrap gap-1.5 p-0"
+                    className="m-0 flex list-none flex-wrap items-start gap-2 p-0"
                   >
                     {message.files.map((file) => (
                       <li key={file.id}>
-                        <Badge variant="soft">{file.name}</Badge>
+                        <FileChip file={file} source={thumbnails} />
                       </li>
                     ))}
                   </ul>

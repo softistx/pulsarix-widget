@@ -82,6 +82,7 @@ export default function Thread({
               text={text}
               detail={detail}
               formatDate={formatDate}
+              thumbnails={{ apiBase, projectKey, identity, locale }}
               formatTime={(iso) => time.format(new Date(iso))}
               composer={{
                 value: reply.value,

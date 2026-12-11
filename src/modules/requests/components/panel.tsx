@@ -1,13 +1,14 @@
 import {
   Button,
   DialogBody,
+  DialogClose,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@softistx/material/embed";
 import { useState } from "react";
 import type { Locale } from "../../../config";
+import { inlineGlyph } from "../../../core/glyphs";
 import type { Messages } from "../../../core/messages";
 import type { RequestSummary } from "../api";
 import { useRequestList } from "../hooks/use-request-list";
@@ -53,7 +54,6 @@ export interface RequestsPanelProps {
   onError?: (detail: { code: string }) => void;
   /** "Delete my data" erased this many requests (the page hears `pulsarix:erase`). */
   onErase?: (detail: { requests: number }) => void;
-  onClose: () => void;
   /** The "New request" action of the first-use state. */
   onNewRequest: () => void;
 }
@@ -73,7 +73,6 @@ export default function RequestsPanel({
   onReply,
   onError,
   onErase,
-  onClose,
   onNewRequest,
 }: RequestsPanelProps) {
   const text = REQUESTS_MESSAGES[locale];
@@ -131,7 +130,11 @@ export default function RequestsPanel({
   return (
     <>
       <DialogHeader>
-        <div className="flex items-start justify-between gap-2">
+        {/* Temporary, until @softistx/material#6672 (the X reads the icon sheet): drawn inline. */}
+        <DialogClose aria-label={messages.close}>
+          {inlineGlyph("xmark")}
+        </DialogClose>
+        <div className="flex items-center justify-between gap-2 pe-12">
           <DialogTitle>{messages.myRequests}</DialogTitle>
           {hasRequests ? (
             <Button
@@ -149,6 +152,17 @@ export default function RequestsPanel({
         <DialogDescription>{text.description}</DialogDescription>
       </DialogHeader>
       <DialogBody role="region" aria-label={messages.myRequests}>
+        {(list.counts?.all ?? 0) > 0 ? (
+          <Button
+            type="button"
+            variant="filled"
+            className="mb-4 min-h-11 w-full sm:w-auto"
+            onClick={onNewRequest}
+          >
+            {inlineGlyph("plus", "size-4")}
+            {text.none.action}
+          </Button>
+        ) : null}
         <RequestsListBody
           messages={messages}
           locale={locale}
@@ -157,16 +171,6 @@ export default function RequestsPanel({
           onNewRequest={onNewRequest}
         />
       </DialogBody>
-      <DialogFooter>
-        <Button type="button" variant="tonal" onClick={onClose}>
-          {messages.close}
-        </Button>
-        {(list.counts?.all ?? 0) > 0 ? (
-          <Button type="button" variant="tonal" onClick={onNewRequest}>
-            {text.none.action}
-          </Button>
-        ) : null}
-      </DialogFooter>
     </>
   );
 }

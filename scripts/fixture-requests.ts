@@ -61,7 +61,13 @@ function seed(): Request[] {
       unread: 0,
       description:
         "When I press Pay on the cart page nothing happens, on Chrome and on my phone.",
-      files: [{ id: "f1", name: "screenshot.png", thumbnailUrl: null }],
+      files: [
+        {
+          id: "f1",
+          name: "screenshot.png",
+          thumbnailUrl: "/public/requests/files/f1",
+        },
+      ],
       thread: [
         team(
           "m1",
@@ -100,7 +106,13 @@ function seed(): Request[] {
           "m2",
           "2026-11-17T10:01:00Z",
           "Here is a picture of where it is.",
-          [{ id: "f2", name: "billing-settings.png", thumbnailUrl: null }],
+          [
+            {
+              id: "f2",
+              name: "billing-settings.png",
+              thumbnailUrl: "/public/requests/files/f2",
+            },
+          ],
         ),
       ],
       canReopen: false,
