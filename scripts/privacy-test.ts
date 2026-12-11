@@ -1,6 +1,6 @@
 /**
  * The privacy slice's acceptance (W3c), run in Chromium against the fixture stub, under a strict
- * CSP (`/strict-identified`: `connect-src 'self'`, no `blob:` image source):
+ * CSP (`/strict-identified`: `connect-src 'self'`, `img-src` allows `blob:`):
  *   - the e-mail switch starts from `emailsOn`, flips at once and the choice reaches the API;
  *   - a refused choice (429, `/strict-limited`) rolls back with a message;
  *   - "Delete my data" opens a confirm dialog inside the shadow root: Cancel erases nothing, the

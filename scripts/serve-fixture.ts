@@ -4,7 +4,7 @@
  *   /baseline  the same page without the widget (the reference for the leak test)
  *   /dist/*    the build output
  *   /dark, /dark-identified  the host page on a dark background (anonymous, identified)
- *   /strict    the same page under a strict CSP (no inline script, no `blob:` image source)
+ *   /strict    the same page under a strict CSP (no inline script; `img-src` allows `blob:` for thread previews)
  *   /strict-identified  the strict page with an identity token
  *   /strict-limited  the same, its token gets a 429 on the e-mail choice and "Delete my data"
  *   /identified, /identified-empty, /identified-expired  the page with an identity token (six
@@ -25,7 +25,7 @@ const root = join(import.meta.dir, "..");
 
 /** Every connection the page may make is to its own origin: that is the whole policy a host needs. */
 const STRICT_CSP =
-  "default-src 'none'; script-src 'self'; style-src 'nonce-host'; style-src-attr 'none'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'";
+  "default-src 'none'; script-src 'self'; style-src 'nonce-host'; style-src-attr 'none'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'";
 
 /** The pages that hand the loader an identity token. */
 const IDENTITIES: Record<string, string> = {

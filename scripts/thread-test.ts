@@ -1,6 +1,6 @@
 /**
  * The request-thread slice's acceptance (W3b), run in Chromium against the fixture stub, under a
- * strict CSP (`/strict-identified`: `connect-src 'self'`, no `blob:` image source):
+ * strict CSP (`/strict-identified`: `connect-src 'self'`, `img-src` allows `blob:`):
  *   - a thread opens from My requests and the live stream opens with it (`fetch`, identity header);
  *   - a reply with a file goes up by ticket; a team reply reaches the open thread through the stream;
  *   - `pulsarix:unread` and `pulsarix:reply` reach the host page;

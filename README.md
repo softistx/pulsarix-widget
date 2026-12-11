@@ -286,7 +286,7 @@ attribute of the element, so it is visible in the DOM (prefer `identify()` when 
   A declined request is read-only and shows its reason. Opening a thread marks it read.
 - While a thread is open the widget reads `GET /public/live/requests` with `fetch` (the identity in
   the header; an `EventSource` cannot send one) so a team reply appears at once, and stops reading
-  when the thread closes. The page's CSP needs `connect-src` for the widget's API origin only.
+  when the thread closes. The page's CSP needs `connect-src` for the widget's API origin, and `img-src` with `blob:` for the thread's image previews.
 - **Expired or refused token**: when the API refuses the token (a 401 on a read, a 401 or 403 on
   the live stream) or the stream ends with `expired`, the list or the open thread shows the session-expired message and the page hears `pulsarix:error` once with the code
   (`intake.errors.identity-invalid`,
@@ -420,7 +420,7 @@ the query or the fragment), shown under it ("Captured on ...") and in the editor
 (`capture-1-page`, `capture-2-page`, ... by position among the captures; those keys are reserved: a
 host entry of that shape is dropped, and when the whole passes the metadata limits the host's entries
 are dropped from the end first). A report is complete without
-any of this. No `blob:` image source is needed in your CSP (the editor draws on canvases), and a
+any of this. The editor draws on canvases, so it needs no `blob:` image source (a thread's image previews do: see section 4 of docs/integration.md), and a
 `Permissions-Policy` without `display-capture` turns the capture button off.
 
 Events, on the element and through `on(name, cb)`: `pulsarix:ready` (asynchronous, in a microtask,
@@ -455,7 +455,9 @@ the report goes out.
   off for a key when its project switches attachments off (`widgetConfig.attachments`); the
   screenshot pane goes with them.
 - The files go to the same origin as the report, so `connect-src` is unchanged. Thumbnails are
-  drawn on canvases, so no `img-src blob:` is needed. Capture needs `display-capture` in the
+  drawn on canvases. The image previews of a request's thread are blob URLs, so the host's CSP needs
+  `img-src ... blob:` for them (see section 4 of docs/integration.md); without it the preview falls back to
+  the file's name chip. Capture needs `display-capture` in the
   host's `Permissions-Policy` (the upload of an image works without it).
 - The list's own labels (the "Attachments" name, "Remove") come from `@softistx/material/embed`
   and follow the widget's locale through `I18nProvider`, like every refusal and the confirmation.
