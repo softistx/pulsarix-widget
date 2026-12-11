@@ -10,7 +10,7 @@ import { ACCEPTED_TYPES } from "../../files/model/rules";
 import type { RequestDetail } from "../api";
 import type { RequestsMessages } from "../model/messages";
 import { pageNonce } from "../model/nonce";
-import { FileChip, type ThumbnailSource } from "./thread-files";
+import { type ThumbnailSource, thumbnailPreview } from "./thread-files";
 
 export interface Composer {
   value: string;
@@ -79,6 +79,7 @@ export function ThreadChat({
   const t = text.thread;
   const host = useRef<HTMLDivElement>(null);
   useOpenAtLatest(host);
+  const resolve = thumbnailPreview(thumbnails, detail);
   const items = [
     {
       id: "original",
@@ -139,20 +140,13 @@ export function ThreadChat({
               avatarFallback={t.team.charAt(0)}
               timestamp={formatTime(message.at)}
               text={message.from === "reporter" ? message.body : undefined}
-              footer={
-                message.files.length ? (
-                  <ul
-                    aria-label={t.attachments}
-                    className="m-0 flex list-none flex-wrap items-start gap-2 p-0"
-                  >
-                    {message.files.map((file) => (
-                      <li key={file.id}>
-                        <FileChip file={file} source={thumbnails} />
-                      </li>
-                    ))}
-                  </ul>
-                ) : undefined
-              }
+              attachments={message.files.map((file) => ({
+                id: file.id,
+                name: file.name,
+                // A file with a thumbnail is an image; any other keeps material's name chip.
+                type: file.thumbnailUrl ? "image/*" : undefined,
+              }))}
+              resolvePreview={resolve}
             >
               {message.from === "reporter" ? undefined : (
                 <ChatMarkdown
