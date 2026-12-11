@@ -33,7 +33,6 @@ export interface RequestsMessages {
     declinedTitle: string;
     declinedNoReason: string;
     readOnly: string;
-    attachments: string;
     needText: string;
     filesFailed: (names: string) => string;
     errors: {
@@ -122,7 +121,6 @@ export const REQUESTS_MESSAGES: Record<Locale, RequestsMessages> = {
       declinedTitle: "This request was declined",
       declinedNoReason: "The team gave no reason.",
       readOnly: "A declined request is read-only.",
-      attachments: "Attachments",
       needText: "Write a message to go with your files.",
       filesFailed: (names) =>
         `Your reply was sent, but these files did not upload: ${names}.`,
@@ -210,7 +208,6 @@ export const REQUESTS_MESSAGES: Record<Locale, RequestsMessages> = {
       declinedTitle: "Cette demande a été refusée",
       declinedNoReason: "L'équipe n'a donné aucune raison.",
       readOnly: "Une demande refusée est en lecture seule.",
-      attachments: "Pièces jointes",
       needText: "Écrivez un message pour accompagner vos fichiers.",
       filesFailed: (names) =>
         `Votre réponse est envoyée, mais ces fichiers n'ont pas été transférés : ${names}.`,
