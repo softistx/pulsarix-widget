@@ -1,7 +1,6 @@
 /**
  * The attached-files slice's acceptance (W2c), run in Chromium against the fixture stub, under a
- * strict CSP (`/strict`: `connect-src 'self'`, no inline style but the host's own, no `blob:`
- * image source):
+ * strict CSP (`/strict`: `connect-src 'self'`, no inline style but the host's own, `img-src` allows `blob:`):
  *   - chosen files are uploaded by ticket (a PUT each) and the confirmation counts them;
  *   - a refused file is shown with its reason and is never sent;
  *   - a file the API cannot take is a partial failure, worded in the confirmation;

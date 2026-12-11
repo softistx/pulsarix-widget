@@ -334,11 +334,13 @@ the file uploads and the live stream of an open thread; the same origin for all 
 ```
 Content-Security-Policy:
   script-src 'self' 'nonce-<per-request>' https://<pulsarix-host>;
+  img-src 'self' blob:;
   connect-src 'self' https://<pulsarix-host>;
 ```
 
-- Nothing else is needed for images or capture: thumbnails and the screenshot editor draw on canvases,
-  so there is no `img-src blob:`. Screen capture needs `display-capture` in your `Permissions-Policy`
+- Images: thumbnails and the screenshot editor draw on canvases, but the image previews in a request's
+  thread are blob URLs fetched with the identity header (never `<img src>` with the token in the URL), so
+  `img-src` needs `blob:`. Without it the preview falls back to the file's name chip. Screen capture needs `display-capture` in your `Permissions-Policy`
   (uploading an image works without it).
 - Lazy chunks come from the same pulsarix host, so no extra `script-src` entry: the screenshot editor
   (fetched on the first capture) and the markdown renderer of the team's replies (`chat-markdown-*.js`,
