@@ -6,7 +6,7 @@ import { useThread } from "../hooks/use-thread";
 import { REQUESTS_MESSAGES } from "../model/messages";
 import { ThreadAlerts } from "./thread-alerts";
 import { ThreadChat } from "./thread-chat";
-import { ThreadFooter, ThreadHeader } from "./thread-frame";
+import { ThreadHeader } from "./thread-frame";
 
 export interface ThreadProps {
   locale: Locale;
@@ -66,6 +66,10 @@ export default function Thread({
         detail={detail}
         title={title}
         formatDate={formatDate}
+        acting={reply.acting}
+        onBack={onBack}
+        onResolve={() => void reply.change(resolveRequest)}
+        onReopen={() => void reply.change(reopenRequest)}
       />
       <DialogBody role="region" aria-label={t.label}>
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-3">
@@ -96,14 +100,6 @@ export default function Thread({
           ) : null}
         </div>
       </DialogBody>
-      <ThreadFooter
-        text={text}
-        detail={detail}
-        acting={reply.acting}
-        onBack={onBack}
-        onResolve={() => void reply.change(resolveRequest)}
-        onReopen={() => void reply.change(reopenRequest)}
-      />
     </>
   );
 }

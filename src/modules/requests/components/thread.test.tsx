@@ -247,6 +247,17 @@ describe("request thread", () => {
     await screen.findByRole("button", { name: /Open request/ });
   });
 
+  test("the thread has no footer: Back and Resolve are in the header", async () => {
+    await openThread();
+    const resolve = await screen.findByRole("button", { name: "Resolve" });
+    const back = screen.getByRole("button", { name: "Back" });
+    const header =
+      back.closest("[data-slot='dialog-header']") ??
+      back.parentElement?.parentElement;
+    expect(header?.contains(resolve)).toBe(true);
+    expect(document.querySelector("[data-slot='dialog-footer']")).toBeNull();
+  });
+
   test("a reply is sent with its text and the thread is read again", async () => {
     await openThread();
     const box = await screen.findByPlaceholderText("Write a reply...");
