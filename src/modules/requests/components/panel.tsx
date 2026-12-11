@@ -156,7 +156,7 @@ export default function RequestsPanel({
           <Button
             type="button"
             variant="filled"
-            className="mb-4 min-h-11 w-full sm:w-auto"
+            className="mb-4 min-h-11 w-full sm:w-auto!"
             onClick={onNewRequest}
           >
             {inlineGlyph("plus", "size-4")}
