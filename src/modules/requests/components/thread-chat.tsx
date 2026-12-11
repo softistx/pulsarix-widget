@@ -143,7 +143,7 @@ export function ThreadChat({
                 message.files.length ? (
                   <ul
                     aria-label={t.attachments}
-                    className="m-0 flex list-none flex-wrap gap-1.5 p-0"
+                    className="m-0 flex list-none flex-wrap items-start gap-2 p-0"
                   >
                     {message.files.map((file) => (
                       <li key={file.id}>

@@ -65,7 +65,7 @@ export function FileChip({
       src={src}
       alt={file.name}
       loading="lazy"
-      className="size-11 rounded-md border border-border object-cover"
+      className="block h-auto max-h-[120px] w-auto max-w-[160px] rounded-[6px] border border-border bg-card object-contain"
       data-testid="thumbnail"
     />
   );
