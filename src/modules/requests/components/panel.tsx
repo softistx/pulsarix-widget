@@ -153,15 +153,17 @@ export default function RequestsPanel({
       </DialogHeader>
       <DialogBody role="region" aria-label={messages.myRequests}>
         {(list.counts?.all ?? 0) > 0 ? (
-          <Button
-            type="button"
-            variant="filled"
-            className="mb-4 min-h-11 w-full sm:w-auto!"
-            onClick={onNewRequest}
-          >
-            {inlineGlyph("plus", "size-4")}
-            {text.none.action}
-          </Button>
+          <div className="mb-4 flex justify-end">
+            <Button
+              type="button"
+              variant="filled"
+              className="min-h-11"
+              onClick={onNewRequest}
+            >
+              {inlineGlyph("plus", "size-4")}
+              {text.none.action}
+            </Button>
+          </div>
         ) : null}
         <RequestsListBody
           messages={messages}
