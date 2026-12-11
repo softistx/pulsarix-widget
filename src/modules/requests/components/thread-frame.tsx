@@ -83,7 +83,7 @@ export function ThreadHeader({
         <Button
           type="button"
           variant="filled"
-          className="mt-2 min-h-11 w-full sm:w-auto! sm:self-start"
+          className="mt-2 min-h-11 self-end"
           loading={acting}
           onClick={onResolve}
         >
@@ -95,7 +95,7 @@ export function ThreadHeader({
         <Button
           type="button"
           variant="filled"
-          className="mt-2 min-h-11 w-full sm:w-auto! sm:self-start"
+          className="mt-2 min-h-11 self-end"
           loading={acting}
           onClick={onReopen}
         >
