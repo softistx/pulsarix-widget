@@ -1,13 +1,12 @@
 import {
-  Button,
   DialogBody,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@softistx/material/embed";
 import type { Locale } from "../../../config";
 import { REQUESTS_MESSAGES } from "../model/messages";
 import { Privacy, type PrivacyProps } from "./privacy";
+import { BackButton } from "./thread-frame";
 
 /** The reporter's preferences, behind the list's gear: e-mails about the replies, "Delete my data". */
 export function Preferences({
@@ -19,16 +18,14 @@ export function Preferences({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{text.prefs.title}</DialogTitle>
+        <div className="flex min-w-0 items-center gap-1 pe-12">
+          <BackButton label={text.thread.back} onBack={onBack} />
+          <DialogTitle>{text.prefs.title}</DialogTitle>
+        </div>
       </DialogHeader>
       <DialogBody role="region" aria-label={text.prefs.title}>
         <Privacy locale={locale} {...privacy} />
       </DialogBody>
-      <DialogFooter>
-        <Button type="button" variant="tonal" onClick={onBack}>
-          {text.thread.back}
-        </Button>
-      </DialogFooter>
     </>
   );
 }
