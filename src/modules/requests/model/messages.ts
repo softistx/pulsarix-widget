@@ -17,8 +17,24 @@ export interface RequestsMessages {
   retry: string;
   /** Opening a request: its thread. */
   open: (title: string) => string;
+  /** The thread's system lines. */
+  events: {
+    handledBy: (name: string) => string;
+    handledByTeam: (name: string) => string;
+    inProgress: string;
+    resolved: string;
+    declined: string;
+    declinedWhy: (reason: string) => string;
+    closed: string;
+    reopened: string;
+  };
+  /** The handler in the thread's header and its avatar's label. */
+  handler: { by: (name: string) => string; byTeam: (name: string) => string };
   thread: {
     back: string;
+    typing: (name: string) => string;
+    /** The reporter's last message once the API has it. */
+    sent: string;
     label: string;
     you: string;
     team: string;
@@ -104,8 +120,24 @@ export const REQUESTS_MESSAGES: Record<Locale, RequestsMessages> = {
     more: "Show more",
     retry: "Try again",
     open: (title) => `Open request: ${title}`,
+    events: {
+      handledBy: (name) => `${name} is handling your request`,
+      handledByTeam: (name) => `The ${name} team is handling your request`,
+      inProgress: "Request in progress",
+      resolved: "Request resolved",
+      declined: "Request declined",
+      declinedWhy: (reason) => `Request declined \u2014 ${reason}`,
+      closed: "Request closed",
+      reopened: "Request reopened",
+    },
+    handler: {
+      by: (name) => `Handled by ${name}`,
+      byTeam: (name) => `Handled by the ${name} team`,
+    },
     thread: {
       back: "Back",
+      typing: (name) => `${name} is typing`,
+      sent: "Sent",
       label: "Conversation",
       you: "You",
       team: "Team",
@@ -190,8 +222,24 @@ export const REQUESTS_MESSAGES: Record<Locale, RequestsMessages> = {
     more: "Afficher plus",
     retry: "Réessayer",
     open: (title) => `Ouvrir la demande : ${title}`,
+    events: {
+      handledBy: (name) => `${name} traite votre demande`,
+      handledByTeam: (name) => `L'équipe ${name} traite votre demande`,
+      inProgress: "Demande en cours",
+      resolved: "Demande résolue",
+      declined: "Demande refusée",
+      declinedWhy: (reason) => `Demande refusée \u2014 ${reason}`,
+      closed: "Demande close",
+      reopened: "Demande rouverte",
+    },
+    handler: {
+      by: (name) => `Traitée par ${name}`,
+      byTeam: (name) => `Traitée par l'équipe ${name}`,
+    },
     thread: {
       back: "Retour",
+      typing: (name) => `${name} écrit`,
+      sent: "Envoyé",
       label: "Conversation",
       you: "Vous",
       team: "Équipe",

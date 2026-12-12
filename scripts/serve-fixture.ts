@@ -65,6 +65,13 @@ export function serveFixture(port = 0) {
         };
         return Response.json({ ok: requests.teamReplies(id, body) });
       }
+      if (url.pathname === "/__typing" && request.method === "POST") {
+        const { id, typist } = (await request.json()) as {
+          id: string;
+          typist?: "person" | "team";
+        };
+        return Response.json({ ok: requests.typing(id, typist) });
+      }
       // A file thumbnail: the identity header is required, as on the API.
       if (url.pathname.startsWith("/public/requests/files/"))
         return request.headers.get("x-pulsarix-identity")

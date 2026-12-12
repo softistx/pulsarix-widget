@@ -7,9 +7,13 @@ import {
 } from "@softistx/material/embed";
 import { type RefObject, useEffect, useRef } from "react";
 import { ACCEPTED_TYPES } from "../../files/model/rules";
-import type { RequestDetail } from "../api";
+import type { Handler, RequestDetail } from "../api";
+import type { PendingMessage } from "../hooks/use-reply";
 import type { RequestsMessages } from "../model/messages";
 import { pageNonce } from "../model/nonce";
+import { eventText, timelineOf } from "../model/timeline";
+import { HandlerAvatar } from "./handler-avatar";
+import { SystemLine } from "./system-line";
 import { type ThumbnailSource, thumbnailPreview } from "./thread-files";
 
 export interface Composer {
@@ -18,7 +22,9 @@ export interface Composer {
   files: File[];
   onFilesChange: (files: File[]) => void;
   onSend: (body: string, attached: File[]) => void;
-  sending: boolean;
+  /** The reporter's messages the API may not have yet, with their state. */
+  pending: PendingMessage[];
+  onRetry: (key: string) => void;
 }
 
 /**
@@ -68,6 +74,7 @@ export function ThreadChat({
   formatDate,
   formatTime,
   thumbnails,
+  typist,
 }: {
   text: RequestsMessages;
   detail: RequestDetail;
@@ -75,6 +82,8 @@ export function ThreadChat({
   formatDate: (iso: string) => string;
   formatTime: (iso: string) => string;
   thumbnails: ThumbnailSource;
+  /** The member writing to this request, while they write. */
+  typist: Handler | null;
 }) {
   const t = text.thread;
   const host = useRef<HTMLDivElement>(null);
@@ -82,17 +91,34 @@ export function ThreadChat({
   const resolve = thumbnailPreview(thumbnails, detail);
   const items = [
     {
+      __typename: "RequestMessage" as const,
       id: "original",
       from: "reporter" as const,
       body: detail.description,
       at: detail.createdAt,
       files: detail.files,
     },
-    ...detail.thread,
+    ...timelineOf(detail),
   ];
+  // A pending message the thread already holds (matched by the id the API returned) is not shown twice.
+  const stored = new Set(items.map((item) => item.id));
+  const pending = composer.pending.filter(
+    (entry) => !entry.messageId || !stored.has(entry.messageId),
+  );
+  // "Sent" marks the reporter's last message while the team has not answered it.
+  const last = items[items.length - 1];
+  const sentId =
+    pending.length === 0 &&
+    last?.__typename === "RequestMessage" &&
+    last.from === "reporter"
+      ? last.id
+      : null;
   return (
     <NonceProvider nonce={pageNonce()}>
-      <div ref={host} className="contents">
+      <div
+        ref={host}
+        className="contents [&_.nxgt-typing-dot]:[background-color:var(--foreground)]!"
+      >
         <ChatThread
           surface="card"
           className={
@@ -100,7 +126,14 @@ export function ThreadChat({
               ? "h-[min(460px,58dvh)] max-sm:h-[42dvh]"
               : "h-auto max-h-[min(460px,58dvh)] max-sm:max-h-[42dvh]"
           }
-          messageListProps={{ itemCount: items.length + 1 }}
+          messageListProps={{
+            itemCount: items.length + pending.length + 1,
+            isTyping: typist !== null,
+            typingLabel: typist ? t.typing(typist.name) : undefined,
+            typingAvatar: typist ? (
+              <HandlerAvatar handler={typist} source={thumbnails} />
+            ) : undefined,
+          }}
           composerPlacement="auto"
           composerProps={
             detail.canReply
@@ -110,7 +143,6 @@ export function ThreadChat({
                   attachments: composer.files,
                   onAttachmentsChange: composer.onFilesChange,
                   onSend: composer.onSend,
-                  isLoading: composer.sending,
                   placeholder: t.placeholder,
                   sendLabel: t.send,
                   attachmentLabel: t.attach,
@@ -132,31 +164,64 @@ export function ThreadChat({
           <ChatMessageSeparator label={formatDate(detail.createdAt)} />
           {/* The team's replies are markdown (a lazy chunk, plain text until it arrives); what the
             reporter typed stays plain text, never markdown and never auto-linked. */}
-          {items.map((message) => (
+          {items.map((item) =>
+            item.__typename === "RequestEvent" ? (
+              <SystemLine
+                key={item.id}
+                text={eventText(text.events, item)}
+                time={formatTime(item.at)}
+                avatar={
+                  item.kind === "HANDLED" && item.handler ? (
+                    <HandlerAvatar handler={item.handler} source={thumbnails} />
+                  ) : undefined
+                }
+              />
+            ) : (
+              <ChatMessage
+                key={item.id}
+                variant={item.from === "reporter" ? "user" : "assistant"}
+                author={item.from === "reporter" ? t.you : t.team}
+                avatarFallback={t.team.charAt(0)}
+                timestamp={
+                  item.id === sentId
+                    ? `${formatTime(item.at)} \u00b7 ${t.sent}`
+                    : formatTime(item.at)
+                }
+                text={item.from === "reporter" ? item.body : undefined}
+                attachments={item.files.map((file) => ({
+                  id: file.id,
+                  name: file.name,
+                  // A file with a thumbnail is an image; any other keeps material's name chip.
+                  type: file.thumbnailUrl ? "image/*" : undefined,
+                }))}
+                resolvePreview={resolve}
+              >
+                {item.from === "reporter" ? undefined : (
+                  <ChatMarkdown
+                    content={item.body}
+                    math={false}
+                    mermaid={false}
+                    flow={false}
+                  />
+                )}
+              </ChatMessage>
+            ),
+          )}
+          {pending.map((entry) => (
             <ChatMessage
-              key={message.id}
-              variant={message.from === "reporter" ? "user" : "assistant"}
-              author={message.from === "reporter" ? t.you : t.team}
-              avatarFallback={t.team.charAt(0)}
-              timestamp={formatTime(message.at)}
-              text={message.from === "reporter" ? message.body : undefined}
-              attachments={message.files.map((file) => ({
-                id: file.id,
-                name: file.name,
-                // A file with a thumbnail is an image; any other keeps material's name chip.
-                type: file.thumbnailUrl ? "image/*" : undefined,
-              }))}
-              resolvePreview={resolve}
-            >
-              {message.from === "reporter" ? undefined : (
-                <ChatMarkdown
-                  content={message.body}
-                  math={false}
-                  mermaid={false}
-                  flow={false}
-                />
-              )}
-            </ChatMessage>
+              key={entry.key}
+              variant="user"
+              author={t.you}
+              status={entry.status}
+              timestamp={
+                entry.status === "sent"
+                  ? `${formatTime(entry.at)} \u00b7 ${t.sent}`
+                  : formatTime(entry.at)
+              }
+              text={entry.body}
+              attachments={entry.files.map((file) => ({ name: file.name }))}
+              onRetry={() => composer.onRetry(entry.key)}
+            />
           ))}
         </ChatThread>
       </div>

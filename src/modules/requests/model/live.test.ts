@@ -74,7 +74,70 @@ describe("streamRequests", () => {
         "event: unread\ndata: {}\n\n",
       ),
     ]);
-    expect(events).toEqual([{ type: "updated", id: "r1", unread: 2 }]);
+    expect(events).toEqual([
+      {
+        type: "updated",
+        id: "r1",
+        unread: 2,
+        publicState: null,
+        handler: null,
+        events: [],
+      },
+    ]);
+  });
+
+  test("an update carries its state, handler and new events; a typing frame its typist", async () => {
+    const handler = { name: "Awa", avatarUrl: "/a?v=1", isOrganisation: false };
+    const frame = {
+      id: "r1",
+      publicState: "inProgress",
+      unread: 0,
+      handler,
+      events: [
+        {
+          id: "e1",
+          kind: "HANDLED",
+          at: "2026-12-01T10:00:00Z",
+          state: null,
+          reason: null,
+          handler,
+        },
+        { id: "e2", kind: "OTHER", at: "2026-12-01T10:00:00Z" },
+      ],
+    };
+    const { events } = await run([
+      stream(
+        `event: request.updated\ndata: ${JSON.stringify(frame)}\n\n`,
+        `event: typing\ndata: ${JSON.stringify({ id: "r1", typist: handler, expiresAt: "2026-12-01T10:00:03Z" })}\n\n`,
+        'event: typing\ndata: {"id":"r1","typist":{},"expiresAt":"x"}\n\n',
+      ),
+    ]);
+    expect(events).toEqual([
+      {
+        type: "updated",
+        id: "r1",
+        unread: 0,
+        publicState: "inProgress",
+        handler,
+        events: [
+          {
+            __typename: "RequestEvent",
+            id: "e1",
+            kind: "HANDLED",
+            at: "2026-12-01T10:00:00Z",
+            state: null,
+            reason: null,
+            handler,
+          },
+        ],
+      },
+      {
+        type: "typing",
+        id: "r1",
+        typist: handler,
+        expiresAt: Date.parse("2026-12-01T10:00:03Z"),
+      },
+    ]);
   });
 
   test("expired is reported and the stream is not reopened", async () => {

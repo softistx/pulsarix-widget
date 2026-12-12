@@ -29,6 +29,15 @@ describe("teamCount and endCode", () => {
   });
 });
 
+const updated = (id: string, unread: number) => ({
+  type: "updated" as const,
+  id,
+  unread,
+  publicState: null,
+  handler: null,
+  events: [],
+});
+
 describe("threadStreamHandler", () => {
   const setup = (signal = new AbortController().signal) => {
     const calls: string[] = [];
@@ -44,10 +53,20 @@ describe("threadStreamHandler", () => {
         },
       },
       read: () => calls.push("read"),
+      apply: (event) => calls.push(`apply:${event.id}`),
+      typing: (event) => calls.push(`typing:${event.id}`),
       end: (code, error) => calls.push(`end:${code}:${error.kind}`),
     });
     return { calls, heard, handler };
   };
+
+  test("passes a typing frame on for this thread only", () => {
+    const { calls, handler } = setup();
+    const typist = { name: "Awa", avatarUrl: null, isOrganisation: false };
+    handler({ type: "typing", id: "r2", typist, expiresAt: 1 });
+    handler({ type: "typing", id: "r1", typist, expiresAt: 1 });
+    expect(calls).toEqual(["typing:r1"]);
+  });
 
   test("passes the unread count on", () => {
     const { calls, handler } = setup();
@@ -57,11 +76,11 @@ describe("threadStreamHandler", () => {
 
   test("re-reads this thread, hears another request's growing unread once", () => {
     const { calls, heard, handler } = setup();
-    handler({ type: "updated", id: "r1", unread: 1 });
-    handler({ type: "updated", id: "r2", unread: 1 });
-    handler({ type: "updated", id: "r2", unread: 1 });
-    handler({ type: "updated", id: "r2", unread: 2 });
-    expect(calls).toEqual(["read", "reply:r2", "reply:r2"]);
+    handler(updated("r1", 1));
+    handler(updated("r2", 1));
+    handler(updated("r2", 1));
+    handler(updated("r2", 2));
+    expect(calls).toEqual(["apply:r1", "read", "reply:r2", "reply:r2"]);
     expect(heard.get("r2")).toBe(2);
   });
 

@@ -1,15 +1,19 @@
-import { Badge, ListRow } from "@softistx/material/embed";
+import { Badge, Icon, ListRow } from "@softistx/material/embed";
 import type { Locale } from "../../../config";
 import type { Messages } from "../../../core/messages";
 import type { PublicState, RequestSummary } from "../api";
 import { REQUESTS_MESSAGES } from "../model/messages";
 import { STATE_TONE } from "../model/state-tone";
+import { HandlerAvatar } from "./handler-avatar";
+import type { ThumbnailSource } from "./thread-files";
 
 export interface RequestListProps {
   messages: Messages;
   locale: Locale;
   label: string;
   nodes: RequestSummary[];
+  /** Where the handlers' pictures come from; none, no avatar. */
+  source?: ThumbnailSource;
   onOpen: (request: RequestSummary) => void;
 }
 
@@ -23,6 +27,7 @@ export function RequestList({
   locale,
   label,
   nodes,
+  source,
   onOpen,
 }: RequestListProps) {
   const text = REQUESTS_MESSAGES[locale];
@@ -56,10 +61,41 @@ export function RequestList({
             className="block w-full cursor-pointer text-left"
           >
             <ListRow
-              unread={request.unread > 0}
+              unread={request.unread > 0 && !source}
               title={
-                <span className="block whitespace-normal break-words @md:truncate @md:whitespace-nowrap">
-                  {request.title}
+                <span className="flex min-w-0 items-center gap-2">
+                  {source ? (
+                    <span className="relative inline-flex shrink-0">
+                      {request.handler ? (
+                        <HandlerAvatar
+                          handler={request.handler}
+                          source={source}
+                          className="size-8 shrink-0 text-xs"
+                        />
+                      ) : (
+                        // Nobody handles it yet: the same disc, tonal, with an inbox, keeps the titles aligned.
+                        <span
+                          aria-hidden="true"
+                          className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground"
+                        >
+                          <Icon
+                            name="inbox"
+                            className="size-4"
+                            aria-hidden="true"
+                          />
+                        </span>
+                      )}
+                      {request.unread > 0 ? (
+                        <span
+                          aria-hidden="true"
+                          className="absolute -end-0.5 -top-0.5 size-3 rounded-full bg-primary ring-2 ring-card"
+                        />
+                      ) : null}
+                    </span>
+                  ) : null}
+                  <span className="min-w-0 whitespace-normal break-words @md:truncate @md:whitespace-nowrap">
+                    {request.title}
+                  </span>
                 </span>
               }
               meta={

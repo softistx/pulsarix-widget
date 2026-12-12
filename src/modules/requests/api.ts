@@ -70,8 +70,24 @@ export type ThreadMessage = Omit<
   from: "reporter" | "team";
 };
 
-export type RequestDetail = Omit<RequestQuery["request"], "thread"> & {
+type TimelineNode = RequestQuery["request"]["timeline"][number];
+export type TimelineMessage = Omit<
+  Extract<TimelineNode, { __typename: "RequestMessage" }>,
+  "from"
+> & { from: "reporter" | "team" };
+export type TimelineEvent = Extract<
+  TimelineNode,
+  { __typename: "RequestEvent" }
+>;
+export type TimelineItem = TimelineMessage | TimelineEvent;
+export type Handler = RequestQuery["request"]["handler"];
+
+export type RequestDetail = Omit<
+  RequestQuery["request"],
+  "thread" | "timeline"
+> & {
   thread: ThreadMessage[];
+  timeline: TimelineItem[];
 };
 
 interface CallBase {

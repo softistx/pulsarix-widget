@@ -1,8 +1,21 @@
 import { IDENTITY_HEADER } from "../../../core/api/api";
+import type { Handler, PublicState, TimelineEvent } from "../api";
+import { handlerOf, liveEvents } from "./timeline";
 
 export type LiveEvent =
   | { type: "unread"; count: number }
-  | { type: "updated"; id: string; unread: number }
+  | {
+      type: "updated";
+      id: string;
+      unread: number;
+      /** What the frame says about the request, when it says it. */
+      publicState: PublicState | null;
+      handler: Handler | null;
+      /** The system events since the last frame only. */
+      events: TimelineEvent[];
+    }
+  /** A member is writing to a request; the signal lapses at `expiresAt`. */
+  | { type: "typing"; id: string; typist: Handler; expiresAt: number }
   | { type: "expired" }
   /** The API refused the token (401 or 403): the stream is over. */
   | { type: "refused"; status: number };
@@ -104,6 +117,13 @@ function pause(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
+const PUBLIC_STATES: readonly string[] = [
+  "received",
+  "inProgress",
+  "resolved",
+  "declined",
+];
+
 function parse(block: string): LiveEvent | null {
   let name = "message";
   let data = "";
@@ -112,7 +132,7 @@ function parse(block: string): LiveEvent | null {
     if (line.startsWith("event:")) name = line.slice(6).trim();
     else if (line.startsWith("data:")) data += line.slice(5).trim();
   }
-  let body: { count?: unknown; id?: unknown; unread?: unknown } = {};
+  let body: Record<string, unknown> = {};
   try {
     body = data ? JSON.parse(data) : {};
   } catch {
@@ -125,7 +145,19 @@ function parse(block: string): LiveEvent | null {
       type: "updated",
       id: body.id,
       unread: typeof body.unread === "number" ? body.unread : 0,
+      publicState: PUBLIC_STATES.includes(body.publicState as PublicState)
+        ? (body.publicState as PublicState)
+        : null,
+      handler: handlerOf(body.handler),
+      events: liveEvents(body.events),
     };
+  if (name === "typing" && typeof body.id === "string") {
+    const typist = handlerOf(body.typist);
+    const expiresAt = Date.parse(String(body.expiresAt));
+    if (typist && !Number.isNaN(expiresAt))
+      return { type: "typing", id: body.id, typist, expiresAt };
+    return null;
+  }
   if (name === "expired") return { type: "expired" };
   return null;
 }

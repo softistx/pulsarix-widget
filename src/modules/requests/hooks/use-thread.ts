@@ -6,6 +6,8 @@ import { failure } from "../model/failure";
 import { streamRequests } from "../model/live";
 import { readThread } from "../model/thread-read";
 import { threadStreamHandler } from "../model/thread-stream";
+import { appendEvents, timelineOf } from "../model/timeline";
+import { useTyping } from "./use-typing";
 
 export type Load =
   | { status: "loading" }
@@ -61,6 +63,7 @@ export function useThread({
   onError,
 }: UseThreadOptions) {
   const [detail, setDetail] = useState<RequestDetail | null>(null);
+  const { typist, show: showTyping, hide: hideTyping } = useTyping();
   const [load, setLoad] = useState<Load>({ status: "loading" });
   const aborted = useRef(new AbortController());
   const seen = useRef<number | null>(null);
@@ -118,6 +121,20 @@ export function useThread({
         heard: heard.current,
         hear,
         read: () => void read(),
+        apply: (frame) => {
+          hideTyping();
+          setDetail((current) =>
+            current
+              ? {
+                  ...current,
+                  publicState: frame.publicState ?? current.publicState,
+                  handler: frame.handler ?? current.handler,
+                  timeline: appendEvents(timelineOf(current), frame.events),
+                }
+              : current,
+          );
+        },
+        typing: (frame) => showTyping(frame.typist, frame.expiresAt),
         end: (code, error) => {
           setLoad({ status: "error", error });
           tell(code);
@@ -125,7 +142,17 @@ export function useThread({
       }),
     });
     return () => controller.abort();
-  }, [apiBase, projectKey, identity, requestId, read, tell, rearm]);
+  }, [
+    apiBase,
+    projectKey,
+    identity,
+    requestId,
+    read,
+    tell,
+    rearm,
+    showTyping,
+    hideTyping,
+  ]);
 
-  return { detail, load, read, aborted };
+  return { detail, load, read, aborted, typist };
 }
