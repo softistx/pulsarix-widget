@@ -81,7 +81,6 @@ export function AttachMenu({
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuCheckboxItem
-          className="ps-7"
           checked={maskText}
           description={t.maskTextHint}
           disabled={busy || locked}

@@ -115,10 +115,7 @@ export function ThreadChat({
       : null;
   return (
     <NonceProvider nonce={pageNonce()}>
-      <div
-        ref={host}
-        className="contents [&_.nxgt-typing-dot]:[background-color:var(--foreground)]!"
-      >
+      <div ref={host} className="contents">
         <ChatThread
           surface="card"
           className={

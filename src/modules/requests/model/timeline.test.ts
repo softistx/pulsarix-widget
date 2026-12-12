@@ -1,13 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { TimelineEvent, TimelineItem } from "../api";
 import { REQUESTS_MESSAGES } from "./messages";
-import {
-  appendEvents,
-  eventText,
-  initialsOf,
-  liveEvents,
-  timelineOf,
-} from "./timeline";
+import { appendEvents, eventText, liveEvents, timelineOf } from "./timeline";
 
 const awa = { name: "Awa", avatarUrl: null, isOrganisation: false };
 const acme = { name: "Acme", avatarUrl: null, isOrganisation: true };
@@ -106,13 +100,5 @@ describe("timeline", () => {
       ]),
     ).toEqual([event({ id: "e1", at: "t", state: "RESOLVED", reason: null })]);
     expect(liveEvents(undefined)).toEqual([]);
-  });
-});
-
-describe("initialsOf", () => {
-  test("takes the first letters, with a fallback", () => {
-    expect(initialsOf("Awa")).toBe("AW");
-    expect(initialsOf("Awa Diop")).toBe("AD");
-    expect(initialsOf("  ")).toBe("?");
   });
 });

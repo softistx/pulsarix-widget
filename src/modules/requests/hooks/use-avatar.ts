@@ -40,11 +40,9 @@ export function useAvatar(
         thumbnailUrl: avatarUrl,
       })
         .then((blob) => URL.createObjectURL(blob))
-        .catch(() => {
-          // A failure is not cached: the next mount tries again.
-          cache.delete(key);
-          return null;
-        });
+        // A 404 (no picture) or a failure is cached as null: every row, line and header showing
+        // this handler reuses it, so the route is not asked again on each render.
+        .catch(() => null);
       cache.set(key, shared);
     }
     void shared.then((made) => {

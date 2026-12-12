@@ -6,19 +6,6 @@ import type {
 } from "../api";
 import type { RequestsMessages } from "./messages";
 
-/** The first letters of a name, for the avatar's fallback (at most two). */
-export function initialsOf(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return "?";
-  const letters =
-    words.length === 1
-      ? Array.from(words[0] as string).slice(0, 2)
-      : [words[0], words[words.length - 1]].map(
-          (word) => Array.from(word as string)[0] ?? "",
-        );
-  return letters.join("").toLocaleUpperCase();
-}
-
 /**
  * The thread's items, oldest first: the API's `timeline` (messages and system events), or, for
  * an older API that sends none, the messages alone.
