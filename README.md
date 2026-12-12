@@ -66,6 +66,15 @@ Content-Security-Policy:
 - `connect-src`: the pulsarix origin (the API calls, file uploads and the live thread).
 - `img-src`: `blob:` for the thumbnails and the image previews of a thread.
 
+> [!WARNING]
+> **Add to your `script-src`, never replace it.** Many header helpers treat a directive you pass as
+> the whole list, not an addition to their preset. Passing `script-src` with only the pulsarix origin
+> then drops your nonce (and `'strict-dynamic'`), and every script of your app is blocked: the app stops
+> working at start-up. Spread the preset's list and append the origin, for example
+> `"script-src": [...PRESET["script-src"], "https://<pulsarix-host>"]`. If your policy already has the
+> nonce and `'strict-dynamic'`, change nothing in `script-src`: the injected loader is already trusted.
+> Load a page with the new policy before you deploy it.
+
 `mode: "bundled"` needs no `script-src` entry for the pulsarix host, only `connect-src`. See
 [docs/integration.md](docs/integration.md#4-content-security-policy) for the whole policy.
 
