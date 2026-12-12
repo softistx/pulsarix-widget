@@ -23,6 +23,8 @@ try {
         await browser.newContext({
           viewport: { width, height },
           colorScheme: scheme,
+          // The fade-in and the dots must not be caught mid-way.
+          reducedMotion: "reduce",
         })
       ).newPage();
       await page.goto(`http://localhost:${server.port}/identified`);
@@ -59,6 +61,7 @@ try {
         body: JSON.stringify({ id: "r1" }),
       });
       await page.getByRole("status", { name: /is typing/ }).waitFor();
+      await page.waitForTimeout(1500);
       await shoot("typing");
 
       await page.getByPlaceholder("Write a reply...").fill("FAIL this one");
