@@ -32,7 +32,49 @@ interface Request {
   files: Message["files"];
   canReopen: boolean;
   resolvedAt: string | null;
+  handler: Handler | null;
+  events: Event[];
 }
+
+interface Handler {
+  name: string;
+  avatarUrl: string | null;
+  isOrganisation: boolean;
+}
+
+interface Event {
+  id: string;
+  kind: "HANDLED" | "STATE";
+  at: string;
+  state: string | null;
+  reason: string | null;
+  handler: Handler | null;
+}
+
+const ada: Handler = {
+  name: "Ada Lovelace",
+  avatarUrl: null,
+  isOrganisation: false,
+};
+const supportTeam: Handler = {
+  name: "Support",
+  avatarUrl: null,
+  isOrganisation: true,
+};
+const handled = (id: string, at: string, handler: Handler): Event => ({
+  id,
+  kind: "HANDLED",
+  at,
+  state: null,
+  reason: null,
+  handler,
+});
+const stated = (
+  id: string,
+  at: string,
+  state: string,
+  reason: string | null = null,
+): Event => ({ id, kind: "STATE", at, state, reason, handler: null });
 
 const team = (
   id: string,
@@ -83,6 +125,11 @@ function seed(): Request[] {
       ],
       canReopen: false,
       resolvedAt: null,
+      handler: ada,
+      events: [
+        handled("e1", "2026-11-16T15:45:00Z", ada),
+        stated("e2", "2026-11-16T15:46:00Z", "IN_PROGRESS"),
+      ],
     },
     {
       id: "r2",
@@ -117,6 +164,8 @@ function seed(): Request[] {
       ],
       canReopen: false,
       resolvedAt: null,
+      handler: null,
+      events: [],
     },
     {
       id: "r3",
@@ -138,6 +187,8 @@ function seed(): Request[] {
       ],
       canReopen: false,
       resolvedAt: null,
+      handler: null,
+      events: [],
     },
     {
       id: "r4",
@@ -160,6 +211,11 @@ function seed(): Request[] {
       ],
       canReopen: true,
       resolvedAt: "2026-11-10T12:00:00Z",
+      handler: supportTeam,
+      events: [
+        handled("e1", "2026-10-28T12:00:00Z", supportTeam),
+        stated("e2", "2026-11-10T12:00:00Z", "RESOLVED"),
+      ],
     },
     {
       id: "r5",
@@ -177,6 +233,8 @@ function seed(): Request[] {
       ],
       canReopen: false,
       resolvedAt: "2026-09-30T12:00:00Z",
+      handler: ada,
+      events: [],
     },
     {
       id: "r6",
@@ -192,6 +250,15 @@ function seed(): Request[] {
       thread: [],
       canReopen: false,
       resolvedAt: null,
+      handler: ada,
+      events: [
+        stated(
+          "e1",
+          "2026-10-03T08:00:00Z",
+          "DECLINED",
+          "Not planned for this year.",
+        ),
+      ],
     },
   ];
 }
@@ -231,7 +298,9 @@ const summary = ({
   createdAt,
   declineReason,
   unread,
+  handler,
 }: Request) => ({
+  handler,
   id,
   title,
   publicState,
@@ -286,6 +355,15 @@ export function createRequestsStub() {
       });
       emit("unread", { count: unreadOf(all) });
       return true;
+    },
+    /** The team is writing: the open streams hear `typing` for three seconds. */
+    typing(id: string, typist: "person" | "team" = "person") {
+      emit("typing", {
+        id,
+        typist: typist === "team" ? supportTeam : ada,
+        expiresAt: new Date(Date.now() + 3000).toISOString(),
+      });
+      return all.some((r) => r.id === id);
     },
     /** `GET /public/live/requests`: an event stream that ends when the page drops it. */
     live(identity: string | null, signal: AbortSignal): Response {
@@ -415,6 +493,16 @@ export function createRequestsStub() {
               ...summary(row),
               description: row.description,
               thread: row.thread,
+              timeline: [
+                ...row.thread.map((m) => ({
+                  __typename: "RequestMessage",
+                  ...m,
+                })),
+                ...row.events.map((e) => ({
+                  __typename: "RequestEvent",
+                  ...e,
+                })),
+              ].sort((a, b) => Date.parse(a.at) - Date.parse(b.at)),
               files: row.files,
               canReply: row.publicState !== "declined",
               canReopen: row.publicState === "resolved" && row.canReopen,
@@ -432,6 +520,9 @@ export function createRequestsStub() {
       if (op === "replyToRequest") {
         if (row.publicState === "declined")
           return failure(409, "request-declined", language);
+        // A body holding "FAIL" is refused, to show a failed message and its Retry.
+        if (variables.input?.body?.includes("FAIL"))
+          return failure(503, "unavailable", language);
         const files = (variables.input?.files ?? []).map((f) =>
           ticketFor(f.name),
         );

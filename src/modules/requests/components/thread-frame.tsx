@@ -10,6 +10,8 @@ import { inlineGlyph } from "../../../core/glyphs";
 import type { RequestDetail } from "../api";
 import type { RequestsMessages } from "../model/messages";
 import { STATE_TONE } from "../model/state-tone";
+import { HandlerAvatar } from "./handler-avatar";
+import type { ThumbnailSource } from "./thread-files";
 
 /** The discreet back control: a slim chevron, no container, leading the title. */
 export function BackButton({
@@ -41,6 +43,7 @@ export function ThreadHeader({
   detail,
   title,
   formatDate,
+  source,
   acting,
   onBack,
   onResolve,
@@ -50,6 +53,7 @@ export function ThreadHeader({
   detail: RequestDetail | null;
   title: string;
   formatDate: (iso: string) => string;
+  source: ThumbnailSource;
   acting: boolean;
   onBack: () => void;
   onResolve: () => void;
@@ -72,12 +76,25 @@ export function ThreadHeader({
         </DialogTitle>
       </div>
       <DialogDescription className="flex flex-wrap items-center gap-2">
+        {/* On a phone the chip has its own row, under the title. */}
         {state ? (
-          <Badge variant="soft" tone={STATE_TONE[state]}>
-            {text.states[state]}
-          </Badge>
+          <span className="@max-sm:basis-full">
+            <Badge variant="soft" tone={STATE_TONE[state]}>
+              {text.states[state]}
+            </Badge>
+          </span>
         ) : null}
         {detail ? formatDate(detail.createdAt) : null}
+        {detail?.handler && state && state !== "received" ? (
+          <span className="inline-flex min-w-0 items-center gap-2">
+            <HandlerAvatar handler={detail.handler} source={source} />
+            <span className="min-w-0 break-words">
+              {detail.handler.isOrganisation
+                ? text.handler.byTeam(detail.handler.name)
+                : text.handler.by(detail.handler.name)}
+            </span>
+          </span>
+        ) : null}
       </DialogDescription>
       {canResolve ? (
         <Button

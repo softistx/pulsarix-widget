@@ -39,6 +39,20 @@ export type ReportType =
   | 'question'
   | 'suggestion';
 
+export type RequestEventKind =
+  /** The request was accepted, or its handler changed. */
+  | 'HANDLED'
+  /** Its state changed. */
+  | 'STATE';
+
+export type RequestEventState =
+  | 'CLOSED'
+  /** With the reason, when the team made it public. */
+  | 'DECLINED'
+  | 'IN_PROGRESS'
+  | 'REOPENED'
+  | 'RESOLVED';
+
 export type RequestFilter =
   | 'ALL'
   | 'DECLINED'
@@ -73,7 +87,10 @@ export type ClientReportStatusQueryVariables = Exact<{
 }>;
 
 
-export type ClientReportStatusQuery = { clientReportStatus: { state: string, publicState: PublicState, declineReason: string | null, title: string, createdAt: string, id: string, description: string, impact: string | null, type: string | null, canReply: boolean, canReopen: boolean, resolvedAt: string | null, emailsOn: boolean, replies: Array<{ at: string, body: string }>, files: Array<{ id: string, role: string, name: string, thumbnailUrl: string | null }>, thread: Array<{ id: string, from: string, body: string, at: string, files: Array<{ id: string, name: string, thumbnailUrl: string | null }> }> } };
+export type ClientReportStatusQuery = { clientReportStatus: { state: string, publicState: PublicState, declineReason: string | null, title: string, createdAt: string, id: string, description: string, impact: string | null, type: string | null, canReply: boolean, canReopen: boolean, resolvedAt: string | null, emailsOn: boolean, replies: Array<{ at: string, body: string }>, files: Array<{ id: string, role: string, name: string, thumbnailUrl: string | null }>, thread: Array<{ id: string, from: string, body: string, at: string, files: Array<{ id: string, name: string, thumbnailUrl: string | null }> }>, handler: { name: string, avatarUrl: string | null, isOrganisation: boolean }, timeline: Array<
+      | { __typename: 'RequestEvent', id: string, kind: RequestEventKind, at: string, state: RequestEventState | null, reason: string | null, handler: { name: string, avatarUrl: string | null, isOrganisation: boolean } | null }
+      | { __typename: 'RequestMessage', id: string, from: string, body: string, at: string, files: Array<{ id: string, name: string, thumbnailUrl: string | null }> }
+    > } };
 
 export type EraseMyDataMutationVariables = Exact<{
   publicKey: string;
@@ -98,7 +115,7 @@ export type MyRequestsQueryVariables = Exact<{
 }>;
 
 
-export type MyRequestsQuery = { myRequests: { unread: number, emailsOn: boolean, endCursor: string | null, hasNextPage: boolean, nodes: Array<{ id: string, title: string, publicState: PublicState, impact: string | null, type: string | null, createdAt: string, declineReason: string | null, unread: number }>, counts: { open: number, resolved: number, declined: number, all: number } } };
+export type MyRequestsQuery = { myRequests: { unread: number, emailsOn: boolean, endCursor: string | null, hasNextPage: boolean, nodes: Array<{ id: string, title: string, publicState: PublicState, impact: string | null, type: string | null, createdAt: string, declineReason: string | null, unread: number, handler: { name: string, avatarUrl: string | null, isOrganisation: boolean } }>, counts: { open: number, resolved: number, declined: number, all: number } } };
 
 export type ReopenRequestMutationVariables = Exact<{
   publicKey: string;
@@ -106,7 +123,7 @@ export type ReopenRequestMutationVariables = Exact<{
 }>;
 
 
-export type ReopenRequestMutation = { reopenRequest: { id: string, title: string, publicState: PublicState, impact: string | null, type: string | null, createdAt: string, declineReason: string | null, unread: number } };
+export type ReopenRequestMutation = { reopenRequest: { id: string, title: string, publicState: PublicState, impact: string | null, type: string | null, createdAt: string, declineReason: string | null, unread: number, handler: { name: string, avatarUrl: string | null, isOrganisation: boolean } } };
 
 export type ReplyToRequestMutationVariables = Exact<{
   publicKey: string;
@@ -123,7 +140,10 @@ export type RequestQueryVariables = Exact<{
 }>;
 
 
-export type RequestQuery = { request: { id: string, title: string, description: string, publicState: PublicState, impact: string | null, type: string | null, createdAt: string, declineReason: string | null, unread: number, canReply: boolean, canReopen: boolean, resolvedAt: string | null, emailsOn: boolean, thread: Array<{ id: string, from: string, body: string, at: string, files: Array<{ id: string, name: string, thumbnailUrl: string | null }> }>, files: Array<{ id: string, name: string, thumbnailUrl: string | null }> } };
+export type RequestQuery = { request: { id: string, title: string, description: string, publicState: PublicState, impact: string | null, type: string | null, createdAt: string, declineReason: string | null, unread: number, canReply: boolean, canReopen: boolean, resolvedAt: string | null, emailsOn: boolean, thread: Array<{ id: string, from: string, body: string, at: string, files: Array<{ id: string, name: string, thumbnailUrl: string | null }> }>, handler: { name: string, avatarUrl: string | null, isOrganisation: boolean }, timeline: Array<
+      | { __typename: 'RequestEvent', id: string, kind: RequestEventKind, at: string, state: RequestEventState | null, reason: string | null, handler: { name: string, avatarUrl: string | null, isOrganisation: boolean } | null }
+      | { __typename: 'RequestMessage', id: string, from: string, body: string, at: string, files: Array<{ id: string, name: string, thumbnailUrl: string | null }> }
+    >, files: Array<{ id: string, name: string, thumbnailUrl: string | null }> } };
 
 export type ResolveRequestMutationVariables = Exact<{
   publicKey: string;
@@ -131,7 +151,7 @@ export type ResolveRequestMutationVariables = Exact<{
 }>;
 
 
-export type ResolveRequestMutation = { resolveRequest: { id: string, title: string, publicState: PublicState, impact: string | null, type: string | null, createdAt: string, declineReason: string | null, unread: number } };
+export type ResolveRequestMutation = { resolveRequest: { id: string, title: string, publicState: PublicState, impact: string | null, type: string | null, createdAt: string, declineReason: string | null, unread: number, handler: { name: string, avatarUrl: string | null, isOrganisation: boolean } } };
 
 export type SetRequestEmailsMutationVariables = Exact<{
   publicKey: string;
@@ -164,7 +184,7 @@ export type TrackingEraseMutation = { trackingErase: { requests: number } };
 export type TrackingReopenMutationVariables = Exact<{ [key: string]: never; }>;
 
 
-export type TrackingReopenMutation = { trackingReopen: { id: string, title: string, publicState: PublicState, impact: string | null, type: string | null, createdAt: string, declineReason: string | null, unread: number } };
+export type TrackingReopenMutation = { trackingReopen: { id: string, title: string, publicState: PublicState, impact: string | null, type: string | null, createdAt: string, declineReason: string | null, unread: number, handler: { name: string, avatarUrl: string | null, isOrganisation: boolean } } };
 
 export type TrackingReplyMutationVariables = Exact<{
   input: RequestReplyInput;
@@ -176,7 +196,7 @@ export type TrackingReplyMutation = { trackingReply: { messageId: string, files:
 export type TrackingResolveMutationVariables = Exact<{ [key: string]: never; }>;
 
 
-export type TrackingResolveMutation = { trackingResolve: { id: string, title: string, publicState: PublicState, impact: string | null, type: string | null, createdAt: string, declineReason: string | null, unread: number } };
+export type TrackingResolveMutation = { trackingResolve: { id: string, title: string, publicState: PublicState, impact: string | null, type: string | null, createdAt: string, declineReason: string | null, unread: number, handler: { name: string, avatarUrl: string | null, isOrganisation: boolean } } };
 
 export type WidgetConfigQueryVariables = Exact<{
   publicKey: string;

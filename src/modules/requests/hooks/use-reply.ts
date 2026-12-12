@@ -1,4 +1,4 @@
-import { type RefObject, useState } from "react";
+import { type RefObject, useRef, useState } from "react";
 import type { Locale } from "../../../config";
 import { replyToRequest } from "../api";
 import { threadErrorText } from "../model/error-text";
@@ -18,6 +18,15 @@ export interface UseReplyOptions {
   aborted: RefObject<AbortController>;
 }
 
+/** A message of the reporter that the API may not have yet: shown at once, then sent or failed. */
+export interface PendingMessage {
+  key: string;
+  body: string;
+  files: File[];
+  status: "sending" | "sent" | "failed";
+  at: string;
+}
+
 /** The composer's state, the reply upload, and the resolve or reopen action of one thread. */
 export function useReply({
   text,
@@ -32,31 +41,41 @@ export function useReply({
   const t = text.thread;
   const [value, setValue] = useState("");
   const [files, setFiles] = useState<File[]>([]);
-  const [sending, setSending] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const call = { apiBase, publicKey: projectKey, identity, locale };
 
-  const send = async (body: string, attached: File[]) => {
-    setProblem(null);
-    setNote(null);
-    const trimmed = body.trim();
-    if (!trimmed) return setProblem(t.needText);
-    if (filesOversize(attached)) return setProblem(t.errors.files);
-    setSending(true);
+  const [pending, setPending] = useState<PendingMessage[]>([]);
+  const counter = useRef(0);
+  /** The replies the API already created, by pending key: a retry never creates a second one. */
+  const created = useRef(
+    new Map<string, Awaited<ReturnType<typeof replyToRequest>>>(),
+  );
+  const mark = (key: string, status: PendingMessage["status"]) =>
+    setPending((all) =>
+      all.map((entry) => (entry.key === key ? { ...entry, status } : entry)),
+    );
+
+  /** Sends one pending message; a failure leaves it `failed`, for `retry` to resend as it is. */
+  const deliver = async ({ key, body, files: attached }: PendingMessage) => {
+    mark(key, "sending");
     try {
-      const reply = await replyToRequest({
-        ...call,
-        id: requestId,
-        body: trimmed,
-        files: attached.map((file) => ({
-          role: "file" as const,
-          name: file.name,
-          type: file.type,
-          size: file.size,
-        })),
-        signal: aborted.current.signal,
-      });
+      let reply = created.current.get(key);
+      if (!reply) {
+        reply = await replyToRequest({
+          ...call,
+          id: requestId,
+          body,
+          files: attached.map((file) => ({
+            role: "file" as const,
+            name: file.name,
+            type: file.type,
+            size: file.size,
+          })),
+          signal: aborted.current.signal,
+        });
+        created.current.set(key, reply);
+      }
       const failed = await uploadFiles({
         apiBase,
         files: attached,
@@ -64,16 +83,41 @@ export function useReply({
         signal: aborted.current.signal,
       });
       if (aborted.current.signal.aborted) return;
-      setValue("");
-      setFiles([]);
+      mark(key, "sent");
       if (failed.length) setNote(t.filesFailed(failed.join(", ")));
-      await read();
-    } catch (error) {
+      await read().catch(() => undefined);
+      // The thread now holds the message itself.
+      setPending((all) => all.filter((entry) => entry.key !== key));
+    } catch {
       if (aborted.current.signal.aborted) return;
-      setProblem(threadErrorText(text, failure(error)));
-    } finally {
-      if (!aborted.current.signal.aborted) setSending(false);
+      mark(key, "failed");
     }
+  };
+
+  const send = (body: string, attached: File[]) => {
+    setProblem(null);
+    setNote(null);
+    const trimmed = body.trim();
+    if (!trimmed) return setProblem(t.needText);
+    if (filesOversize(attached)) return setProblem(t.errors.files);
+    counter.current += 1;
+    const entry: PendingMessage = {
+      key: `pending-${counter.current}`,
+      body: trimmed,
+      files: attached,
+      status: "sending",
+      at: new Date().toISOString(),
+    };
+    // The message shows at once; the composer is free for the next one.
+    setPending((all) => [...all, entry]);
+    setValue("");
+    setFiles([]);
+    return deliver(entry);
+  };
+
+  const retry = (key: string) => {
+    const entry = pending.find((item) => item.key === key);
+    if (entry && entry.status === "failed") return deliver(entry);
   };
 
   const { acting, change } = useThreadAction({
@@ -90,7 +134,8 @@ export function useReply({
     setValue,
     files,
     setFiles,
-    sending,
+    pending,
+    retry,
     note,
     acting,
     problem,

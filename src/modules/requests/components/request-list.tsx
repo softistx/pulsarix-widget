@@ -1,15 +1,20 @@
+import { Avatar } from "@softistx/material/components";
 import { Badge, ListRow } from "@softistx/material/embed";
 import type { Locale } from "../../../config";
 import type { Messages } from "../../../core/messages";
 import type { PublicState, RequestSummary } from "../api";
 import { REQUESTS_MESSAGES } from "../model/messages";
 import { STATE_TONE } from "../model/state-tone";
+import { HandlerAvatar } from "./handler-avatar";
+import type { ThumbnailSource } from "./thread-files";
 
 export interface RequestListProps {
   messages: Messages;
   locale: Locale;
   label: string;
   nodes: RequestSummary[];
+  /** Where the handlers' pictures come from; none, no avatar. */
+  source?: ThumbnailSource;
   onOpen: (request: RequestSummary) => void;
 }
 
@@ -23,6 +28,7 @@ export function RequestList({
   locale,
   label,
   nodes,
+  source,
   onOpen,
 }: RequestListProps) {
   const text = REQUESTS_MESSAGES[locale];
@@ -58,8 +64,26 @@ export function RequestList({
             <ListRow
               unread={request.unread > 0}
               title={
-                <span className="block whitespace-normal break-words @md:truncate @md:whitespace-nowrap">
-                  {request.title}
+                <span className="flex min-w-0 items-center gap-2">
+                  {source ? (
+                    request.handler ? (
+                      <HandlerAvatar
+                        handler={request.handler}
+                        source={source}
+                        className="size-8 shrink-0 text-xs"
+                      />
+                    ) : (
+                      // Nobody handles it yet: an empty disc keeps the titles aligned.
+                      <Avatar
+                        alt=""
+                        fallback=""
+                        className="size-8 shrink-0 opacity-40"
+                      />
+                    )
+                  ) : null}
+                  <span className="min-w-0 whitespace-normal break-words @md:truncate @md:whitespace-nowrap">
+                    {request.title}
+                  </span>
                 </span>
               }
               meta={

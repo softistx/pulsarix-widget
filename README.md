@@ -64,7 +64,7 @@ Content-Security-Policy:
   nonce, in which case the nonce on your own script lets the injected loader run and the origin entry is
   not needed. Give the shell the nonce: it reads `script[nonce]` by default, or pass `nonce`.
 - `connect-src`: the pulsarix origin (the API calls, file uploads and the live thread).
-- `img-src`: `blob:` for the thumbnails and the image previews of a thread.
+- `img-src`: `blob:` for the thumbnails, the image previews of a thread and the handlers' avatars.
 
 `mode: "bundled"` needs no `script-src` entry for the pulsarix host, only `connect-src`. See
 [docs/integration.md](docs/integration.md#4-content-security-policy) for the whole policy.

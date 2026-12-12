@@ -169,6 +169,11 @@ export default function RequestsPanel({
           messages={messages}
           locale={locale}
           list={list}
+          source={
+            apiBase && projectKey
+              ? { apiBase, projectKey, identity, locale }
+              : undefined
+          }
           onOpen={setOpened}
           onNewRequest={onNewRequest}
         />

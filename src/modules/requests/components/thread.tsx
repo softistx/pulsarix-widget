@@ -45,7 +45,7 @@ export default function Thread({
   const text = REQUESTS_MESSAGES[locale];
   const t = text.thread;
   const ids = { locale, apiBase, projectKey, identity, requestId };
-  const { detail, load, read, aborted } = useThread({
+  const { detail, load, read, aborted, typist } = useThread({
     ...ids,
     onUnread,
     onReply,
@@ -66,6 +66,7 @@ export default function Thread({
         detail={detail}
         title={title}
         formatDate={formatDate}
+        source={{ apiBase, projectKey, identity, locale }}
         acting={reply.acting}
         onBack={onBack}
         onResolve={() => void reply.change(resolveRequest)}
@@ -94,8 +95,10 @@ export default function Thread({
                 files: reply.files,
                 onFilesChange: reply.setFiles,
                 onSend: (body, attached) => void reply.send(body, attached),
-                sending: reply.sending,
+                pending: reply.pending,
+                onRetry: (key) => void reply.retry(key),
               }}
+              typist={typist}
             />
           ) : null}
         </div>

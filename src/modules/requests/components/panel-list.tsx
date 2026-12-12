@@ -12,6 +12,7 @@ import type { useRequestList } from "../hooks/use-request-list";
 import { errorText } from "../model/error-text";
 import { REQUESTS_MESSAGES } from "../model/messages";
 import { RequestList } from "./request-list";
+import type { ThumbnailSource } from "./thread-files";
 
 const FILTERS: RequestFilter[] = ["OPEN", "RESOLVED", "DECLINED", "ALL"];
 const COUNT_KEY: Record<RequestFilter, keyof RequestCounts> = {
@@ -29,12 +30,15 @@ export function RequestsListBody({
   messages,
   locale,
   list,
+  source,
   onOpen,
   onNewRequest,
 }: {
   messages: Messages;
   locale: Locale;
   list: ReturnType<typeof useRequestList>;
+  /** Where the handlers' pictures come from; none, no avatar. */
+  source?: ThumbnailSource;
   onOpen: (request: RequestSummary) => void;
   onNewRequest: () => void;
 }) {
@@ -127,6 +131,7 @@ export function RequestsListBody({
           locale={locale}
           label={text.filters[filter]}
           nodes={nodes}
+          source={source}
           onOpen={onOpen}
         />
       ) : null}

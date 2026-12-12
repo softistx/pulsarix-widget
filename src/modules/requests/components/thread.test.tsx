@@ -568,15 +568,66 @@ describe("request thread", () => {
     expect(screen.queryByRole("textbox")).toBeNull();
   });
 
-  test("a failed reply keeps the typed text and shows the error", async () => {
+  test("system lines and the typing indicator show in the thread", async () => {
+    const person = {
+      name: "Ada Lovelace",
+      avatarUrl: null,
+      isOrganisation: false,
+    };
+    const row = {
+      publicState: "inProgress",
+      handler: person,
+      timeline: [
+        ...(base.thread as Record<string, unknown>[]).map((m) => ({
+          ...m,
+          __typename: "RequestMessage",
+        })),
+        {
+          __typename: "RequestEvent",
+          id: "e1",
+          kind: "HANDLED",
+          at: "2026-12-01T10:00:00.000Z",
+          state: null,
+          reason: null,
+          handler: {
+            name: "Ada Lovelace",
+            avatarUrl: null,
+            isOrganisation: false,
+          },
+        },
+      ],
+    };
+    await openThread(row);
+    await screen.findByText(/Ada Lovelace is handling your request/i);
+    await waitFor(() => expect(pushLive).not.toBeNull());
+    pushLive?.(
+      `event: typing\ndata: ${JSON.stringify({
+        id: "r2",
+        typist: {
+          name: "Ada Lovelace",
+          avatarUrl: null,
+          isOrganisation: false,
+        },
+        expiresAt: new Date(Date.now() + 3000).toISOString(),
+      })}\n\n`,
+    );
+    await screen.findByRole("status", { name: /Ada Lovelace is typing/i });
+  });
+
+  test("a failed reply stays in the thread as failed, and Retry resends it", async () => {
     await openThread();
     await screen.findByText("Under Account, then Billing.");
     failWith = { id: "replyToRequest", status: 429, code: "rate-limited" };
     const box = await screen.findByRole("textbox");
     await userEvent.type(box, "Hello again");
     await userEvent.click(screen.getByRole("button", { name: /Send/ }));
-    await screen.findByText("API says rate-limited");
-    expect((box as HTMLTextAreaElement).value).toBe("Hello again");
+    await screen.findByText("Hello again");
+    const retry = await screen.findByRole("button", { name: /retry/i });
+    failWith = null;
+    await userEvent.click(retry);
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: /retry/i })).toBeNull(),
+    );
   });
 
   test("an older read that lands late cannot overwrite a newer one", async () => {
