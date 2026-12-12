@@ -340,8 +340,8 @@ Content-Security-Policy:
 
 - Images: thumbnails and the screenshot editor draw on canvases, but the image previews in a request's
   thread are blob URLs fetched with the identity header (never `<img src>` with the token in the URL), so
-  `img-src` needs `blob:`. Without it the preview falls back to the file's name chip. Screen capture needs `display-capture` in your `Permissions-Policy`
-  (uploading an image works without it).
+  `img-src` needs `blob:`. Without it the preview falls back to the file's name chip. Capture renders the page with no prompt; `display-capture` in your `Permissions-Policy`
+  is needed only for its screen-share fallback (uploading an image never needs it).
 - Lazy chunks come from the same pulsarix host, so no extra `script-src` entry: the screenshot editor
   (fetched on the first capture) and the markdown renderer of the team's replies (`chat-markdown-*.js`,
   about 750 KB, 223 KB gzipped, fetched when a thread opens; plain text shows until it arrives). Serve

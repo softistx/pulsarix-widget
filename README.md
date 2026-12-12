@@ -397,20 +397,21 @@ A report can carry one optional screenshot, never taken without a click (and a p
 choice). The form has one attachments row (no heading) that holds both ways to add a picture or a file, with
 one list under them:
 
-- **Capture this page** (a choice of the attachments row's one "Attach" menu): the browser's screen capture (`getDisplayMedia`). The widget hides itself
+- **Capture this page** (a choice of the attachments row's one "Attach" menu): the page is rendered in the browser, with no
+  permission prompt and no screen-share picker, so it works on a phone too (since `@softistx/material` 3.428). Only when that
+  rendering fails does the browser's screen capture (`getDisplayMedia`) take over, and that fallback asks for permission. The widget hides itself
   (`visibility`, not unmount, so the form keeps its text) while the frame is grabbed, then shows
-  itself again. Not offered on a phone, without the API, or under a Permissions-Policy that blocks
-  `display-capture`.
+  itself again. Not offered without a canvas-capable document (the upload stays).
 - **Upload a file** (the other choice of that menu; the section also takes dropped files): always offered, and the only choice where capture is unavailable or was
   refused. PNG, JPEG, WebP or PDF. An uploaded image opens in the same editor as a capture (a PDF is
   a plain attachment).
 - **Mask the text on the page** (off by default; `data-mask-text="true"`, or `maskText: true` in `init` / `mount`, turns it on when the dialog opens): covers the
-  page's text with opaque boxes before the picture is taken. It needs the current tab to be shared;
+  page's text with opaque boxes before the picture is taken. It holds in both ways of capturing; in the screen-share fallback it needs the current tab to be shared,
   otherwise the widget says it cannot and nothing is captured. Mark anything that must stay visible
   with `data-capture-unmask`.
 
 A capture or an uploaded image opens straight in the editor (a separate chunk, fetched when first needed) with a pen, a highlighter,
-an arrow, a box, text, a solid "Redact" box (redacted pixels are one opaque colour) and Crop, which trims the
+an arrow, a box, text, a solid "Redact" box (redacted pixels are one opaque colour), a Spotlight (dims everything outside the boxes you draw) and Crop, which trims the
 picture before it is kept. Only the flattened
 export (2560 px on its longest side at most) is kept when you save; Cancel in the editor keeps the
 capture as it was taken. No media track stays live. The screenshot and the files share one list of removable thumbnails. Every image has an "Edit" button that reopens it (the
@@ -421,7 +422,7 @@ the query or the fragment), shown under it ("Captured on ...") and in the editor
 host entry of that shape is dropped, and when the whole passes the metadata limits the host's entries
 are dropped from the end first). A report is complete without
 any of this. The editor draws on canvases, so it needs no `blob:` image source (a thread's image previews do: see section 4 of docs/integration.md), and a
-`Permissions-Policy` without `display-capture` turns the capture button off.
+`Permissions-Policy` without `display-capture` only removes the screen-share fallback: the capture button stays.
 
 Events, on the element and through `on(name, cb)`: `pulsarix:ready` (asynchronous, in a microtask,
 so a listener added right after `mount()` hears it; it fires even when the key is missing, then
@@ -457,8 +458,8 @@ the report goes out.
 - The files go to the same origin as the report, so `connect-src` is unchanged. Thumbnails are
   drawn on canvases. The image previews of a request's thread are blob URLs, so the host's CSP needs
   `img-src ... blob:` for them (see section 4 of docs/integration.md); without it the preview falls back to
-  the file's name chip. Capture needs `display-capture` in the
-  host's `Permissions-Policy` (the upload of an image works without it).
+  the file's name chip. Capture renders the page without a prompt; `display-capture` in the
+  host's `Permissions-Policy` is needed only for its screen-share fallback.
 - The list's own labels (the "Attachments" name, "Remove") come from `@softistx/material/embed`
   and follow the widget's locale through `I18nProvider`, like every refusal and the confirmation.
 - An API that sends no `attachments` in `widgetConfig`, or a failed config read, shows no file
