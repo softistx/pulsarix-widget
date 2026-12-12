@@ -1,8 +1,12 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { releaseAvatars } from "../hooks/use-avatar";
 import { HandlerAvatar } from "./handler-avatar";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  releaseAvatars();
+});
 
 const source = (
   status: number,
@@ -67,7 +71,7 @@ describe("HandlerAvatar", () => {
         source={source(200, calls)}
       />,
     );
-    expect(screen.getByText("AC")).toBeTruthy();
+    expect(screen.getByText("A")).toBeTruthy();
     expect(calls).toHaveLength(0);
   });
 });

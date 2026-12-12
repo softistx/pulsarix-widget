@@ -297,22 +297,3 @@ progress::-moz-progress-bar {
 :host([data-resolved-theme="dark"]) .pulsarix-type-glyph.text-success {
   color: color-mix(in oklab, var(--success) 90%, var(--muted-foreground));
 }
-
-/* Temporary, until @softistx/material#7393: the menu tokens material's menu-look.css defines, in px
-   (embed.css carries none, so a stock DropdownMenu had no gap, padding, radius or shadow). */
-:host {
-  --nxgt-menu-radius: 20px;
-  --nxgt-menu-pad: 8px;
-  --nxgt-menu-border: 0px;
-  --nxgt-menu-shadow:
-    0 8px 24px -4px color-mix(in oklab, var(--foreground) 16%, transparent),
-    0 2px 6px color-mix(in oklab, var(--foreground) 8%, transparent);
-  --nxgt-menu-item-h: 44px;
-  --nxgt-menu-item-radius: 12px;
-  --nxgt-menu-item-gap: 12px;
-  --nxgt-menu-bar-w: 0px;
-  --nxgt-menu-checked-weight: 600;
-  --nxgt-menu-sep-h: 8px;
-  --nxgt-menu-sep-bg: transparent;
-  --nxgt-menu-sep-mx: 0px;
-}
