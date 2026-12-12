@@ -14,10 +14,88 @@ npm install @softistx/pulsarix-widget   # or: bun add @softistx/pulsarix-widget
 
 The `mount()` route below is for apps that install the package. Third-party sites use the
 script tag served by the pulsarix host and install nothing. The package has no dependencies and
-ships its own types. The npm entry `dist/index.js` is about 1.2 MB un-gzipped (about 300 KB gzipped,
-checked by a size budget); the heavy parts (the image editor, the markdown renderer and its diagram
-engine, the requests view) are separate files in `dist/chunks/`, imported on first use. React is inlined
-and isolated in the widget's shadow root, so it never clashes with the page's own React.
+ships its own types.
+
+The npm entry `dist/index.js` is a thin shell (about 1.8 KB gzipped, checked by a size budget). By
+default it loads the widget the pulsarix host serves ("Hosted mode" below), so a widget fix reaches
+your users at their next page load, with no new package version and no redeploy of your app. The full
+widget ships beside it (`dist/bundled.js`, about 1.2 MB un-gzipped, 300 KB gzipped; its heavy parts are
+separate files in `dist/chunks/`) and is imported only in `mode: "bundled"`. React is inlined
+in the widget and isolated in its shadow root, so it never clashes with the page's own React.
+
+## Hosted mode (the default)
+
+```ts
+import { mount } from "@softistx/pulsarix-widget";
+
+const widget = mount({
+  projectKey: "pk_live_xxx",
+  apiBase: "https://<pulsarix-host>",
+});
+```
+
+`mount()` returns at once. In the background the shell:
+
+1. injects `<script src="<apiBase>/widget/v1/loader.js" async>` once per page, carrying your CSP nonce
+   (the `nonce` option, else the first `script[nonce]` of the document);
+2. waits for the loader and for the `<pulsarix-widget>` element's definition, 10 seconds at most
+   (`timeout`, in ms);
+3. checks the contract version both sides carry, then drives the widget through it.
+
+Calls you make before the widget has loaded (`open()`, `identify()`, `setTheme()`, `on()`, ...) are
+queued and replayed in order; only the last value of `setTheme`, `setLocale` and `setMetadata` is kept.
+`handle.element` is the live `<pulsarix-widget>` once loaded (it is `null` before, in hosted mode).
+
+The widget never breaks your page. A failed load, a timeout, a missing `apiBase`, a contract mismatch
+or a crash does not throw: no launcher appears, one `console.warn` explains why (it never contains your
+project key) and `onError` is called once. If the hosted widget is older than this package's contract,
+the shell falls back to the bundled widget; if it is newer, update the package.
+
+### What your Content Security Policy needs
+
+```
+Content-Security-Policy:
+  script-src 'self' 'nonce-<per-request>' https://<pulsarix-host>;
+  connect-src 'self' https://<pulsarix-host>;
+  img-src 'self' blob:;
+```
+
+- `script-src`: the pulsarix origin (the loader and its hashed bundle), **or** `'strict-dynamic'` with the
+  nonce, in which case the nonce on your own script lets the injected loader run and the origin entry is
+  not needed. Give the shell the nonce: it reads `script[nonce]` by default, or pass `nonce`.
+- `connect-src`: the pulsarix origin (the API calls, file uploads and the live thread).
+- `img-src`: `blob:` for the thumbnails and the image previews of a thread.
+
+`mode: "bundled"` needs no `script-src` entry for the pulsarix host, only `connect-src`. See
+[docs/integration.md](docs/integration.md#4-content-security-policy) for the whole policy.
+
+## Bundled mode (`mode: "bundled"`)
+
+```ts
+mount({
+  projectKey: "pk_live_xxx",
+  apiBase: "https://<pulsarix-host>",
+  mode: "bundled",
+});
+```
+
+The widget shipped in the installed package is imported locally, through a dynamic import, so hosted
+users never download it. Use it to pin the widget to the package version (an audit, a strict CSP that
+cannot allow the pulsarix origin in `script-src`, an offline build). You then update it with the package.
+
+### Migrating
+
+From a version that bundled the widget in `dist/index.js`: update the package once, and change nothing
+else. The public API (`mount`, the handle, `identify`, `holdLauncher`, the React component and hook, the
+types) is unchanged; the default is now hosted, so:
+
+- your CSP needs the lines above (the pulsarix origin in `script-src`, or `'strict-dynamic'` with a nonce);
+- to keep today's behaviour exactly, add `mode: "bundled"`;
+- `defineWidget()` still registers the element, but loads it asynchronously, and `PulsarixWidgetElement` is
+  now exported as a type only (reach the class with `customElements.get("pulsarix-widget")` once loaded).
+  `handle.element` is `null` in hosted mode until the widget has loaded.
+
+After this version, widget fixes arrive without any change in your app, within contract version 1.
 
 ## Usage
 
@@ -75,7 +153,8 @@ widget.open();
 ```
 
 `apiBase` is required here: only the script tag can infer it (from where the loader was
-served). Without it the form reports a configuration error instead of sending.
+served). Without it the shell shows no widget and warns once. This is hosted mode; see "Bundled mode" to
+ship the widget in your own build.
 
 The module is browser-only. Importing it registers `<pulsarix-widget>` and needs `HTMLElement`
 and `customElements`, so in an SSR framework import it on the client only:
@@ -96,7 +175,7 @@ const next = mount({
 });
 ```
 
-The npm package is split: `dist/index.js` imports its heavy parts from `dist/chunks/` on first use
+In bundled mode the package is split: `dist/bundled.js` imports its heavy parts from `dist/chunks/` on first use
 (the editor on the first capture, the requests view, the markdown renderer when a thread opens), so
 your bundler emits them as lazy chunks and a page that never opens them never loads them.
 
@@ -144,8 +223,8 @@ Server helper: `@softistx/pulsarix-widget/server` exports `signPulsarixIdentity`
 
 React binding: `@softistx/pulsarix-widget/react` exports `PulsarixWidget`, `usePulsarix` and the types `PulsarixOptions` and `PulsarixWidgetProps` (see "React").
 
-`mount`, `defineWidget` (registers the element; `mount` calls it), `PulsarixWidgetElement`,
-`TAG_NAME` (`"pulsarix-widget"`), and the types `MountOptions`,
+`mount`, `defineWidget` (registers the element from the bundled widget, asynchronously), `TAG_NAME` (`"pulsarix-widget"`),
+and the types `PulsarixWidgetElement`, `MountMetadata`, `MountOptions`,
 `WidgetHandle`, `WidgetEvent`, `WidgetConfig`, `Locale`, `ThemeMode`, `LauncherMode`,
 `LauncherPlacement`, `LauncherSide`.
 
@@ -160,6 +239,10 @@ React binding: `@softistx/pulsarix-widget/react` exports `PulsarixWidget`, `useP
 | `launcher`     | `boolean \| "auto" \| "pill" \| "icon" \| { side?, offset? }` | `{ side: "right", offset: 0.72 }` (`false` removes the tab) |
 | `identity`     | `string \| null`                                              | none: today's form only (see "Identified reporters")        |
 | `target`       | `Element`                                                     | `document.body`                                             |
+| `mode`         | `"hosted" \| "bundled"`                                       | `"hosted"`                                                  |
+| `nonce`        | `string`                                                      | the first `script[nonce]` of the document (hosted mode)     |
+| `timeout`      | `number` (ms)                                                 | `10000` (hosted mode)                                       |
+| `onError`      | `(error: unknown) => void`                                    | none; called once when the widget cannot load or mount      |
 
 `WidgetHandle`: `open()`, `close()`, `setLauncherVisible(visible)`, `holdLauncher()` (returns a release function), `destroy()`, `identify(token \| null)`, `setTheme(theme)`, `setLocale(locale)`,
 `setMetadata(metadata \| null)` (see "Changing theme, locale and metadata at run time"), `on(name, callback)` (returns the function that
@@ -501,7 +584,8 @@ For the whole policy (`script-src`, `connect-src`, the nonce meta tag), see
 
 The pulsarix host serves `/widget/v1/loader.js` (short cache) and the hashed bundle it imports
 (long cache). The bundle needs `Access-Control-Allow-Origin: *`. Your CSP needs `script-src` and
-`connect-src` for the pulsarix host.
+`connect-src` for the pulsarix host. The npm shell loads the same loader (hosted mode), so fixes shipped
+to the host reach npm integrators too.
 
 ## License
 

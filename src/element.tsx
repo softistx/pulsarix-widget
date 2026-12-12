@@ -9,12 +9,13 @@ import {
   type ThemeMode,
   type WidgetConfig,
 } from "./config";
+import { CONTRACT_VERSION, TAG_NAME } from "./contract";
 import { MESSAGES } from "./core/messages";
 import { createHostFollower } from "./core/theme/inherit";
 import { themeCssFor, themeNameFor } from "./core/theme/theme";
 import widgetCss from "./generated/widget-css";
 
-export const TAG_NAME = "pulsarix-widget";
+export { TAG_NAME };
 
 const THEMES: readonly string[] = ["light", "dark", "auto"];
 const LOCALES: readonly string[] = ["en", "fr"];
@@ -38,6 +39,8 @@ export type WidgetEvent =
  * no style element, no global, no portal in `document.body`.
  */
 export class PulsarixWidgetElement extends HTMLElement {
+  /** The version of the contract the npm shell checks (see `contract.ts`). */
+  static readonly contract = CONTRACT_VERSION;
   static observedAttributes = [...OBSERVED_ATTRIBUTES];
 
   #root: Root | null = null;

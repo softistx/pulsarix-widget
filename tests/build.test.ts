@@ -24,10 +24,10 @@ test.skipIf(!existsSync(join(dist, "manifest.json")))(
 
 // The npm entry is split: it reaches its heavy parts only as `./chunks/` files, which the package
 // ships (`files`), and every one it names is on disk.
-test.skipIf(!existsSync(join(dist, "index.js")))(
-  "the npm entry imports only the chunks it ships",
+test.skipIf(!existsSync(join(dist, "bundled.js")))(
+  "the bundled entry imports only the chunks it ships",
   async () => {
-    const text = await Bun.file(join(dist, "index.js")).text();
+    const text = await Bun.file(join(dist, "bundled.js")).text();
     const named = [
       ...text.matchAll(/(?:from|import\()\s*["']\.\/([^"']+)["']/g),
     ];
@@ -51,6 +51,30 @@ test.skipIf(!existsSync(join(dist, "index.js")))(
       }
     }
     expect(text.length).toBeLessThan(2 * 1024 * 1024);
+  },
+);
+
+// The npm entry is the thin shell: no widget code, no React, its only import is the sibling
+// `bundled.js` (a dynamic one), and it stays tiny.
+test.skipIf(!existsSync(join(dist, "index.js")))(
+  "the npm entry is a thin shell that reaches the widget only through bundled.js",
+  async () => {
+    const text = await Bun.file(join(dist, "index.js")).text();
+    const imports = [
+      ...new Set(
+        [...text.matchAll(/(?:from|import\()\s*["']([^"']+)["']/g)].map(
+          (m) => m[1],
+        ),
+      ),
+    ];
+    expect(imports).toEqual(["./bundled.js"]);
+    expect(text).not.toContain("attachShadow");
+    expect(text).not.toContain("adoptedStyleSheets");
+    expect(text.length).toBeLessThan(12 * 1024);
+    const pkg = await Bun.file(
+      join(import.meta.dir, "..", "package.json"),
+    ).json();
+    expect(pkg.files).toContain("dist/bundled.js");
   },
 );
 
@@ -132,7 +156,12 @@ test.skipIf(!existsSync(join(dist, "server.js")))(
     );
     expect(imports).toEqual(["node:crypto"]);
     const manifest = await Bun.file(join(dist, "manifest.json")).json();
-    for (const file of ["index.js", "loader.js", manifest.widget]) {
+    for (const file of [
+      "index.js",
+      "bundled.js",
+      "loader.js",
+      manifest.widget,
+    ]) {
       const text = await Bun.file(join(dist, file)).text();
       expect(text).not.toContain("signPulsarixIdentity");
       expect(text).not.toContain("node:crypto");
@@ -147,13 +176,22 @@ test.skipIf(!existsSync(join(dist, "react.js")))(
   async () => {
     const text = await Bun.file(join(dist, "react.js")).text();
     const imports = [
-      ...text.matchAll(/(?:from|import\()\s*["']([^"']+)["']/g),
-    ].map((m) => m[1]);
+      ...new Set(
+        [...text.matchAll(/(?:from|import\()\s*["']([^"']+)["']/g)].map(
+          (m) => m[1],
+        ),
+      ),
+    ];
     expect(imports.sort()).toEqual(["./index.js", "react"]);
     expect(text).not.toContain("customElements");
     expect(text).toContain("PulsarixWidget");
     const manifest = await Bun.file(join(dist, "manifest.json")).json();
-    for (const file of ["index.js", "loader.js", manifest.widget]) {
+    for (const file of [
+      "index.js",
+      "bundled.js",
+      "loader.js",
+      manifest.widget,
+    ]) {
       const other = await Bun.file(join(dist, file)).text();
       expect(other).not.toContain("usePulsarix");
     }

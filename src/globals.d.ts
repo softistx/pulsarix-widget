@@ -1,6 +1,8 @@
 /** The loader's only global (plan section 10): `window.PulsarixWidget`. */
 interface Window {
   PulsarixWidget: {
+    /** The contract version this hosted bundle speaks (see `contract.ts`). */
+    contract: number;
     init(options: {
       projectKey: string;
       locale?: string;
@@ -19,6 +21,9 @@ interface Window {
       prefill?: { email?: string; title?: string };
       metadata?: Record<string, string | number | boolean>;
       identity?: string;
+      target?: Element;
+      /** The contract version of the caller; a newer one than the bundle's is refused. */
+      contract?: number;
     }): Promise<void>;
     open(): void;
     close(): void;

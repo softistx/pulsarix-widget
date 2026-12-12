@@ -4,6 +4,8 @@
  * directory on the first `init`. The bundle's file name is injected at build time;
  * the loader itself is served with a short cache so a new release is picked up.
  */
+import { CONTRACT_VERSION } from "./contract";
+
 declare const __WIDGET_FILE__: string;
 
 interface InitOptions {
@@ -20,6 +22,8 @@ interface InitOptions {
   prefill?: { email?: string; title?: string };
   metadata?: unknown;
   identity?: string;
+  target?: Element;
+  contract?: number;
 }
 
 interface Handle {
@@ -69,6 +73,11 @@ function whenReady(fn: (h: Handle) => void, key?: string) {
 
 function init(given: InitOptions): Promise<void> {
   if (loading) return loading;
+  // A caller newer than this bundle cannot be driven: refuse, never half-mount.
+  if (given.contract !== undefined && given.contract > CONTRACT_VERSION) {
+    console.warn("[pulsarix] this widget is older than the page asks for");
+    return Promise.resolve();
+  }
   // The API is the host that served this loader, unless the integrator says otherwise.
   const options = {
     ...given,
@@ -90,6 +99,7 @@ function init(given: InitOptions): Promise<void> {
 }
 
 window.PulsarixWidget = {
+  contract: CONTRACT_VERSION,
   init,
   open: () => whenReady((h) => h.open()),
   close: () => whenReady((h) => h.close()),

@@ -10,11 +10,18 @@ invariants and where it departs from the UI conventions.
 - No document-level styles: everything stays inside the shadow root.
 - Requests use `credentials: "omit"`.
 - The page URL is sent without its query or fragment (`location.origin + location.pathname`).
+- **The npm entry is a thin shell** (`src/index.ts` and `src/shell.ts`, built to `dist/index.js`, held to a gzipped
+  budget by `scripts/check-size.ts`): it imports no widget code, only types. Hosted mode (the default) injects
+  `<apiBase>/widget/v1/loader.js` with the nonce, waits 10 s for the element, checks `CONTRACT_VERSION`
+  (`src/contract.ts`, carried by the loader's global and the element's static `contract`) and drives the loader's
+  API; bundled mode (`mode: "bundled"`, and the fallback when the hosted bundle is older) dynamically imports the
+  full widget (`src/full.ts`, built to `dist/bundled.js` and `dist/chunks/`). Nothing it does throws into the host:
+  one `console.warn`, no launcher. Bump `CONTRACT_VERSION` only for a change an older shell cannot drive.
 - The package is self-contained: everything `dist/` inlines (React, `@softistx/material`, ...)
   is a `devDependency`, so `dependencies` stays empty and the package itself has no
   runtime dependencies. The npm entry has `.d.ts` files (`tsconfig.build.json`, run by the build).
 - The shipped declarations are only those reachable from `dist/types/index.d.ts` (`index`,
-  `config`, `element`, `mount`), listed in `files`; they must import nothing but each other (no `react`,
+  `config`, `contract`, `shell`, `element`, `mount`), listed in `files`; they must import nothing but each other (no `react`,
   no `react-hook-form`, no generated CSS). If `index.d.ts` starts to reach another file, add it to
   `files` and keep the throwaway-tsconfig check (`skipLibCheck: false`, no react installed) clean.
 - `@softistx/pulsarix-widget/server` (`src/server.ts`, built to `dist/server.js` and `dist/types/server.d.ts`, both in

@@ -87,9 +87,12 @@
   },
   "files": [
     "dist/index.js",
+    "dist/bundled.js",
     "dist/chunks/*.js",
     "dist/types/index.d.ts",
     "dist/types/config.d.ts",
+    "dist/types/contract.d.ts",
+    "dist/types/shell.d.ts",
     "dist/types/element.d.ts",
     "dist/types/mount.d.ts",
     "dist/react.js",

@@ -69,7 +69,13 @@ const widget = mount({
 });
 ```
 
-The package is split for your bundler: `dist/index.js` (about 1.2 MB un-gzipped, 300 KB gzipped) holds the
+By default `mount()` is a thin shell (about 1.8 KB gzipped): it injects the loader the pulsarix host serves
+(`<apiBase>/widget/v1/loader.js`, with your CSP nonce), waits up to 10 seconds for it, and drives the hosted
+widget, so widget fixes reach your users without a package bump. A failed load never throws into your page:
+no launcher, one `console.warn`, `onError` called. Pass `mode: "bundled"` to ship the widget in your own build
+instead (it pins the widget to the package version and needs no `script-src` entry).
+
+In bundled mode the package is split for your bundler: `dist/bundled.js` (about 1.2 MB un-gzipped, 300 KB gzipped) holds the
 widget and imports the editor, the requests view and the markdown renderer (with its diagram engine) from
 `dist/chunks/` on first use, so your build emits them as lazy chunks and a host that never opens them
 never loads them. Nothing is fetched from the pulsarix host except the API calls and the icon sheet.
@@ -327,6 +333,10 @@ A token given with `identify()` stays in the widget's memory; one in `data-ident
 the element and visible in the DOM, so prefer `identify()`.
 
 ## 4. Content Security Policy
+
+Hosted mode (the default) injects the loader script, so `script-src` must allow it: the pulsarix origin,
+or `'strict-dynamic'` together with your nonce (the shell reads the first `script[nonce]` of the document, or
+take `mount({ nonce })`). Bundled mode needs no `script-src` entry for the host.
 
 Allow the pulsarix host in `script-src` (the loader and the bundle) and in `connect-src` (the API calls,
 the file uploads and the live stream of an open thread; the same origin for all three):
