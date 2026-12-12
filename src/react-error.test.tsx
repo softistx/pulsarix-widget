@@ -16,6 +16,7 @@ test("a widget that fails to load or mount is reported, not thrown, and leaves n
       projectKey="pk_test_1"
       apiBase="https://pulsarix.test"
       launcher={false}
+      mode="bundled"
       onError={onError}
     />,
   );

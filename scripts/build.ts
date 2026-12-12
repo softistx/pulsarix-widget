@@ -7,10 +7,10 @@
  *      The editor's stylesheet (material's image-editor.css) becomes src/generated/editor-css.ts,
  *      imported only by the lazy editor chunk.
  *   2. Bun bundles the custom element to a hashed ESM file, dist/widget.<hash>.js, with its lazy
- *      chunks (dist/<name>.<hash>.js, listed in the manifest); dist/index.js plus dist/chunks/ is the split copy for npm.
+ *      chunks (dist/<name>.<hash>.js, listed in the manifest); dist/bundled.js plus dist/chunks/ is the split copy for npm (bundled mode), and dist/index.js is the thin shell.
  *   3. tsc emits the declarations of the npm entry to dist/types.
  *   4. Bun bundles the React binding (src/react.tsx) apart: `react` stays external and its import
- *      of the widget (`./mount`) is rewritten to the sibling `./index.js`, so it carries neither
+ *      of the shell (`./index`) is rewritten to the sibling `./index.js`, so it carries neither
  *      React nor a second copy of the widget. Then the server helper (src/server.ts) to dist/server.js, apart from the widget.
  *   5. dist/icons/duotone.svg and solid.svg: the icons of src/core/icons.ts cut from the licensed full sheet
  *      (scripts/icon-sprite.ts; skipped with a warning when the sheet is absent).
@@ -82,7 +82,7 @@ async function build() {
   );
 
   const esm = await Bun.build({
-    entrypoints: [join(root, "src/index.ts")],
+    entrypoints: [join(root, "src/full.ts")],
     outdir: dist,
     target: "browser",
     format: "esm",
@@ -108,20 +108,44 @@ async function build() {
   // and imports its heavy parts (chat markdown, diagrams, the image editor, requests) on first use
   // from `dist/chunks/`, which the package ships beside it.
   const single = await Bun.build({
-    entrypoints: [join(root, "src/index.ts")],
+    entrypoints: [join(root, "src/full.ts")],
     outdir: dist,
     target: "browser",
     format: "esm",
     minify: true,
     splitting: true,
     naming: {
-      entry: "index.js",
+      entry: "bundled.js",
       chunk: "chunks/[name].[hash].[ext]",
       asset: "chunks/[name].[hash].[ext]",
     },
     define: { "process.env.NODE_ENV": '"production"' },
   });
   if (!single.success) throw new Error(single.logs.join("\n"));
+
+  // The npm entry (`dist/index.js`) is the thin shell: it carries no widget code and reaches the
+  // full widget (`./full` in the source) only through a dynamic import of the sibling
+  // `bundled.js`, in bundled mode or as the fallback.
+  const shell = await Bun.build({
+    entrypoints: [join(root, "src/index.ts")],
+    outdir: dist,
+    target: "browser",
+    format: "esm",
+    minify: true,
+    naming: "index.js",
+    plugins: [
+      {
+        name: "full-is-bundled",
+        setup(b) {
+          b.onResolve({ filter: /^\.\/full$/ }, () => ({
+            path: "./bundled.js",
+            external: true,
+          }));
+        },
+      },
+    ],
+  });
+  if (!shell.success) throw new Error(shell.logs.join("\n"));
 
   // The server helper (`@softistx/pulsarix-widget/server`): its own Node-targeted bundle, with
   // `node:crypto` left external. Nothing in the widget or the loader imports it.
@@ -137,7 +161,7 @@ async function build() {
   if (!server.success) throw new Error(server.logs.join("\n"));
 
   // The React binding (`@softistx/pulsarix-widget/react`): React stays external, and the widget
-  // (`./mount`, loaded by a dynamic import in an effect) resolves to the sibling `index.js`.
+  // (`./index`, the shell, loaded by a dynamic import in an effect) resolves to the sibling `index.js`.
   const react = await Bun.build({
     entrypoints: [join(root, "src/react.tsx")],
     outdir: dist,
@@ -150,7 +174,7 @@ async function build() {
       {
         name: "widget-is-index",
         setup(b) {
-          b.onResolve({ filter: /^\.\/mount$/ }, () => ({
+          b.onResolve({ filter: /^\.\/index$/ }, () => ({
             path: "./index.js",
             external: true,
           }));

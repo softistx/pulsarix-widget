@@ -1,3 +1,8 @@
+/**
+ * The package entry: a thin shell. It loads the widget the pulsarix host serves (hosted mode, the
+ * default) or, with `mode: "bundled"`, the full widget shipped beside it. It imports no widget
+ * code at load time, so a page that only imports this file downloads a few hundred bytes.
+ */
 export type {
   LauncherMode,
   LauncherPlacement,
@@ -6,11 +11,11 @@ export type {
   ThemeMode,
   WidgetConfig,
 } from "./config";
-export {
-  defineWidget,
-  type MountMetadata,
+export { TAG_NAME } from "./contract";
+export type {
+  MountMetadata,
   PulsarixWidgetElement,
-  TAG_NAME,
-  type WidgetEvent,
+  WidgetEvent,
 } from "./element";
-export { type MountOptions, mount, type WidgetHandle } from "./mount";
+export type { MountOptions, WidgetHandle } from "./mount";
+export { defineWidget, mount } from "./shell";

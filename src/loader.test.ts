@@ -27,7 +27,9 @@ const pulsarix = () =>
 // The loader is a classic script: importing it registers the one global. Load it once for
 // the file, whatever the order of the tests, and take every trace of it away afterwards.
 beforeAll(async () => {
-  const loaderPath = "./loader";
+  // A query string gives a fresh evaluation even when another file of the run already loaded
+  // the loader and removed its global.
+  const loaderPath = `./loader?${Date.now()}`;
   await import(loaderPath);
 });
 

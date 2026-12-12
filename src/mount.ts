@@ -49,6 +49,21 @@ export interface MountOptions {
   identity?: string;
   /** Where to append the element; `document.body` by default. */
   target?: Element;
+  /**
+   * `"hosted"` (default): load the widget the pulsarix host serves, so a widget fix reaches the
+   * page at its next load without a new package version. `"bundled"`: use the full widget shipped
+   * in this package (pinned to its version). A hosted load that fails never throws into the page.
+   */
+  mode?: "hosted" | "bundled";
+  /**
+   * The CSP nonce of the injected loader script (hosted mode). By default the first
+   * `script[nonce]` of the document.
+   */
+  nonce?: string;
+  /** Hosted mode: how long to wait for the loader and the element, in ms (10 000 by default). */
+  timeout?: number;
+  /** Called once when the widget could not load or mount (it is also logged, without values). */
+  onError?: (error: unknown) => void;
 }
 
 export interface WidgetHandle {

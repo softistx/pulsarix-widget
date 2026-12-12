@@ -2,9 +2,10 @@
  * React binding of `@softistx/pulsarix-widget/react`: `<PulsarixWidget />` and `usePulsarix()`.
  *
  * Nothing here touches `window` or `document` at import or during render, so it is safe to import
- * in a server-rendered tree. The widget itself (`./mount`, which registers a custom element) is
- * loaded inside the effect, on the client. In the built package that import is left external and
- * points at `dist/index.js`, so React is never bundled and the widget is never duplicated.
+ * in a server-rendered tree. The widget is mounted inside the effect, on the client, through the
+ * package's shell (`./index`: hosted by default, `mode: "bundled"` for the full widget). In the
+ * built package that import is left external and points at `dist/index.js`, so React is never
+ * bundled and the widget is never duplicated.
  */
 import { useEffect, useRef, useState } from "react";
 import type { MountOptions, WidgetHandle } from "./mount";
@@ -19,8 +20,6 @@ export interface PulsarixOptions extends Omit<MountOptions, "identity"> {
   identity?: string | null | undefined;
   /** `false` hides the launcher, `true` shows it again; read at run time, never remounts. */
   launcherVisible?: boolean | undefined;
-  /** Called when the widget fails to load or mount (the error is also logged, without values). */
-  onError?: ((error: unknown) => void) | undefined;
 }
 
 /** What the live widget currently shows, to apply only real changes. */
@@ -58,10 +57,10 @@ export function usePulsarix(options: PulsarixOptions): WidgetHandle | null {
   useEffect(() => {
     let cancelled = false;
     let live: WidgetHandle | undefined;
-    import("./mount")
+    import("./index")
       .then(({ mount }) => {
         if (cancelled) return;
-        const { launcherVisible, onError: _onError, ...rest } = latest.current;
+        const { launcherVisible, ...rest } = latest.current;
         live = mount({ ...rest, identity: rest.identity ?? undefined });
         applied.current = snapshot(latest.current);
         if (launcherVisible === false) live.setLauncherVisible(false);

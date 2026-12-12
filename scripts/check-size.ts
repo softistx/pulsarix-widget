@@ -12,7 +12,7 @@ const LOADER_BUDGET = 5 * 1024;
 // Raised to 324 KiB: material embed.css grows with each release (+0.8 KiB gz in 3.346.x, +0.3 KiB in 3.358.x, +2.5 KiB in 3.359-3.361.x), +0.2 KiB in 3.362-3.367 (ChatComposer remaster), +0.8 KiB in 3.376, +1.1 KiB in 3.380-3.385 (3.385.0: widget 322.4 KiB); Temporary, until material#6776 (trim).
 // M3 Expressive look (material 3.393) adds ~4 KB gzipped; raised 2026-12-07
 const WIDGET_BUDGET = 330 * 1024;
-// npm entry (dist/index.js, split: its heavy parts sit in dist/chunks/). Measured about 1.27 MB
+// Bundled mode (dist/bundled.js, split: its heavy parts sit in dist/chunks/). Measured about 1.27 MB
 // raw (9.2 MB before the split); budget = a bit over the measured gzip, in whole KiB.
 const NPM_ENTRY_BUDGET = 330 * 1024;
 /** The lazy chunks the npm package ships: the biggest one, and all of them together (raw bytes). */
@@ -20,6 +20,9 @@ const NPM_CHUNK_BUDGET = 1.65 * 1024 * 1024;
 const NPM_CHUNKS_TOTAL_BUDGET = 8.1 * 1024 * 1024;
 // React binding (dist/react.js): a thin wrapper. A bundled React or widget copy would blow this.
 const REACT_BUDGET = 2 * 1024;
+// The npm shell (dist/index.js): what a hosted-mode host downloads with its own bundle. It carries
+// no widget code. Measured about 1.8 KB gzipped; the budget leaves room for a few more guards.
+const SHELL_BUDGET = 3 * 1024;
 const root = join(import.meta.dir, "..", "dist");
 
 const loader = await Bun.file(join(root, "loader.js")).bytes();
@@ -28,10 +31,20 @@ const manifest = await Bun.file(join(root, "manifest.json")).json();
 const widget = await Bun.file(join(root, manifest.widget)).bytes();
 const widgetGz = gzipSync(widget, { level: 9 }).length;
 
-const entry = await Bun.file(join(root, "index.js")).bytes();
+const shellGz = gzipSync(await Bun.file(join(root, "index.js")).bytes(), {
+  level: 9,
+}).length;
+console.log(
+  `index.js (npm shell) ${shellGz} B gzipped (budget ${SHELL_BUDGET} B)`,
+);
+if (shellGz > SHELL_BUDGET) {
+  console.error("the npm shell is over its gzipped budget");
+  process.exit(1);
+}
+const entry = await Bun.file(join(root, "bundled.js")).bytes();
 const entryGz = gzipSync(entry, { level: 9 }).length;
 console.log(
-  `index.js (npm entry) ${(entry.length / 1024).toFixed(0)} KB, ${(entryGz / 1024).toFixed(1)} KB gzipped (budget ${NPM_ENTRY_BUDGET / 1024} KB)`,
+  `bundled.js (npm, bundled mode) ${(entry.length / 1024).toFixed(0)} KB, ${(entryGz / 1024).toFixed(1)} KB gzipped (budget ${NPM_ENTRY_BUDGET / 1024} KB)`,
 );
 const npmChunks = [...new Bun.Glob("chunks/*.js").scanSync({ cwd: root })];
 let chunksTotal = 0;
