@@ -100,17 +100,25 @@ export function ThreadChat({
     },
     ...timelineOf(detail),
   ];
+  // A pending message the thread already holds (matched by the id the API returned) is not shown twice.
+  const stored = new Set(items.map((item) => item.id));
+  const pending = composer.pending.filter(
+    (entry) => !entry.messageId || !stored.has(entry.messageId),
+  );
   // "Sent" marks the reporter's last message while the team has not answered it.
   const last = items[items.length - 1];
   const sentId =
-    composer.pending.length === 0 &&
+    pending.length === 0 &&
     last?.__typename === "RequestMessage" &&
     last.from === "reporter"
       ? last.id
       : null;
   return (
     <NonceProvider nonce={pageNonce()}>
-      <div ref={host} className="contents">
+      <div
+        ref={host}
+        className="contents [&_.nxgt-typing-dot]:[background-color:var(--foreground)]!"
+      >
         <ChatThread
           surface="card"
           className={
@@ -119,7 +127,7 @@ export function ThreadChat({
               : "h-auto max-h-[min(460px,58dvh)] max-sm:max-h-[42dvh]"
           }
           messageListProps={{
-            itemCount: items.length + composer.pending.length + 1,
+            itemCount: items.length + pending.length + 1,
             isTyping: typist !== null,
             typingLabel: typist ? t.typing(typist.name) : undefined,
             typingAvatar: typist ? (
@@ -199,7 +207,7 @@ export function ThreadChat({
               </ChatMessage>
             ),
           )}
-          {composer.pending.map((entry) => (
+          {pending.map((entry) => (
             <ChatMessage
               key={entry.key}
               variant="user"

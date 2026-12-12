@@ -1,8 +1,6 @@
 import { type RefObject, useRef, useState } from "react";
 import type { Locale } from "../../../config";
 import { replyToRequest } from "../api";
-import { threadErrorText } from "../model/error-text";
-import { failure } from "../model/failure";
 import type { RequestsMessages } from "../model/messages";
 import { filesOversize, uploadFiles } from "../model/reply-files";
 import { useThreadAction } from "./use-thread-action";
@@ -25,6 +23,8 @@ export interface PendingMessage {
   files: File[];
   status: "sending" | "sent" | "failed";
   at: string;
+  /** The id the API gave the stored message: the thread drops this entry once it shows it. */
+  messageId?: string;
 }
 
 /** The composer's state, the reply upload, and the resolve or reopen action of one thread. */
@@ -75,6 +75,12 @@ export function useReply({
           signal: aborted.current.signal,
         });
         created.current.set(key, reply);
+        const { messageId } = reply;
+        setPending((all) =>
+          all.map((entry) =>
+            entry.key === key ? { ...entry, messageId } : entry,
+          ),
+        );
       }
       const failed = await uploadFiles({
         apiBase,
@@ -85,9 +91,14 @@ export function useReply({
       if (aborted.current.signal.aborted) return;
       mark(key, "sent");
       if (failed.length) setNote(t.filesFailed(failed.join(", ")));
-      await read().catch(() => undefined);
-      // The thread now holds the message itself.
-      setPending((all) => all.filter((entry) => entry.key !== key));
+      // The thread now holds the message itself; if the read failed, the entry stays and the
+      // thread hides it once the stored message (its messageId) arrives.
+      const refreshed = await read().then(
+        () => true,
+        () => false,
+      );
+      if (refreshed)
+        setPending((all) => all.filter((entry) => entry.key !== key));
     } catch {
       if (aborted.current.signal.aborted) return;
       mark(key, "failed");

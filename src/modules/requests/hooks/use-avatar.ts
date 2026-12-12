@@ -2,6 +2,17 @@ import { useEffect, useState } from "react";
 import { fetchThumbnail } from "../../../core/api/api";
 import type { ThumbnailSource } from "../components/thread-files";
 
+/** One blob fetch per picture, shared by every row, line, header and typing indicator. */
+const cache = new Map<string, Promise<string | null>>();
+
+/** Revokes every shared object URL: called when the widget unmounts. */
+export function releaseAvatars(): void {
+  for (const pending of cache.values()) {
+    void pending.then((url) => url && URL.revokeObjectURL(url));
+  }
+  cache.clear();
+}
+
 /**
  * A handler's picture as an object URL. The route sits behind the identity header, so it is
  * fetched as a blob, never loaded with `<img src>`. Null while it loads, when there is no path,
@@ -16,26 +27,31 @@ export function useAvatar(
   useEffect(() => {
     setUrl(null);
     if (!avatarUrl) return;
-    const controller = new AbortController();
-    let made: string | null = null;
-    fetchThumbnail({
-      apiBase,
-      projectKey,
-      identity,
-      locale,
-      fetch: doFetch,
-      thumbnailUrl: avatarUrl,
-      signal: controller.signal,
-    })
-      .then((blob) => {
-        if (controller.signal.aborted) return;
-        made = URL.createObjectURL(blob);
-        setUrl(made);
+    let live = true;
+    const key = `${apiBase}|${projectKey}|${identity}|${avatarUrl}`;
+    let shared = cache.get(key);
+    if (!shared) {
+      shared = fetchThumbnail({
+        apiBase,
+        projectKey,
+        identity,
+        locale,
+        fetch: doFetch,
+        thumbnailUrl: avatarUrl,
       })
-      .catch(() => {});
+        .then((blob) => URL.createObjectURL(blob))
+        .catch(() => {
+          // A failure is not cached: the next mount tries again.
+          cache.delete(key);
+          return null;
+        });
+      cache.set(key, shared);
+    }
+    void shared.then((made) => {
+      if (live) setUrl(made);
+    });
     return () => {
-      controller.abort();
-      if (made) URL.revokeObjectURL(made);
+      live = false;
     };
   }, [apiBase, projectKey, identity, locale, doFetch, avatarUrl]);
   return url;

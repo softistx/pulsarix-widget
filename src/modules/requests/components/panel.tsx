@@ -6,11 +6,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@softistx/material/embed";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Locale } from "../../../config";
 import { inlineGlyph } from "../../../core/glyphs";
 import type { Messages } from "../../../core/messages";
 import type { RequestSummary } from "../api";
+import { releaseAvatars } from "../hooks/use-avatar";
 import { useRequestList } from "../hooks/use-request-list";
 import { REQUESTS_MESSAGES } from "../model/messages";
 import { RequestsListBody } from "./panel-list";
@@ -88,6 +89,8 @@ export default function RequestsPanel({
   const [opened, setOpened] = useState<RequestSummary | null>(null);
   // The preferences view (e-mails, "Delete my data"), opened from the list's header.
   const [prefs, setPrefs] = useState(false);
+  // The shared handler pictures live as long as the panel does.
+  useEffect(() => releaseAvatars, []);
 
   if (opened && apiBase && projectKey)
     return (
