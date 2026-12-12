@@ -1,7 +1,7 @@
 import {
   Button,
-  Checkbox,
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
@@ -63,17 +63,13 @@ export function AttachMenu({
         collisionPadding={{ top: 8, right: 24, bottom: 88, left: 24 }}
         aria-label={t.attach}
       >
-        <DropdownMenuItem
-          className="pulsarix-tab-item"
-          disabled={busy}
-          onSelect={onCapture}
-        >
+        <DropdownMenuItem disabled={busy} onSelect={onCapture}>
           {icons ? (
             <Icon name="camera" className="size-5" aria-hidden="true" />
           ) : null}
-          <span>{t.add}</span>
+          {t.add}
         </DropdownMenuItem>
-        <DropdownMenuItem className="pulsarix-tab-item" onSelect={pick}>
+        <DropdownMenuItem onSelect={pick}>
           {icons ? (
             <Icon
               name="arrow-up-from-bracket"
@@ -81,35 +77,18 @@ export function AttachMenu({
               aria-hidden="true"
             />
           ) : null}
-          <span>{t.upload}</span>
+          {t.upload}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        {/* Temporary, until material#6472: DropdownMenuCheckboxItem draws no unchecked box, so the
-            row stays hand-made. It keeps the menu open; the 20 px box fills the icon column
-            the other rows use, so the three labels share one start. */}
-        <DropdownMenuItem
-          className="pulsarix-tab-item"
-          role="menuitemcheckbox"
-          aria-checked={maskText}
+        <DropdownMenuCheckboxItem
+          checked={maskText}
+          description={t.maskTextHint}
           disabled={busy || locked}
-          onSelect={(event) => {
-            event.preventDefault();
-            onMaskText(!maskText);
-          }}
+          onCheckedChange={onMaskText}
+          onSelect={(event) => event.preventDefault()}
         >
-          <Checkbox
-            checked={maskText}
-            aria-hidden="true"
-            tabIndex={-1}
-            className="pointer-events-none"
-          />
-          <span className="grid">
-            <span>{t.maskText}</span>
-            <span className="text-muted-foreground text-xs">
-              {t.maskTextHint}
-            </span>
-          </span>
-        </DropdownMenuItem>
+          {t.maskText}
+        </DropdownMenuCheckboxItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

@@ -7,3 +7,9 @@
    strings (`.rounded{border-radius:.25rem}`). */
 @source not "./generated";
 @source not "./**/*.test.{ts,tsx}";
+/* Temporary, until @softistx/material#7393: embed.css ships neither the menu utilities nor their tokens,
+   so the stock DropdownMenu drew no gap, padding or radius. These are exactly the classes of material's
+   menu frame and rows (menu-classes.ts) that embed.css lacks; the tokens (px, the expressive defaults of
+   material's menu-look.css) are in base.css. A glob over material's menu chunk would also emit the rem
+   rules of the context menu and the menubar. */
+@source inline("rounded-(--nxgt-menu-radius) shadow-(--nxgt-menu-shadow) border-[length:var(--nxgt-menu-border)] p-(--nxgt-menu-pad) min-h-(--nxgt-menu-item-h) max-md:min-h-11 rounded-(--nxgt-menu-item-radius) gap-(--nxgt-menu-item-gap) before:w-(--nxgt-menu-bar-w) data-[state=checked]:[font-weight:var(--nxgt-menu-checked-weight)] data-[active]:[font-weight:var(--nxgt-menu-checked-weight)] dark:bg-(--nxgt-menu-surface) dark:[--card:var(--nxgt-menu-surface)] dark:[--nxgt-menu-surface:color-mix(in_oklab,var(--foreground)_6%,color-mix(in_oklab,var(--primary)_6%,var(--popover)))] dark:ring-1 dark:ring-foreground/10");
