@@ -14,7 +14,7 @@ import type { Messages } from "../../../core/messages";
 
 export interface AttachMenuProps {
   messages: Messages;
-  /** The page can be captured (`getDisplayMedia`). */
+  /** The page can be captured (rendered in the browser, no permission prompt). */
   canCapture: boolean;
   locked: boolean;
   busy: boolean;

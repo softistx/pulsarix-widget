@@ -37,7 +37,7 @@ export interface AttachmentsControlProps {
   locked: boolean;
   /** The screenshot and the files together pass the report's total. */
   overTotal: boolean;
-  /** The page can be captured (`getDisplayMedia`). */
+  /** The page can be captured (rendered in the browser, no permission prompt). */
   canCapture: boolean;
   busy: boolean;
   notice: string | null;
