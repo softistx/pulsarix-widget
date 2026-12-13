@@ -4,10 +4,7 @@ import { CaptureScreenError, captureScreen } from "@softistx/material/capture";
 export const MAX_EXPORT_SIDE = 2_560;
 
 export type CaptureFailure =
-  | "denied"
-  | "unavailable"
-  | "maskUnavailable"
-  | "failed";
+  "denied" | "unavailable" | "maskUnavailable" | "failed";
 
 /**
  * Whether the page can be captured here. Since material 3.428 `captureScreen` renders the DOM
