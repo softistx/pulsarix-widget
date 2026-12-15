@@ -4,12 +4,9 @@ import {
   FormCell,
   Icon,
   IconButton,
-} from "@softistx/material/embed";
-import {
-  DropOverlay,
-  type DropRefusal,
   useFileDialog,
-} from "@softistx/material/files/drop";
+} from "@softistx/material/embed";
+import { DropOverlay, type DropRefusal } from "@softistx/material/files/drop";
 import { I18nProvider } from "@softistx/material/i18n";
 import {
   type RefObject,
