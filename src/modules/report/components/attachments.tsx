@@ -149,6 +149,7 @@ export function AttachmentsControl({
           target={formTarget}
           className="grid gap-3"
         >
+          {/* native-control-ok: Temporary: no embed file-dialog control upstream yet */}
           <input
             ref={input}
             type="file"

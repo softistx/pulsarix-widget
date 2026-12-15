@@ -4,6 +4,7 @@ import {
   DialogHeader,
   DialogTitle,
   FormGrid,
+  Input,
 } from "@softistx/material/embed";
 import type { FormEventHandler, ReactNode, Ref } from "react";
 import type { Control } from "react-hook-form";
@@ -17,7 +18,7 @@ import { FormFooter, FormHeader } from "./form-frame";
 /** A field a person never sees; a bot that fills every field trips the API's check. */
 function Honeypot({ inputRef }: { inputRef: Ref<HTMLInputElement> }) {
   return (
-    <input
+    <Input
       ref={inputRef}
       name="url_confirm"
       type="text"
