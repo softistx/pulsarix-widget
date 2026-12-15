@@ -405,22 +405,26 @@ try {
   // 2. Upload: a wrong type is refused, an image is a plain attachment.
   {
     const { page, context } = await open(browser, {}, base);
-    await page.getByTestId("attachments-input").setInputFiles({
-      name: "notes.txt",
-      mimeType: "text/plain",
-      buffer: Buffer.from("not an image"),
-    });
+    await page
+      .locator('pulsarix-widget [data-slot="file-dialog-input"]')
+      .setInputFiles({
+        name: "notes.txt",
+        mimeType: "text/plain",
+        buffer: Buffer.from("not an image"),
+      });
     check(
       await page
         .getByText("Not accepted: use a PNG, JPEG, WebP or PDF.")
         .isVisible(),
       "an upload that is not an image is refused with a message",
     );
-    await page.getByTestId("attachments-input").setInputFiles({
-      name: "wide.png",
-      mimeType: "image/png",
-      buffer: await pngBytes(page, 4000, 2000),
-    });
+    await page
+      .locator('pulsarix-widget [data-slot="file-dialog-input"]')
+      .setInputFiles({
+        name: "wide.png",
+        mimeType: "image/png",
+        buffer: await pngBytes(page, 4000, 2000),
+      });
     // An uploaded image opens the editor right away; cancelling keeps it as chosen.
     await tool(page, "Redact").waitFor();
     check(true, "an uploaded image opens in the editor");
