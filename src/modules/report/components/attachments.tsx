@@ -8,7 +8,7 @@ import {
 import {
   DropOverlay,
   type DropRefusal,
-  filterFiles,
+  useFileDialog,
 } from "@softistx/material/files/drop";
 import { I18nProvider } from "@softistx/material/i18n";
 import {
@@ -61,7 +61,7 @@ const hostOf = (url: string) => {
 
 /**
  * The report's attachments, in ONE titled section: ONE "Attach" button that opens a menu of "Capture this page" and
- * "Upload a file" (the hidden input below takes both a pick and a drop; without capture the button
+ * "Upload a file" (material's file dialog takes the pick, the overlay the drop; without capture the button
  * picks a file directly), the capture's mask
  * switch when capture is possible, and one list holding the captures and the uploaded files
  * together, in the order they were added. Files can also be dropped on the section (the i18n
@@ -86,9 +86,6 @@ export function AttachmentsControl({
   onEdit,
 }: AttachmentsControlProps) {
   const t = messages.screenshot;
-  const input = useRef<HTMLInputElement>(null);
-  // Deferred a tick: the menu closing would otherwise take the file dialog's focus back.
-  const pick = () => setTimeout(() => input.current?.click(), 0);
   const remove = locked ? undefined : onRemove;
   const list = useRef<HTMLDivElement>(null);
   const scrollToRefused = useRef(false);
@@ -107,6 +104,34 @@ export function AttachmentsControl({
     );
     row?.scrollIntoView?.({ block: "nearest" });
   }, [items]);
+  // The same rules as a drop: a refused file is shown with its reason. The dialog reports the
+  // accepted and the refused files in two calls: they are handed on together, as one drop.
+  const picked = useRef<{ accepted: File[]; refused: DropRefusal[] }>({
+    accepted: [],
+    refused: [],
+  });
+  const flush = () =>
+    queueMicrotask(() => {
+      const { accepted, refused } = picked.current;
+      if (!accepted.length && !refused.length) return;
+      picked.current = { accepted: [], refused: [] };
+      drop(accepted, refused);
+    });
+  const { open, input: fileInput } = useFileDialog({
+    multiple: true,
+    accept: ACCEPTED_TYPES,
+    maxSize: MAX_FILE_BYTES,
+    onFiles: (files) => {
+      picked.current.accepted.push(...files);
+      flush();
+    },
+    onReject: (refused) => {
+      picked.current.refused.push(...refused);
+      flush();
+    },
+  });
+  // Deferred a tick: the menu closing would otherwise take the file dialog's focus back.
+  const pick = () => setTimeout(open, 0);
   const labelId = useId();
   // The drop target is the form that holds this row: the overlay's containing block (FormGrid's `@container`) is the form.
   const formTarget = useRef<HTMLElement | null>(null);
@@ -149,27 +174,7 @@ export function AttachmentsControl({
           target={formTarget}
           className="grid gap-3"
         >
-          {/* native-control-ok: Temporary: no embed file-dialog control upstream yet */}
-          <input
-            ref={input}
-            type="file"
-            multiple
-            hidden
-            accept={ACCEPTED_TYPES.join(",")}
-            data-testid="attachments-input"
-            onChange={(event) => {
-              const files = [...(event.currentTarget.files ?? [])];
-              event.currentTarget.value = "";
-              // The same rules as a drop: a refused file is shown with its reason.
-              if (files.length) {
-                const { accepted, refused } = filterFiles(files, {
-                  accept: ACCEPTED_TYPES,
-                  maxSize: MAX_FILE_BYTES,
-                });
-                drop(accepted, refused);
-              }
-            }}
-          />
+          {fileInput}
           <div className="grid justify-items-start gap-3">
             <AttachMenu
               messages={messages}

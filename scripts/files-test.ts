@@ -62,7 +62,7 @@ export async function openWidget(
 
 /** The files input of the "Files" section (the screenshot pane has its own). */
 export const filesInput = (page: Page) =>
-  page.locator('pulsarix-widget [data-testid="attachments-input"]');
+  page.locator('pulsarix-widget [data-slot="file-dialog-input"]');
 
 /**
  * Chooses files. An image opens the editor right away (the first one, when several are chosen):

@@ -191,13 +191,17 @@ describe("a refused file", () => {
         />
       );
       const { rerender } = render(view([]));
-      const input = screen.getByTestId("attachments-input") as HTMLInputElement;
+      const input = document.querySelector(
+        '[data-slot="file-dialog-input"]',
+      ) as HTMLInputElement;
       const bad = new File([new Uint8Array(1)], "x.exe", { type: "x/y" });
       Object.defineProperty(input, "files", {
         value: [bad],
         configurable: true,
       });
       fireEvent.change(input);
+      // The dialog's refusals reach the control in a microtask, before the parent's items change.
+      await Promise.resolve();
       rerender(view([{ id: "r", ...refused }]));
       await waitFor(() => expect(scroll).toHaveBeenCalled());
     } finally {
