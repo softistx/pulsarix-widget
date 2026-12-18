@@ -2,6 +2,7 @@ import { Button, ConfirmDialog, SwitchField } from "@softistx/material/embed";
 import { useEffect, useId, useRef, useState } from "react";
 import type { Locale } from "../../../config";
 import { IntakeError } from "../../../core/api/api";
+import { ButtonIcon } from "../../../core/icon-sheets";
 import { eraseMyData, setRequestEmails } from "../api";
 import { errorText } from "../model/error-text";
 import { REQUESTS_MESSAGES } from "../model/messages";
@@ -117,6 +118,7 @@ export function Privacy({
           className="justify-self-start"
           onClick={() => setConfirming(true)}
         >
+          <ButtonIcon name="trash" />
           {text.privacy.erase}
         </Button>
       </section>

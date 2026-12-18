@@ -1,6 +1,6 @@
-import { InlineIconSprites } from "@softistx/material/embed";
+import { Icon, InlineIconSprites } from "@softistx/material/embed";
 import { createContext, type ReactNode, useContext, useState } from "react";
-import { iconBase } from "./icons";
+import { type IconName, iconBase } from "./icons";
 
 const IconsAvailable = createContext(false);
 
@@ -34,4 +34,14 @@ export function IconSheets({
       )}
     </IconsAvailable.Provider>
   );
+}
+
+/**
+ * The leading icon of a labelled button that is not a form action (a retry, a "New request", a
+ * "More"): the sheet icon, or nothing when the sheet has no base, so no blank slot is left.
+ */
+export function ButtonIcon({ name }: { name: IconName }) {
+  return useHasIcons() ? (
+    <Icon name={name} className="size-4" aria-hidden="true" />
+  ) : null;
 }
