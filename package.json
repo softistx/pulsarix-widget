@@ -18,8 +18,8 @@
     "@graphql-codegen/typescript": "^7.0.2",
     "@graphql-codegen/typescript-operations": "^7.0.5",
     "@happy-dom/global-registrator": "^21.0.4",
-    "@softistx/material": "^3.459.1",
-    "@softistx/material-core": "^0.114.0",
+    "@softistx/material": "^4.3.0",
+    "@softistx/material-core": "^0.115.1",
     "@tailwindcss/cli": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
@@ -29,12 +29,12 @@
     "@types/react-dom": "^19.3.0",
     "@zumer/snapdom": "^3.10.2",
     "graphql": "^17.1.0",
-    "playwright-core": "^1.66.0",
+    "playwright-core": "^1.66.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.93.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "peerDependencies": {
     "react": ">=18"

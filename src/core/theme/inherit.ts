@@ -36,7 +36,7 @@ function literalsOf(block: string, into: Map<string, Kind>) {
 /**
  * The tokens the widget takes from its host: those the built-in theme declares as a literal value
  * (a colour, a length or a percentage) in its light block. A token derived from another
- * (`--ground`, `--destructive`) is left to the widget's own rule, so it follows the inherited ones.
+ * (`--destructive`) is left to the widget's own rule, so it follows the inherited ones.
  * A primary-family token derived in light but literal in dark (`--primary-text`,
  * `--primary-indicator`: the eyebrow, links and icons) is read too, or the dark scheme would keep
  * the widget's own literal under the host's primary. Fonts are never inherited.

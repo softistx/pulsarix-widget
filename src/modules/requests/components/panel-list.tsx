@@ -6,6 +6,7 @@ import {
   SkeletonText,
 } from "@softistx/material/embed";
 import type { Locale } from "../../../config";
+import { ButtonIcon } from "../../../core/icon-sheets";
 import type { Messages } from "../../../core/messages";
 import type { RequestCounts, RequestFilter, RequestSummary } from "../api";
 import type { useRequestList } from "../hooks/use-request-list";
@@ -78,6 +79,7 @@ export function RequestsListBody({
                 size="sm"
                 onClick={list.reload}
               >
+                <ButtonIcon name="arrows-rotate" />
                 {text.retry}
               </Button>
               <Button
@@ -86,6 +88,7 @@ export function RequestsListBody({
                 size="sm"
                 onClick={onNewRequest}
               >
+                <ButtonIcon name="plus" />
                 {messages.launcher}
               </Button>
             </>
@@ -113,6 +116,7 @@ export function RequestsListBody({
             description={text.none.body}
             action={
               <Button type="button" onClick={onNewRequest}>
+                <ButtonIcon name="plus" />
                 {text.none.action}
               </Button>
             }
@@ -143,6 +147,7 @@ export function RequestsListBody({
           className="justify-self-center"
           onClick={list.more}
         >
+          <ButtonIcon name="chevron-down" />
           {text.more}
         </Button>
       ) : null}

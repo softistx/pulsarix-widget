@@ -27,7 +27,8 @@ describe("the inheritable tokens", () => {
     expect(tokens.get("--radius")).toBe("length");
     expect(tokens.get("--indicator-lift")).toBe("percent");
     expect(tokens.has("--font-sans")).toBe(false);
-    expect(tokens.has("--ground")).toBe(false);
+    // Material 4 declares `--ground` as a literal, so it is inherited with the rest.
+    expect(tokens.get("--ground")).toBe("color");
     expect(tokens.has("--destructive")).toBe(false);
   });
 

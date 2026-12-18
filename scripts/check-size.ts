@@ -18,7 +18,7 @@ const WIDGET_BUDGET = 340 * 1024;
 const NPM_ENTRY_BUDGET = 340 * 1024;
 /** The lazy chunks the npm package ships: the biggest one, and all of them together (raw bytes). */
 const NPM_CHUNK_BUDGET = 1.65 * 1024 * 1024;
-const NPM_CHUNKS_TOTAL_BUDGET = 8.1 * 1024 * 1024;
+const NPM_CHUNKS_TOTAL_BUDGET = 8.2 * 1024 * 1024;
 // React binding (dist/react.js): a thin wrapper. A bundled React or widget copy would blow this.
 const REACT_BUDGET = 2 * 1024;
 // The npm shell (dist/index.js): what a hosted-mode host downloads with its own bundle. It carries

@@ -1,5 +1,6 @@
 import { Alert, Button, Spinner } from "@softistx/material/embed";
 import { lazy, Suspense } from "react";
+import { ButtonIcon } from "../../../core/icon-sheets";
 import type { Messages } from "../../../core/messages";
 
 // The editor and its stylesheet are a separate chunk, fetched when a picture is first edited.
@@ -38,6 +39,7 @@ export function PaneStatus({
                 size="sm"
                 onClick={onUpload}
               >
+                <ButtonIcon name="arrow-up-from-bracket" />
                 {messages.screenshot.upload}
               </Button>
             ) : undefined
