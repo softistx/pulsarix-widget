@@ -137,7 +137,6 @@ export function ReportFlow({
         tracking={sent.tracking}
         uploads={sent.uploads}
         doneRef={done}
-        onClose={onClose}
         onRequests={onRequests}
       />
     );

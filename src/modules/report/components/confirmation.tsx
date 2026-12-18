@@ -2,13 +2,14 @@ import {
   Alert,
   Button,
   DialogBody,
+  DialogClose,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@softistx/material/embed";
 import type { Ref } from "react";
 import { inlineGlyph } from "../../../core/glyphs";
+import { ButtonIcon } from "../../../core/icon-sheets";
 import type { Messages } from "../../../core/messages";
 import type { UploadFailure } from "../../files/model/upload";
 
@@ -25,14 +26,12 @@ export function Confirmation({
   tracking,
   uploads,
   doneRef,
-  onClose,
   onRequests,
 }: {
   messages: Messages;
   tracking: boolean;
   uploads: UploadOutcome[];
   doneRef: Ref<HTMLDivElement>;
-  onClose: () => void;
   onRequests?: () => void;
 }) {
   const failed = uploads.flatMap((upload) => (upload.ok ? [] : [upload]));
@@ -40,10 +39,29 @@ export function Confirmation({
   return (
     <>
       <DialogHeader>
+        {/* Temporary, until @softistx/material#6672 (the X reads the icon sheet): drawn inline. */}
+        <DialogClose aria-label={messages.close}>
+          {inlineGlyph("xmark")}
+        </DialogClose>
         <DialogTitle>{messages.done.title}</DialogTitle>
         <DialogDescription>{messages.done.body}</DialogDescription>
       </DialogHeader>
       <DialogBody>
+        {/* Not a form: no footer. The main action leads the body, full width in a narrow
+            container and auto width from 640 px; Close is the header X. */}
+        {onRequests ? (
+          <div className="@container mb-4">
+            <Button
+              type="button"
+              variant="filled"
+              className="min-h-11 w-full @min-[640px]:w-auto"
+              onClick={onRequests}
+            >
+              <ButtonIcon name="list-ul" />
+              {messages.myRequests}
+            </Button>
+          </div>
+        ) : null}
         <div ref={doneRef} tabIndex={-1} role="status" className="outline-none">
           <Alert
             variant={tracking ? "success" : "info"}
@@ -84,16 +102,6 @@ export function Confirmation({
           ) : null}
         </div>
       </DialogBody>
-      <DialogFooter>
-        {onRequests ? (
-          <Button type="button" variant="tonal" onClick={onClose}>
-            {messages.close}
-          </Button>
-        ) : null}
-        <Button onClick={onRequests ?? onClose}>
-          {onRequests ? messages.myRequests : messages.close}
-        </Button>
-      </DialogFooter>
     </>
   );
 }

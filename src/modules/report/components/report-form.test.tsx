@@ -305,7 +305,12 @@ describe("the report form", () => {
     await send(user);
     await screen.findByText(m.done.noTracking);
     expect(screen.queryByRole("button", { name: m.myRequests })).toBeNull();
-    expect(screen.getByRole("button", { name: m.close })).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: m.close })).toHaveLength(1);
+    expect(
+      screen
+        .getByRole("dialog")
+        .querySelector('[data-slot="dialog-footer"], footer'),
+    ).toBeNull();
   });
 
   test("a rate limit keeps Send disabled and names the wait in minutes", async () => {
