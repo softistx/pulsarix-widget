@@ -24,8 +24,9 @@ const TYPE_GLYPHS: Record<string, ReactNode> = {
 
 /** The tile of each impact: the same soft tones as the badges (material tokens); the others stay neutral. */
 const IMPACT_TILE: Record<string, string> = {
-  blocking: "bg-error/10 text-error-text",
-  annoying: "bg-warning/10 text-warning-text",
+  blocking: "bg-[color-mix(in_oklab,var(--error)_18%,transparent)] text-error",
+  annoying:
+    "bg-[color-mix(in_oklab,var(--warning)_26%,transparent)] text-warning",
 };
 
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
