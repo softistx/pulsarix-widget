@@ -17,7 +17,10 @@ import type {
 export type { PublicState, RequestFilter };
 
 export type MyRequests = MyRequestsQuery["myRequests"];
-export type RequestSummary = MyRequests["nodes"][number];
+/** The list item; resolve and reopen answer it without the `excerpt` preview. */
+export type RequestSummary = Omit<MyRequests["nodes"][number], "excerpt"> & {
+  excerpt?: string | null;
+};
 export type RequestCounts = MyRequests["counts"];
 
 /** One page of the reporter's requests; unread ones come first. */

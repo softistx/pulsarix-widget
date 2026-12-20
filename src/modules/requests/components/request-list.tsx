@@ -140,6 +140,11 @@ export function RequestList({
                 >
                   {request.title}
                 </span>
+                {request.excerpt ? (
+                  <span className="line-clamp-1 break-words text-sm text-muted-foreground">
+                    {request.excerpt}
+                  </span>
+                ) : null}
                 <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1.5">
                   <Badge variant="soft" tone={STATE_TONE[request.publicState]}>
                     {text.states[request.publicState]}

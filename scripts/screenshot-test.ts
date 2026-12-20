@@ -272,7 +272,9 @@ try {
   // 1. Capture, annotate, hide, keep.
   {
     const { page, context, errors } = await open(browser, {}, base);
-    await page.getByRole("textbox", { name: /Title/ }).fill("Checkout broken");
+    await page
+      .getByRole("textbox", { name: /Summary/ })
+      .fill("Checkout broken");
     await page.evaluate(() => {
       (
         document.querySelector("pulsarix-widget") as HTMLElement & {
@@ -349,7 +351,7 @@ try {
     const after = await spy(page);
     check(after.live === 0, "no media track live after the editor saved");
     check(
-      (await page.getByRole("textbox", { name: /Title/ }).inputValue()) ===
+      (await page.getByRole("textbox", { name: /Summary/ }).inputValue()) ===
         "Checkout broken",
       "the form kept its text (the host was hidden, not unmounted)",
     );

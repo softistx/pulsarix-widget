@@ -188,11 +188,11 @@ async function fillAndSend(
   const m = MESSAGES[locale];
   await screen.findByRole("dialog");
   await user.type(
-    screen.getByRole("textbox", { name: /Title|Titre/ }),
+    screen.getByRole("textbox", { name: /Summary|Résumé/ }),
     "Checkout fails",
   );
   await user.type(
-    screen.getByRole("textbox", { name: /Your request|Votre demande/ }),
+    screen.getByRole("textbox", { name: /Description/ }),
     "Pay does nothing",
   );
   await user.click(screen.getByRole("button", { name: m.submit }));

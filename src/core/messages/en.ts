@@ -61,13 +61,16 @@ export const EN: Messages = {
     },
   },
   fields: {
-    title: "Title",
+    title: "Summary",
     titleHint: "A short summary",
     description: {
-      none: { label: "Your request", hint: "Describe what you need" },
-      bug: { label: "What happened?", hint: "What you did and saw" },
-      question: { label: "Your question", hint: "What you would like to know" },
-      suggestion: { label: "Your idea", hint: "What it would change for you" },
+      none: { label: "Description", hint: "Describe what you need" },
+      bug: { label: "Description", hint: "What you did and saw" },
+      question: { label: "Description", hint: "What you would like to know" },
+      suggestion: {
+        label: "Description",
+        hint: "What it would change for you",
+      },
     },
     email: "Your e-mail (optional)",
     emailHint: "To get a link to your request",
@@ -106,9 +109,8 @@ export const EN: Messages = {
   privacyLink: "Privacy policy",
   submit: "Send",
   errors: {
-    titleRequired: "Enter a title.",
-    titleTooLong: "The title is too long (200 characters at most).",
-    descriptionRequired: "Describe your request.",
+    titleRequired: "Enter a summary.",
+    titleTooLong: "The summary is too long (200 characters at most).",
     descriptionTooLong:
       "The description is too long (10,000 characters at most).",
     emailInvalid: "Enter a valid e-mail address, or leave it empty.",
