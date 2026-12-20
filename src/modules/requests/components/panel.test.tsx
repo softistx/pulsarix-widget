@@ -140,7 +140,7 @@ describe("My requests", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: /New request/ }),
     );
-    await screen.findByRole("textbox", { name: /Title/ });
+    await screen.findByRole("textbox", { name: /Summary/ });
   });
 
   test("a filter with no request shows the search empty state, not the first-use one", async () => {
@@ -212,7 +212,7 @@ describe("My requests", () => {
     await openRequests();
     await screen.findByText("Pay button broken");
     await userEvent.click(screen.getByRole("button", { name: /New request/ }));
-    await screen.findByRole("textbox", { name: /Title/ });
+    await screen.findByRole("textbox", { name: /Summary/ });
   });
 
   test("the dialog has one Close, on the error too", async () => {

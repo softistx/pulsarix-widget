@@ -245,7 +245,7 @@ function seed(): Request[] {
       createdAt: "2026-10-02T19:30:00Z",
       declineReason: "Not planned for this year.",
       unread: 0,
-      description: "A dark theme would be easier on the eyes at night.",
+      description: "",
       files: [],
       thread: [],
       canReopen: false,
@@ -299,6 +299,7 @@ const summary = ({
   declineReason,
   unread,
   handler,
+  description,
 }: Request) => ({
   handler,
   id,
@@ -309,6 +310,8 @@ const summary = ({
   createdAt,
   declineReason,
   unread,
+  // The one-line preview; null when the reporter wrote no description.
+  excerpt: description.trim().slice(0, 140) || null,
 });
 
 interface Vars {

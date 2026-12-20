@@ -89,9 +89,11 @@ try {
       await page.getByText("Enter a title.").waitFor();
       await page.waitForTimeout(300);
       await shot("errors");
-      await page.getByRole("textbox", { name: /Title/ }).fill("Checkout busy");
       await page
-        .getByRole("textbox", { name: /Your request/ })
+        .getByRole("textbox", { name: /Summary/ })
+        .fill("Checkout busy");
+      await page
+        .getByRole("textbox", { name: /Description/ })
         .fill("The pay button does nothing on the cart page.");
       await page.getByRole("button", { name: "Send", exact: true }).click();
       await page.getByText("Your request was not sent").waitFor();
@@ -123,7 +125,7 @@ try {
         ),
       );
       await page
-        .getByRole("textbox", { name: /Title/ })
+        .getByRole("textbox", { name: /Summary/ })
         .fill("Checkout limited");
       await page.getByRole("button", { name: "Send", exact: true }).click();
       await page.getByText("Try again in 10 minutes").waitFor();
@@ -185,9 +187,11 @@ try {
       await page.keyboard.press("ArrowDown");
       await page.waitForTimeout(200);
       await shot("choices-focus");
-      await page.getByRole("textbox", { name: /Title/ }).fill("Checkout fails");
       await page
-        .getByRole("textbox", { name: /What happened/ })
+        .getByRole("textbox", { name: /Summary/ })
+        .fill("Checkout fails");
+      await page
+        .getByRole("textbox", { name: /Description/ })
         .fill("The pay button does nothing on the cart page.");
       await page
         .getByRole("textbox", { name: /e-mail/i })
@@ -258,9 +262,11 @@ try {
         .click()
         .catch(() => {});
       await page.getByRole("dialog").waitFor();
-      await page.getByRole("textbox", { name: /Title/ }).fill("Checkout fails");
       await page
-        .getByRole("textbox", { name: /Your request/ })
+        .getByRole("textbox", { name: /Summary/ })
+        .fill("Checkout fails");
+      await page
+        .getByRole("textbox", { name: /Description/ })
         .fill("The pay button does nothing on the cart page.");
       await page.getByRole("button", { name: "Send", exact: true }).click();
       await page.getByRole("button", { name: "My requests" }).waitFor();

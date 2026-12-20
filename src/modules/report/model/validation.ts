@@ -28,8 +28,7 @@ export function validate(
   const email = values.email.trim();
   if (!title) errors.title = messages.titleRequired;
   else if (title.length > TITLE_MAX) errors.title = messages.titleTooLong;
-  if (!description) errors.description = messages.descriptionRequired;
-  else if (description.length > DESCRIPTION_MAX)
+  if (description.length > DESCRIPTION_MAX)
     errors.description = messages.descriptionTooLong;
   if (email && (!EMAIL.test(email) || email.length > EMAIL_MAX))
     errors.email = messages.emailInvalid;

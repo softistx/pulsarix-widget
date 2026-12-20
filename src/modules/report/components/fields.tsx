@@ -155,7 +155,6 @@ export function ReportFields({
           minRows={5}
           maxRows={10}
           maxLength={DESCRIPTION_MAX}
-          required
         />
       </FormCell>
     </>

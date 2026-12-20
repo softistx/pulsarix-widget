@@ -89,17 +89,21 @@ export function ThreadChat({
   const host = useRef<HTMLDivElement>(null);
   useOpenAtLatest(host);
   const resolve = thumbnailPreview(thumbnails, detail);
-  const items = [
-    {
-      __typename: "RequestMessage" as const,
-      id: "original",
-      from: "reporter" as const,
-      body: detail.description,
-      at: detail.createdAt,
-      files: detail.files,
-    },
-    ...timelineOf(detail),
-  ];
+  // The description is optional: with neither text nor files there is no opening message to show.
+  const opening =
+    detail.description.trim() || detail.files.length > 0
+      ? [
+          {
+            __typename: "RequestMessage" as const,
+            id: "original",
+            from: "reporter" as const,
+            body: detail.description,
+            at: detail.createdAt,
+            files: detail.files,
+          },
+        ]
+      : [];
+  const items = [...opening, ...timelineOf(detail)];
   // A pending message the thread already holds (matched by the id the API returned) is not shown twice.
   const stored = new Set(items.map((item) => item.id));
   const pending = composer.pending.filter(

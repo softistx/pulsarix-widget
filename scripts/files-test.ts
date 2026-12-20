@@ -84,9 +84,9 @@ export async function chooseFiles(
 }
 
 export async function fillAndSend(page: Page) {
-  await page.getByRole("textbox", { name: /Title/ }).fill("Checkout fails");
+  await page.getByRole("textbox", { name: /Summary/ }).fill("Checkout fails");
   await page
-    .getByRole("textbox", { name: /Your request/ })
+    .getByRole("textbox", { name: /Description/ })
     .fill("Pay does nothing");
   await page.getByRole("button", { name: "Send", exact: true }).click();
 }

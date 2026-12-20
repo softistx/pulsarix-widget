@@ -102,7 +102,6 @@ export interface Messages {
   errors: {
     titleRequired: string;
     titleTooLong: string;
-    descriptionRequired: string;
     descriptionTooLong: string;
     emailInvalid: string;
   };

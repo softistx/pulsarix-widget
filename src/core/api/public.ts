@@ -66,7 +66,8 @@ export type RequestReplyInput = {
 };
 
 export type SubmitClientReportInput = {
-  description: string;
+  /** Optional: left out or blank, it is stored empty. */
+  description?: string | null | undefined;
   email?: string | null | undefined;
   /** At most 1 screenshot and 3 files. */
   files?: Array<ReportFileInput> | null | undefined;
@@ -115,7 +116,7 @@ export type MyRequestsQueryVariables = Exact<{
 }>;
 
 
-export type MyRequestsQuery = { myRequests: { unread: number, emailsOn: boolean, endCursor: string | null, hasNextPage: boolean, nodes: Array<{ id: string, title: string, publicState: PublicState, impact: string | null, type: string | null, createdAt: string, declineReason: string | null, unread: number, handler: { name: string, avatarUrl: string | null, isOrganisation: boolean } }>, counts: { open: number, resolved: number, declined: number, all: number } } };
+export type MyRequestsQuery = { myRequests: { unread: number, emailsOn: boolean, endCursor: string | null, hasNextPage: boolean, nodes: Array<{ id: string, title: string, publicState: PublicState, impact: string | null, type: string | null, createdAt: string, declineReason: string | null, excerpt: string | null, unread: number, handler: { name: string, avatarUrl: string | null, isOrganisation: boolean } }>, counts: { open: number, resolved: number, declined: number, all: number } } };
 
 export type ReopenRequestMutationVariables = Exact<{
   publicKey: string;
