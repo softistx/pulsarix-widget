@@ -22,6 +22,12 @@ const TYPE_GLYPHS: Record<string, ReactNode> = {
   suggestion: inlineGlyph("lightbulb", "size-5"),
 };
 
+/** The tile of each impact: the same soft tones as the badges (material tokens); the others stay neutral. */
+const IMPACT_TILE: Record<string, string> = {
+  blocking: "bg-error/10 text-error-text",
+  annoying: "bg-warning/10 text-warning-text",
+};
+
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ["year", 365 * 86_400_000],
   ["month", 30 * 86_400_000],
@@ -49,8 +55,8 @@ function relativeDate(
  * The reporter's requests, one card each: an opaque tonal surface with state layers (the whole
  * card is the button, so no chevron). Leading, a tile with the type's glyph (its name is part of
  * the button's accessible name); then the title, an excerpt and one meta row: the status and
- * new-replies badges as one group, the relative date at the end. The handler and the impact
- * belong to the request's details.
+ * new-replies badges as one group, the relative date at the end. The tile's tone shows the impact (blocking error, annoying warning), also in its
+ * title and the accessible name. The handler belongs to the request's details.
  */
 export function RequestList({
   messages,
@@ -77,6 +83,11 @@ export function RequestList({
               request.type as keyof typeof messages.choices.type
             ]
           : null;
+        const impact = request.impact
+          ? messages.choices.impact[
+              request.impact as keyof typeof messages.choices.impact
+            ]
+          : null;
         const unread = request.unread > 0;
         return (
           <li key={request.id} className="min-w-0">
@@ -85,6 +96,7 @@ export function RequestList({
               aria-label={[
                 text.open(request.title),
                 typeLabel,
+                impact,
                 text.states[request.publicState],
                 unread ? text.newReplies(request.unread) : null,
               ]
@@ -96,7 +108,8 @@ export function RequestList({
               <span className="relative inline-flex shrink-0">
                 <span
                   aria-hidden="true"
-                  className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground"
+                  title={[typeLabel, impact].filter(Boolean).join(" · ")}
+                  className={`inline-flex size-10 shrink-0 items-center justify-center rounded-xl ${(request.impact && IMPACT_TILE[request.impact]) || "bg-muted text-muted-foreground"}`}
                 >
                   {(request.type && TYPE_GLYPHS[request.type]) || (
                     <Icon name="inbox" className="size-5" aria-hidden="true" />
