@@ -191,10 +191,26 @@ try {
   await page
     .getByRole("button", { name: /Open request: Add a dark mode/ })
     .click();
-  await page.getByText("Not planned for this year.").waitFor();
+  // The reason is shown twice: in the thread's alert and on the "declined" system line (#288).
+  const reason = page.getByText("Not planned for this year.");
+  await reason.first().waitFor();
+  check(
+    await page
+      .locator("pulsarix-widget [data-slot='alert']")
+      .filter({ hasText: "This request was declined" })
+      .getByText("Not planned for this year.")
+      .isVisible(),
+    "a declined request's alert shows its reason",
+  );
+  check(
+    await page
+      .getByText("Request declined — Not planned for this year.")
+      .isVisible(),
+    "the timeline says when it was declined, with the reason",
+  );
   check(
     (await page.getByPlaceholder("Write a reply...").count()) === 0,
-    "a declined request has no composer and shows its reason",
+    "a declined request has no composer",
   );
 
   // Close stops the stream of an open thread.

@@ -1,12 +1,14 @@
 /**
  * The screenshot slice's acceptance (W2b), run in Chromium with fake display media:
- *   - "Capture this page" hides the widget host while the frame is grabbed, restores it, and
- *     leaves no media track live and no object URL behind;
+ *   - "Capture this page" renders the page itself (no screen share), with the widget host hidden
+ *     meanwhile, restores it, and leaves no object URL behind;
+ *   - when the page cannot be rendered, one screen share is the fallback: asked with the host
+ *     hidden, its track stopped once the frame is read;
  *   - the editor (a lazy chunk) annotates; the exported pixels under a "Redact" box are one
  *     uniform colour, and the export is at most 2560 px on its longest side;
  *   - "Upload a file" (beside "Capture this page") works, refuses what it cannot take
- *     and is the only choice on a phone;
- *   - a refused capture falls back to the upload; a thumbnail's remove button drops the image;
+ *     and a phone offers both;
+ *   - a refused screen share says so and keeps the upload; a thumbnail's remove button drops the image;
  *   - an identified reporter reaches the same form through the FAB's menu, with no tabs.
  * A browser test: local only, never in CI (see "Browser tests" in the owner's rules).
  */
@@ -52,8 +54,11 @@ const SPY = `
     };
   }
   window.__spy.blobs = [];
+  window.__spy.encoded = [];
   const toBlob = HTMLCanvasElement.prototype.toBlob;
   HTMLCanvasElement.prototype.toBlob = function (cb, type, quality) {
+    const widget = document.querySelector("pulsarix-widget");
+    window.__spy.encoded.push(widget ? getComputedStyle(widget).visibility : "none");
     return toBlob.call(this, (b) => { if (b) window.__spy.blobs.push(b); cb(b); }, type, quality);
   };
   const create = URL.createObjectURL.bind(URL);
@@ -68,6 +73,10 @@ const REFUSE = `
   };
 `;
 
+/** Makes the in-page render fail (its lazy chunk cannot load), so the screen share is the fallback. */
+const breakPageRender = (context: BrowserContext) =>
+  context.route(/\/snapdom\.[^/]*\.js$/, (route) => route.abort());
+
 const PHONE_UA =
   "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36";
 
@@ -78,6 +87,7 @@ async function open(
     height?: number;
     userAgent?: string;
     init?: string;
+    breakRender?: boolean;
     /** The fixture page; `/` by default, `/identified` for an identified reporter (FAB menu). */
     path?: string;
   },
@@ -89,6 +99,7 @@ async function open(
   });
   await context.addInitScript(SPY);
   if (options.init) await context.addInitScript(options.init);
+  if (options.breakRender) await breakPageRender(context);
   const page = await context.newPage();
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(String(e)));
@@ -251,12 +262,14 @@ const spy = (page: Page) =>
         __spy: {
           calls: string[];
           streams: MediaStream[];
+          encoded: string[];
           urls: { created: number; revoked: number };
         };
       }
     ).__spy;
     return {
       calls: s.calls,
+      encoded: s.encoded,
       streams: s.streams.length,
       live: s.streams
         .flatMap((m) => m.getTracks())
@@ -287,14 +300,13 @@ try {
     await page.waitForTimeout(500);
     const during = await spy(page);
     check(
-      during.calls.length === 1,
-      "one getDisplayMedia call for one capture",
+      during.calls.length === 0,
+      "a capture renders the page itself: no screen share is asked",
     );
     check(
-      during.calls[0] === "hidden",
-      `the host is hidden when the capture starts (${during.calls[0]})`,
+      during.encoded[0] === "hidden",
+      `the host is hidden while the page is captured (${during.encoded[0]})`,
     );
-    check(during.live === 0, "no media track left live once the frame is read");
     const restored = await page.evaluate(() => {
       const host = document.querySelector("pulsarix-widget") as HTMLElement & {
         __kept?: boolean;
@@ -349,7 +361,10 @@ try {
       `the export is at most 2560 px (${hidden.width}x${hidden.height})`,
     );
     const after = await spy(page);
-    check(after.live === 0, "no media track live after the editor saved");
+    check(
+      after.calls.length === 0,
+      "saving the editor asks for no screen share",
+    );
     check(
       (await page.getByRole("textbox", { name: /Summary/ }).inputValue()) ===
         "Checkout broken",
@@ -373,8 +388,8 @@ try {
     await page.getByRole("dialog").waitFor();
     const again = await spy(page);
     check(
-      again.calls.length === 2 && again.live === 0,
-      "a second capture ends its tracks, and cancelling keeps the first export",
+      again.calls.length === 0,
+      "a second capture asks for no screen share either",
     );
     check(
       (await thumbs(page).count()) === 2,
@@ -445,9 +460,41 @@ try {
     await context.close();
   }
 
-  // 3. A refused capture falls back to the upload.
+  // 2b. The page cannot be rendered: one screen share instead, with the host hidden.
   {
-    const { page, context } = await open(browser, { init: REFUSE }, base);
+    const { page, context } = await open(browser, { breakRender: true }, base);
+    await pickAttach(page, "Capture this page");
+    await tool(page, "Redact").waitFor();
+    const shared = await spy(page);
+    check(
+      shared.calls.length === 1,
+      `fallback: one getDisplayMedia call for one capture (${shared.calls.length})`,
+    );
+    check(
+      shared.calls[0] === "hidden",
+      `fallback: the host is hidden when the share starts (${shared.calls[0]})`,
+    );
+    check(shared.live === 0, "fallback: no media track left live");
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await thumbs(page).first().waitFor();
+    check(
+      await page.evaluate(
+        () =>
+          (document.querySelector("pulsarix-widget") as HTMLElement).style
+            .visibility === "",
+      ),
+      "fallback: the host is restored",
+    );
+    await context.close();
+  }
+
+  // 3. A refused screen share says so and keeps the upload.
+  {
+    const { page, context } = await open(
+      browser,
+      { init: REFUSE, breakRender: true },
+      base,
+    );
     await pickAttach(page, "Capture this page");
     await page.getByText("The capture was refused.").waitFor();
     check(
@@ -534,25 +581,28 @@ try {
     await context.close();
   }
 
-  // 5. A phone: no screen capture, the upload alone.
+  // 5. A phone: the page is captured there too (no screen share exists), beside the upload.
   {
     const { page, context } = await open(
       browser,
       { width: 360, height: 780, userAgent: PHONE_UA },
       base,
     );
+    await page.getByRole("button", { name: "Attach", exact: true }).click();
     check(
-      (await page
-        .getByRole("button", { name: "Attach", exact: true })
-        .getAttribute("aria-haspopup")) === null,
-      "no screen-capture choice on a phone: Attach picks a file",
-    );
-    check(
-      await page
-        .getByRole("button", { name: "Attach", exact: true })
-        .isVisible(),
+      await page.getByRole("menuitem", { name: "Upload a file" }).isVisible(),
       "Attach (upload) is offered on a phone",
     );
+    await page.getByRole("menuitem", { name: "Capture this page" }).click();
+    await tool(page, "Redact").waitFor();
+    const phone = await spy(page);
+    check(
+      phone.calls.length === 0 && phone.encoded[0] === "hidden",
+      "a phone captures the page without a screen share, the host hidden",
+    );
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await thumbs(page).first().waitFor();
+    check(true, "the phone capture is kept as an attachment");
     await context.close();
   }
 
