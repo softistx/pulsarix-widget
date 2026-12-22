@@ -252,18 +252,25 @@ try {
         .waitFor();
       await page.mouse.move(2, 2);
       await shoot(page, "identified");
+      // The library draws the bubble's ring; the open menu hides the bubble, so it is read here.
+      const ring = await inShadow(page, (root) => {
+        const bubble = root.querySelector(
+          '[data-slot="count-badge"] > [aria-hidden="true"]',
+        );
+        return bubble ? getComputedStyle(bubble).boxShadow : "";
+      });
+      check(
+        / 0px 0px 0px 2px/.test(ring),
+        `the count bubble has its 2 px ring in ${scheme}`,
+      );
       await tab(page).click();
       await page.getByRole("menuitem", { name: /My requests/ }).waitFor();
       await page.waitForTimeout(300);
       await shoot(page, "menu");
-      // What the library draws: the bubble's ring, and the duotone layer of the menu icons.
+      // What the library draws: the menu's badge and the duotone layer of its icons.
       const probe = await inShadow(page, (root) => {
-        const bubble = root.querySelector(
-          '[data-slot="count-badge"] > [aria-hidden="true"]',
-        );
         const icon = root.querySelector('svg[data-slot="icon"]');
         return {
-          bubble: bubble ? getComputedStyle(bubble).boxShadow : null,
           menuBadge: contrastOf(
             root.querySelector('[role="menuitem"] [data-slot="badge"]'),
             getComputedStyle(root.querySelector('[role="menuitem"]') as Element)
