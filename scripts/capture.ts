@@ -86,7 +86,7 @@ try {
           ?.dispatchEvent(new DragEvent("dragleave", { bubbles: true }));
       });
       await page.getByRole("button", { name: "Send", exact: true }).click();
-      await page.getByText("Enter a title.").waitFor();
+      await page.getByText("Enter a summary.").waitFor();
       await page.waitForTimeout(300);
       await shot("errors");
       await page
@@ -297,7 +297,7 @@ try {
       await fr.waitForTimeout(500);
       await fr.screenshot({ path: `${out}/form-fr-${width}-${scheme}.png` });
       await fr.getByRole("button", { name: "Envoyer", exact: true }).click();
-      await fr.getByText("Saisissez un titre.").waitFor();
+      await fr.getByText("Saisissez un résumé.").waitFor();
       await fr.waitForTimeout(300);
       await fr.screenshot({ path: `${out}/errors-fr-${width}-${scheme}.png` });
       await fr.context().close();
