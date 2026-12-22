@@ -128,6 +128,7 @@ export const FR: Messages = {
     textTooLong: "Cette réponse est trop longue (2 000 caractères au plus).",
     notNumber: "Saisissez un nombre.",
     badDate: "Saisissez une date valide.",
+    hostRefused: "Une information envoyée par ce site a été refusée.",
     filesRequired: "Joignez un fichier pour envoyer la demande.",
   },
   failure: {

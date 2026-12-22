@@ -21,6 +21,7 @@ interface InitOptions {
   privacyUrl?: string;
   prefill?: { email?: string; title?: string };
   metadata?: unknown;
+  fields?: unknown;
   identity?: string;
   target?: Element;
   contract?: number;
@@ -35,6 +36,7 @@ interface Handle {
   setTheme(theme: string): void;
   setLocale(locale: string): void;
   setMetadata(metadata: unknown): void;
+  setFields(fields: unknown): void;
   destroy(): void;
   on(name: string, cb: (e: CustomEvent) => void): () => void;
 }
@@ -125,6 +127,8 @@ window.PulsarixWidget = {
     whenReady((h) => h.setLocale(locale), "locale"),
   setMetadata: (metadata: unknown) =>
     whenReady((h) => h.setMetadata(metadata), "metadata"),
+  setFields: (fields: unknown) =>
+    whenReady((h) => h.setFields(fields), "fields"),
   destroy: () => {
     generation++;
     handle?.destroy();
@@ -168,6 +172,7 @@ if (data?.projectKey) {
         ? { email: data.prefillEmail, title: data.prefillTitle }
         : undefined,
     metadata: parseJson(data.metadata),
+    fields: parseJson(data.fields),
     identity: data.identity,
   });
 }

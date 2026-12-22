@@ -124,7 +124,7 @@ export function Form({
       />
       <DialogBody
         role="region"
-        aria-label={projectForm?.title ?? messages.title}
+        aria-label={projectForm?.title || messages.title}
         // Temporary, until @softistx/material#6676: the body keeps 4 px of vertical padding that adds to the dialog gap.
         className="scroll-pt-4 pb-0!"
         aria-busy={loading || undefined}

@@ -9,6 +9,7 @@ import type {
   MarkRequestReadMutation,
   MyRequestsQuery,
   PublicState,
+  RequestAnswersQuery,
   RequestFilter,
   RequestQuery,
   SetRequestEmailsMutation,
@@ -115,6 +116,21 @@ export function fetchRequest({
     id: "request",
     variables: { publicKey, id },
   }) as Promise<RequestDetail>;
+}
+
+export type RequestAnswer = RequestAnswersQuery["requestAnswers"][number];
+
+/** What the reporter sent through the project's form; empty for a request without one. */
+export function fetchRequestAnswers({
+  id,
+  publicKey,
+  ...rest
+}: CallBase & { id: string }): Promise<RequestAnswer[]> {
+  return publicCall({
+    ...rest,
+    id: "requestAnswers",
+    variables: { publicKey, id },
+  });
 }
 
 /** The reply's text is saved; each declared file then goes up by its ticket (the W2c path). */

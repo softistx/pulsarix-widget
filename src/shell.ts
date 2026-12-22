@@ -283,6 +283,8 @@ export function mount(options: MountOptions): WidgetHandle {
     setLocale: (locale) => whenReady((d) => d.setLocale(locale), "locale"),
     setMetadata: (metadata) =>
       whenReady((d) => d.setMetadata(metadata), "metadata"),
+    // A hosted widget older than `fields` has no such setter.
+    setFields: (fields) => whenReady((d) => d.setFields?.(fields), "fields"),
     destroy() {
       if (dead) return;
       dead = true;

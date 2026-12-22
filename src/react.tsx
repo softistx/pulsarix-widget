@@ -27,6 +27,7 @@ interface Applied {
   theme: MountOptions["theme"];
   locale: MountOptions["locale"];
   metadata: string;
+  fields: string;
   identity: string | null;
   launcherVisible: boolean;
 }
@@ -35,6 +36,7 @@ const snapshot = (options: PulsarixOptions): Applied => ({
   theme: options.theme,
   locale: options.locale,
   metadata: JSON.stringify(options.metadata ?? null),
+  fields: JSON.stringify(options.fields ?? null),
   identity: options.identity ?? null,
   launcherVisible: options.launcherVisible ?? true,
 });
@@ -42,7 +44,7 @@ const snapshot = (options: PulsarixOptions): Applied => ({
 /**
  * Mounts the widget once the component is on the client and returns its handle (`null` before
  * that, and on the server). A change of `projectKey` or `apiBase` remounts it; `theme`, `locale`,
- * `metadata`, `identity` and `launcherVisible` are applied to the live widget (no remount, so a
+ * `metadata`, `fields`, `identity` and `launcherVisible` are applied to the live widget (no remount, so a
  * report being typed is kept). The other options (`accentColor`, `launcher`, `prefill`, ...) are
  * read at mount.
  */
@@ -80,6 +82,7 @@ export function usePulsarix(options: PulsarixOptions): WidgetHandle | null {
 
   const { theme, locale, identity, launcherVisible } = options;
   const metadata = JSON.stringify(options.metadata ?? null);
+  const fields = JSON.stringify(options.fields ?? null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: the listed values are what triggers the sync
   useEffect(() => {
     const last = applied.current;
@@ -90,11 +93,13 @@ export function usePulsarix(options: PulsarixOptions): WidgetHandle | null {
       handle.setLocale(next.locale);
     if (next.metadata !== last.metadata)
       handle.setMetadata(latest.current.metadata ?? null);
+    if (next.fields !== last.fields)
+      handle.setFields(latest.current.fields ?? null);
     if (next.identity !== last.identity) handle.identify(next.identity);
     if (next.launcherVisible !== last.launcherVisible)
       handle.setLauncherVisible(next.launcherVisible);
     applied.current = next;
-  }, [handle, theme, locale, metadata, identity, launcherVisible]);
+  }, [handle, theme, locale, metadata, fields, identity, launcherVisible]);
 
   return handle;
 }

@@ -17,26 +17,28 @@ export interface FormContext {
   anonymous: boolean;
   /** The key and the page take attachments. */
   attachments: boolean;
+  /** The fields that took a host value, by id (`ReportValues.host`). */
+  supplied?: Record<string, string>;
 }
 
 const applies = (of: { types: string[] }, type: string) =>
   of.types.length === 0 || of.types.includes(type);
 
-/**
- * The groups and fields to draw: those of the chosen type, without the hidden fields (a required
- * one is still asked), the e-mail of an identified reporter or attachments that are off. A group
- * with nothing to show is left out.
- */
-export function shownGroups(
+const has = (record: Record<string, string> | undefined, id: string) =>
+  !!record && Object.hasOwn(record, id);
+
+/** The groups and their fields that apply to the context and pass `keep`; empty groups left out. */
+function groupsOf(
   form: ProjectForm,
   { type, anonymous, attachments }: FormContext,
+  keep: (field: FormField) => boolean,
 ): FormGroup[] {
   return form.groups.flatMap((group) => {
     if (!applies(group, type)) return [];
     const fields = group.fields.filter(
       (field) =>
         applies(field, type) &&
-        (!field.hidden || field.required) &&
+        keep(field) &&
         (field.source !== "email" || anonymous) &&
         (field.source !== "attachments" || attachments),
     );
@@ -44,10 +46,38 @@ export function shownGroups(
   });
 }
 
+/**
+ * The groups and fields to draw: those of the chosen type, without the hidden fields (a required
+ * one the host gave no value is still asked), the e-mail of an identified reporter or attachments
+ * that are off.
+ */
+export const shownGroups = (
+  form: ProjectForm,
+  context: FormContext,
+): FormGroup[] =>
+  groupsOf(
+    form,
+    context,
+    (field) =>
+      !field.hidden || (field.required && !has(context.supplied, field.id)),
+  );
+
 export const shownFields = (
   form: ProjectForm,
   context: FormContext,
 ): FormField[] => shownGroups(form, context).flatMap((group) => group.fields);
+
+/** The fields a report carries: those drawn, and the hidden ones the host supplied. */
+export const sentFields = (
+  form: ProjectForm,
+  context: FormContext,
+): FormField[] =>
+  groupsOf(
+    form,
+    context,
+    (field) =>
+      !field.hidden || field.required || has(context.supplied, field.id),
+  ).flatMap((group) => group.fields);
 
 /** The fields that take the whole row: the long ones, and a single-line field with no neighbour. */
 export function fullRow(fields: FormField[]): Set<string> {

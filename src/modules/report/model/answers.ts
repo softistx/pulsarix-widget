@@ -8,9 +8,9 @@ export const ANSWER_MAX = 2000;
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-const toNumber = (text: string) => Number(text.trim().replace(",", "."));
+export const toNumber = (text: string) => Number(text.trim().replace(",", "."));
 
-const isDate = (text: string) => {
+export const isDate = (text: string) => {
   if (!DATE.test(text)) return false;
   const date = new Date(`${text}T00:00:00Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(text);
@@ -38,17 +38,32 @@ export function answerError(
 
 type SentAnswer = NonNullable<ReportInput["answers"]>[number];
 
-/** The answered custom fields among those shown, in form order. */
+/**
+ * The answered custom fields among those sent, in form order. `host` holds the fields that took a
+ * host value: `fromHost` is true while the answer is still that value.
+ */
 export function sentAnswers(
   fields: FormField[],
   answers: Answers = {},
+  host: Record<string, string> = {},
 ): SentAnswer[] {
   return fields.flatMap<SentAnswer>((field) => {
     const value = answers[field.id];
     if (field.source !== "custom" || value === undefined || isEmpty(value))
       return [];
-    // A hidden field reads as the host's unless said otherwise: this one was typed.
-    const own = { fieldId: field.id, ...(field.hidden && { fromHost: false }) };
+    // A hidden field reads as the host's unless said otherwise: without a value taken from the
+    // host, it was typed.
+    const given = host[field.id];
+    const fromHost =
+      given === undefined
+        ? field.hidden
+          ? false
+          : undefined
+        : given === JSON.stringify(value);
+    const own = {
+      fieldId: field.id,
+      ...(fromHost !== undefined && { fromHost }),
+    };
     if (Array.isArray(value)) return [{ ...own, optionIds: value }];
     if (field.kind === "singleChoice") return [{ ...own, optionIds: [value] }];
     if (field.kind === "number") return [{ ...own, number: toNumber(value) }];
@@ -68,28 +83,36 @@ export const fieldName = (field: FormField): FieldName | null => {
 /**
  * The API's refused paths, mapped to the fields on screen: `answers.<index of the sent answer>`,
  * `answers.<field id>` for one that was not sent, or a predefined field's own name. What maps to
- * no field comes back as `rest`.
+ * no field comes back as `rest`, and what refuses a value the host supplied to a field that is
+ * not drawn (`unseen`) as `supplied`.
  */
 export function placeRefusals(
   issues: FieldIssue[],
   fields: FormField[],
   sent: SentAnswer[],
-): { placed: { name: FieldName; message: string }[]; rest: string[] } {
+  unseen: FormField[] = [],
+): {
+  placed: { name: FieldName; message: string }[];
+  rest: string[];
+  supplied: string[];
+} {
   const placed: { name: FieldName; message: string }[] = [];
   const rest: string[] = [];
+  const supplied: string[] = [];
   for (const issue of issues) {
     const path = issue.path.replace(/^input\./, "");
     const [head, key = ""] = path.split(".");
-    const field =
-      head === "answers"
-        ? fields.find(
-            (one) =>
-              one.id === (/^\d+$/.test(key) ? sent[Number(key)]?.fieldId : key),
-          )
-        : fields.find((one) => one.source === path);
+    const id = /^\d+$/.test(key) ? sent[Number(key)]?.fieldId : key;
+    const refused = (one: FormField) =>
+      head === "answers" ? one.id === id : one.source === path;
+    if (unseen.some(refused)) {
+      supplied.push(issue.message);
+      continue;
+    }
+    const field = fields.find(refused);
     const name = field ? fieldName(field) : null;
     if (name) placed.push({ name, message: issue.message });
     else rest.push(issue.message);
   }
-  return { placed, rest };
+  return { placed, rest, supplied };
 }

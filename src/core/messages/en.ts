@@ -119,6 +119,7 @@ export const EN: Messages = {
     notNumber: "Enter a number.",
     badDate: "Enter a valid date.",
     filesRequired: "Attach a file to send the request.",
+    hostRefused: "Information sent by this site was refused.",
   },
   failure: {
     summary: "Your request was not sent",

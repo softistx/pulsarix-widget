@@ -35,7 +35,7 @@ export function FormHeader({
       <DialogClose aria-label={messages.close}>
         {inlineGlyph("xmark")}
       </DialogClose>
-      <DialogTitle>{title ?? messages.title}</DialogTitle>
+      <DialogTitle>{title || messages.title}</DialogTitle>
       <DialogDescription className="max-sm:sr-only">
         {intro ||
           (projectName ? messages.introFor(projectName) : messages.intro)}

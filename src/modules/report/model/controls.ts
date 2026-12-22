@@ -40,12 +40,17 @@ export const isSingleLine = (control: ControlKind): boolean =>
  * silently missing and no report claims a form version the reporter did not see.
  * Temporary: until the embed entry has these fields (number, date, select, softistx/material#7943).
  */
-export function usableForm(form: ProjectForm | null): ProjectForm | null {
+export function usableForm(
+  form: ProjectForm | null,
+  supplied: ReadonlyMap<string, unknown> = new Map(),
+): ProjectForm | null {
   if (!form) return null;
   const drawable = form.groups.every((group) =>
     group.fields.every(
       (field) =>
-        (field.hidden && !field.required) || controlFor(field) !== null,
+        // A hidden field needs no control, unless the reporter must fill it.
+        (field.hidden && (!field.required || supplied.has(field.id))) ||
+        controlFor(field) !== null,
     ),
   );
   return drawable ? form : null;
