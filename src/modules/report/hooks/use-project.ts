@@ -1,11 +1,24 @@
-import { useEffect, useState } from "react";
-import type { Locale } from "../../../config";
-import { fetchWidgetConfig, type WidgetProject } from "../api";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { HostFields, Locale } from "../../../config";
+import { fetchWidgetForm, type WidgetProject } from "../api";
+import { usableForm } from "../model/controls";
+import type { ProjectForm } from "../model/form";
+import { type HostValues, resolveHost } from "../model/host-values";
+
+/** How long the form waits for the config before it settles on the built-in one. */
+export const PROJECT_WAIT_MS = 2000;
+
+/** No config: the built-in form, without a project name or attachments. */
+const UNREAD: WidgetProject = {
+  projectName: null,
+  attachments: false,
+  form: null,
+};
 
 /**
- * The key's own config (`attachmentsEnabled`, the project's name): unknown counts as off, so
- * the controls never flash. They show once the config says so; an API that does not send it,
- * or a failed config read, leaves them off (v1 behaviour, see `fetchWidgetConfig`).
+ * The key's own config (`attachmentsEnabled`, the project's name, its form). Until it is read,
+ * `loading` holds the form back; a failed read, or none after `PROJECT_WAIT_MS`, settles on the
+ * built-in form for this opening, so a late answer never replaces what is on screen.
  * `project` is what the owner of the dialog already read (a switch of view remounts the flow).
  */
 export function useProject({
@@ -14,6 +27,7 @@ export function useProject({
   locale,
   project,
   attachments,
+  fields,
   onProject,
 }: {
   apiBase: string | null;
@@ -21,30 +35,65 @@ export function useProject({
   locale: Locale;
   project?: WidgetProject | null;
   attachments: boolean;
+  fields?: HostFields;
   onProject?: (project: WidgetProject | null) => void;
-}): { projectName: string | null; controls: boolean } {
-  const [own, setOwn] = useState<{
-    read: boolean;
-    config: WidgetProject | null;
-  }>({
-    read: project !== undefined && project !== null,
-    config: project ?? null,
-  });
-  const controls = attachments && (own.config?.attachments ?? false);
+}): {
+  loading: boolean;
+  projectName: string | null;
+  controls: boolean;
+  form: ProjectForm | null;
+  host: HostValues;
+} {
+  const [config, setConfig] = useState<WidgetProject | null>(project ?? null);
+  const settled = useRef(!!project);
   useEffect(() => {
-    if (!projectKey || !apiBase || own.read) return;
+    // Once settled, this opening reads the config no more.
+    if (!projectKey || !apiBase || settled.current) return;
     const controller = new AbortController();
-    void fetchWidgetConfig({
+    let late = false;
+    const settle = (read: WidgetProject) => {
+      settled.current = true;
+      setConfig(read);
+      onProject?.(read);
+    };
+    const timer = setTimeout(() => {
+      late = true;
+      settle(UNREAD);
+    }, PROJECT_WAIT_MS);
+    void fetchWidgetForm({
       apiBase,
       publicKey: projectKey,
       locale,
       signal: controller.signal,
-    }).then((config) => {
+    }).then((read) => {
+      clearTimeout(timer);
       if (controller.signal.aborted) return;
-      setOwn({ read: true, config });
-      onProject?.(config);
+      if (!late) settle(read ?? UNREAD);
+      // Too late for the form on screen: a remount in this opening keeps the built-in one.
+      else if (read) onProject?.({ ...read, form: null });
     });
-    return () => controller.abort();
-  }, [apiBase, projectKey, locale, own.read, onProject]);
-  return { projectName: own.config?.projectName ?? null, controls };
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [apiBase, projectKey, locale, onProject]);
+  const controls = attachments && (config?.attachments ?? false);
+  // The element reads its attributes on each render: equal values must stay one object.
+  const given = JSON.stringify(fields ?? {});
+  const host = useMemo(
+    () => resolveHost(config?.form ?? null, JSON.parse(given) as HostFields),
+    [config, given],
+  );
+  const form = useMemo(
+    () => usableForm(config?.form ?? null, host),
+    [config, host],
+  );
+  const loading = !!projectKey && !!apiBase && !config;
+  return {
+    loading,
+    projectName: config?.projectName ?? null,
+    controls,
+    form,
+    host,
+  };
 }

@@ -22,7 +22,7 @@ const widgets = () => document.querySelectorAll("pulsarix-widget");
 beforeEach(() => {
   globalThis.fetch = mock(
     async () =>
-      new Response(JSON.stringify({ data: { widgetConfig: null } }), {
+      new Response(JSON.stringify({ data: { widgetForm: null } }), {
         status: 200,
         headers: { "content-type": "application/json" },
       }),

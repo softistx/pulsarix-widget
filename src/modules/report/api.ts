@@ -1,4 +1,4 @@
-/** The report module's operations: `submitClientReport` and `widgetConfig`. */
+/** The report module's operations: `submitClientReport` and `widgetForm`. */
 
 import { type FileTicket, publicCall } from "../../core/api/api";
 import type {
@@ -7,8 +7,9 @@ import type {
   ReportType,
   SubmitClientReportMutation,
   SubmitClientReportMutationVariables,
-  WidgetConfigQuery,
+  WidgetFormQuery,
 } from "../../core/api/public";
+import type { ProjectForm } from "./model/form";
 
 export type { ReportImpact, ReportType };
 
@@ -72,13 +73,16 @@ export interface WidgetProject {
   projectName: string | null;
   /** Whether the key takes a screenshot and files (the key's `attachmentsEnabled`). */
   attachments: boolean;
+  /** The project's published form; absent or null for the built-in one. */
+  form?: ProjectForm | null;
 }
 
 /**
- * The public `widgetConfig` operation: the project a key belongs to. A cosmetic read, so any
- * failure answers null and the form simply shows no project name.
+ * The public `widgetForm` operation: the project a key belongs to and its form. A read the
+ * built-in form does without, so any
+ * failure answers null: the built-in form, with no project name.
  */
-export async function fetchWidgetConfig({
+export async function fetchWidgetForm({
   apiBase,
   publicKey,
   locale,
@@ -92,7 +96,7 @@ export async function fetchWidgetConfig({
   signal?: AbortSignal;
 }): Promise<WidgetProject | null> {
   try {
-    const id: PersistedId = "widgetConfig";
+    const id: PersistedId = "widgetForm";
     const response = await doFetch(
       `${apiBase.replace(/\/+$/, "")}/public/graphql`,
       {
@@ -108,9 +112,9 @@ export async function fetchWidgetConfig({
     );
     if (!response.ok) return null;
     const body = (await response.json()) as {
-      data?: { widgetConfig?: Partial<WidgetConfigQuery["widgetConfig"]> };
+      data?: { widgetForm?: Partial<WidgetFormQuery["widgetForm"]> };
     };
-    const config = body.data?.widgetConfig;
+    const config = body.data?.widgetForm;
     if (!config) return null;
     const name =
       typeof config.projectName === "string" ? config.projectName.trim() : "";
@@ -118,6 +122,7 @@ export async function fetchWidgetConfig({
       projectName: name ? name.slice(0, 120) : null,
       // Absent (an older API) counts as off: the widget then behaves as v1, with no file controls.
       attachments: config.attachments === true,
+      form: Array.isArray(config.form?.groups) ? config.form : null,
     };
   } catch {
     return null;

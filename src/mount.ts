@@ -6,6 +6,7 @@ import type {
 } from "./config";
 import {
   defineWidget,
+  type MountFields,
   type MountMetadata,
   type PulsarixWidgetElement,
   TAG_NAME,
@@ -40,6 +41,11 @@ export interface MountOptions {
   prefill?: { email?: string; title?: string };
   /** Flat strings stored with each report (20 entries, 2 KB at most; the rest is dropped). */
   metadata?: MountMetadata;
+  /**
+   * Values of the project form's fields, by the field's host key: a starting value in a visible
+   * field, the value of a hidden one.
+   */
+  fields?: MountFields;
   /** Link to your own privacy page, shown after the privacy line (http or https). */
   privacyUrl?: string;
   /**
@@ -90,6 +96,8 @@ export interface WidgetHandle {
   setLocale(locale: Locale): void;
   /** Replaces the metadata sent with the next report (`null` clears it). */
   setMetadata(metadata: MountMetadata | null): void;
+  /** Replaces the form field values the host gives (`null` clears them). */
+  setFields(fields: MountFields | null): void;
   destroy(): void;
   on(name: WidgetEvent, callback: (event: CustomEvent) => void): () => void;
 }
@@ -139,6 +147,7 @@ export function mount(options: MountOptions): WidgetHandle {
     setTheme: (theme) => element.setTheme(theme),
     setLocale: (locale) => element.setLocale(locale),
     setMetadata: (metadata) => element.setMetadata(metadata),
+    setFields: (fields) => element.setFields(fields),
     destroy: () => element.remove(),
     on(name, callback) {
       const listener = (event: Event) => callback(event as CustomEvent);
@@ -167,6 +176,7 @@ export function applyOptions(element: HTMLElement, options: MountOptions) {
   put("prefill-email", options.prefill?.email);
   put("prefill-title", options.prefill?.title);
   put("metadata", options.metadata && JSON.stringify(options.metadata));
+  put("fields", options.fields && JSON.stringify(options.fields));
   const { launcher } = options;
   put(
     "launcher",

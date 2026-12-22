@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
   apiBaseOf,
+  fieldsOf,
   isHexColor,
   metadataOf,
   offsetOf,
@@ -26,6 +27,7 @@ test("defaults: en, auto, right edge at 0.72, no accent (lavande)", () => {
     privacyUrl: null,
     prefill: { email: "", title: "" },
     metadata: [],
+    fields: {},
     identity: null,
   });
 });
@@ -211,4 +213,26 @@ describe("the launcher attributes", () => {
     expect(read({ "launcher-side": "top" }).launcher.side).toBe("right");
     expect(read({}).launcher.side).toBe("right");
   });
+});
+
+test("fields: texts, numbers and lists within the limits; the rest is left out, never thrown", () => {
+  expect(fieldsOf('{"a":"x","b":2,"c":["d"],"e":null}')).toEqual({
+    a: "x",
+    b: 2,
+    c: ["d"],
+  });
+  expect(fieldsOf("[1]")).toEqual({});
+  expect(fieldsOf("{broken")).toEqual({});
+  expect(fieldsOf(null)).toEqual({});
+  const bad = {
+    o: { a: 1 },
+    t: true,
+    l: "x".repeat(2001),
+    ["k".repeat(65)]: 1,
+  };
+  expect(fieldsOf(JSON.stringify({ ...bad, ok: "y" }))).toEqual({ ok: "y" });
+  const many = Object.fromEntries(
+    Array.from({ length: 40 }, (_, i) => [`k${i}`, i]),
+  );
+  expect(Object.keys(fieldsOf(JSON.stringify(many)))).toHaveLength(30);
 });

@@ -6,6 +6,8 @@ import { EditorHost } from "../../screenshot/components/editor-host";
 import { usePane } from "../../screenshot/hooks/use-pane";
 import { useProject } from "../hooks/use-project";
 import { useReportForm } from "../hooks/use-report-form";
+import { firstRefused } from "../model/first-refused";
+import { shownFields } from "../model/form";
 import { pageOf } from "../model/send";
 import { runSubmit } from "../model/submit";
 import { MIN_FILL_MS, type ReportFlowProps } from "../model/types";
@@ -40,6 +42,7 @@ export function ReportFlow({
   retryDelayMs,
   prefill,
   metadata,
+  fields,
   privacyUrl,
   draft,
   identity,
@@ -58,12 +61,13 @@ export function ReportFlow({
     return () => controller.abort();
   }, []);
   const [failure, setFailure] = useState<IntakeError | null>(null);
-  const { projectName, controls } = useProject({
+  const { loading, projectName, controls, form, host } = useProject({
     apiBase,
     projectKey,
     locale,
     project,
     attachments,
+    fields,
     onProject,
   });
   const [sent, setSent] = useState<{
@@ -91,11 +95,16 @@ export function ReportFlow({
     );
     return () => clearTimeout(timer);
   }, [failure]);
-  const { control, handleSubmit, formState } = useReportForm({
-    messages,
-    draft,
-    prefill,
-  });
+  const { control, handleSubmit, formState, setError, setFocus, getValues } =
+    useReportForm({
+      messages,
+      draft,
+      prefill,
+      projectForm: form,
+      anonymous: !identity,
+      attachments: controls,
+      host,
+    });
 
   useEffect(() => {
     if (sent) done.current?.focus();
@@ -105,29 +114,48 @@ export function ReportFlow({
     return () => onDone?.(false);
   }, [sent, onDone]);
 
-  const submit = handleSubmit((values) =>
-    runSubmit(values, {
-      messages,
-      locale,
-      projectKey,
-      apiBase,
-      controls,
-      overTotal,
-      ready: files.ready,
-      patch: files.patch,
-      metadata,
-      identity,
-      draft,
-      minFillMs,
-      retryDelayMs,
-      openedAt: openedAt.current,
-      honeypot: honeypot.current?.value ?? "",
-      signal: aborted.current.signal,
-      setFailure,
-      setSent,
-      onSubmitted,
-      onError,
-    }),
+  const submit = handleSubmit(
+    (values) =>
+      runSubmit(values, {
+        messages,
+        locale,
+        projectKey,
+        apiBase,
+        controls,
+        overTotal,
+        ready: files.ready,
+        patch: files.patch,
+        metadata,
+        identity,
+        draft,
+        minFillMs,
+        retryDelayMs,
+        openedAt: openedAt.current,
+        honeypot: honeypot.current?.value ?? "",
+        signal: aborted.current.signal,
+        form,
+        setFieldError: (name, message) => {
+          setError(name, { type: "server", message });
+          setFocus(name);
+        },
+        setFailure,
+        setSent,
+        onSubmitted,
+        onError,
+      }),
+    (errors) => {
+      if (!form) return;
+      const first = firstRefused(
+        shownFields(form, {
+          type: getValues("type"),
+          anonymous: !identity,
+          attachments: controls,
+          supplied: getValues("host"),
+        }),
+        errors,
+      );
+      if (first) setFocus(first);
+    },
   );
 
   if (sent) {
@@ -136,6 +164,7 @@ export function ReportFlow({
         messages={messages}
         tracking={sent.tracking}
         uploads={sent.uploads}
+        thanks={form?.thanks}
         doneRef={done}
         onRequests={onRequests}
       />
@@ -145,7 +174,9 @@ export function ReportFlow({
   return (
     <Form
       messages={messages}
+      loading={loading}
       projectName={projectName}
+      projectForm={form}
       control={control}
       onSubmit={submit}
       onClose={onClose}

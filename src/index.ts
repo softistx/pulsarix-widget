@@ -13,6 +13,7 @@ export type {
 } from "./config";
 export { TAG_NAME } from "./contract";
 export type {
+  MountFields,
   MountMetadata,
   PulsarixWidgetElement,
   WidgetEvent,

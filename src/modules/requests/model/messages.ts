@@ -33,6 +33,8 @@ export interface RequestsMessages {
   thread: {
     back: string;
     typing: (name: string) => string;
+    /** The heading of the answers that belong to no group. */
+    details: string;
     /** The reporter's last message once the API has it. */
     sent: string;
     label: string;
@@ -136,6 +138,7 @@ export const REQUESTS_MESSAGES: Record<Locale, RequestsMessages> = {
     },
     thread: {
       back: "Back",
+      details: "Details",
       typing: (name) => `${name} is typing`,
       sent: "Sent",
       label: "Conversation",
@@ -238,6 +241,7 @@ export const REQUESTS_MESSAGES: Record<Locale, RequestsMessages> = {
     },
     thread: {
       back: "Retour",
+      details: "Détails",
       typing: (name) => `${name} écrit`,
       sent: "Envoyé",
       label: "Conversation",

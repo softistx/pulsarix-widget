@@ -146,6 +146,19 @@ describe("mount", () => {
       ],
     });
   });
+  test("fields reach the config, and setFields replaces or clears them", () => {
+    handle = mount({
+      projectKey: "pk_live_abc",
+      launcher: false,
+      fields: { plan: "pro", seats: 3 },
+    });
+    expect(handle.element.config.fields).toEqual({ plan: "pro", seats: 3 });
+    handle.setFields({ plan: ["a"] });
+    expect(handle.element.config.fields).toEqual({ plan: ["a"] });
+    handle.setFields(null);
+    expect(handle.element.config.fields).toEqual({});
+    expect(handle.element.hasAttribute("fields")).toBe(false);
+  });
 });
 
 describe("the launcher options", () => {

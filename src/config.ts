@@ -46,6 +46,8 @@ export interface WidgetConfig {
   prefill: { email: string; title: string };
   /** Flat strings stored with the report (`metadata`, a JSON object), within the API's limits. */
   metadata: MetadataEntry[];
+  /** Starting or supplied values of the project form's fields, by the field's `hostKey` (`fields`). */
+  fields: HostFields;
   /**
    * The signed identity token the host's server made for its signed-in user, or null (no
    * "My requests", today's form only). `identify()` sets and clears it at run time.
@@ -64,6 +66,24 @@ export const METADATA_KEY_MAX = 64;
 export const METADATA_VALUE_MAX = 512;
 export const METADATA_MAX_BYTES = 2_048;
 
+/** A value the host gives a form field: its kind decides what fits. */
+export type HostFieldValue = string | number | string[];
+export type HostFields = Record<string, HostFieldValue>;
+
+export const FIELDS_MAX_ENTRIES = 30;
+export const FIELD_KEY_MAX = 64;
+export const FIELD_TEXT_MAX = 2_000;
+
+const warned = new Set<string>();
+
+/** Says once that the host's value for a key was left out. The value is never written. */
+export function warnIgnoredField(key: string) {
+  const name = key.slice(0, FIELD_KEY_MAX);
+  if (warned.has(name)) return;
+  warned.add(name);
+  console.warn(`[pulsarix] the value of the field "${name}" was ignored`);
+}
+
 /** The attributes the element observes, in their HTML spelling. */
 export const OBSERVED_ATTRIBUTES = [
   "project-key",
@@ -81,6 +101,7 @@ export const OBSERVED_ATTRIBUTES = [
   "prefill-email",
   "prefill-title",
   "metadata",
+  "fields",
   "identity",
 ] as const;
 
@@ -188,6 +209,45 @@ export function metadataOf(value: string | null): MetadataEntry[] {
   return entries;
 }
 
+const isText = (value: unknown): value is string =>
+  typeof value === "string" && value.length <= FIELD_TEXT_MAX;
+
+const isHostValue = (value: unknown): value is HostFieldValue =>
+  isText(value) ||
+  (typeof value === "number" && Number.isFinite(value)) ||
+  (Array.isArray(value) &&
+    value.length <= FIELDS_MAX_ENTRIES &&
+    value.every(isText));
+
+/**
+ * The `fields` JSON object: at most 30 keys of 64 characters, texts of 2,000, numbers and lists
+ * of texts. What does not fit is left out, never thrown.
+ */
+export function fieldsOf(value: string | null): HostFields {
+  if (!value) return {};
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(value);
+  } catch {
+    return {};
+  }
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed))
+    return {};
+  const entries: [string, HostFieldValue][] = [];
+  for (const [key, raw] of Object.entries(parsed)) {
+    // `null` is "no value", not a mistake.
+    if (raw === null) continue;
+    if (
+      entries.length >= FIELDS_MAX_ENTRIES ||
+      key.length > FIELD_KEY_MAX ||
+      !isHostValue(raw)
+    )
+      warnIgnoredField(key);
+    else entries.push([key, raw]);
+  }
+  return Object.fromEntries(entries);
+}
+
 /** An unknown or missing value falls back to its default; nothing throws on a bad attribute. */
 export function readConfig(get: (name: string) => string | null): WidgetConfig {
   const accent = get("accent-color");
@@ -211,6 +271,7 @@ export function readConfig(get: (name: string) => string | null): WidgetConfig {
       title: (get("prefill-title") ?? "").trim().slice(0, 200),
     },
     metadata: metadataOf(get("metadata")),
+    fields: fieldsOf(get("fields")),
     identity: identityOf(get("identity")),
   };
 }

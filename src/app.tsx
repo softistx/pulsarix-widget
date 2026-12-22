@@ -46,6 +46,7 @@ export function App({
   attachments = true,
   prefill,
   metadata,
+  fields,
   privacyUrl,
   identity = null,
   onOpenChange,
@@ -143,6 +144,7 @@ export function App({
           attachments={attachments}
           prefill={prefill}
           metadata={metadata}
+          fields={fields}
           privacyUrl={privacyUrl}
           draft={draft}
           identity={identity}

@@ -43,7 +43,7 @@ const widget = mount({
 3. checks the contract version both sides carry, then drives the widget through it.
 
 Calls you make before the widget has loaded (`open()`, `identify()`, `setTheme()`, `on()`, ...) are
-queued and replayed in order; only the last value of `setTheme`, `setLocale` and `setMetadata` is kept.
+queued and replayed in order; only the last value of `setTheme`, `setLocale`, `setMetadata` and `setFields` is kept.
 `handle.element` is the live `<pulsarix-widget>` once loaded (it is `null` before, in hosted mode).
 
 The widget never breaks your page. A failed load, a timeout, a missing `apiBase`, a contract mismatch
@@ -125,12 +125,13 @@ floating button; open it with `window.PulsarixWidget.open()`) or `data-launcher=
 (no screenshot and no file controls; see "Attached files"), `data-privacy-url` (an http(s) link to your
 own privacy page, shown after the privacy line), `data-prefill-email` and `data-prefill-title` (starting
 values of the form), `data-metadata` (a JSON object of strings stored with each report: at most 20 entries,
-keys of 64 characters, values of 512, 2 KB in all; the rest is dropped).
+keys of 64 characters, values of 512, 2 KB in all; the rest is dropped), `data-fields` (a JSON object of
+values for the fields of the project's form, see "Values from your page").
 
 `data-identity` (the signed token of the signed-in user, see "Identified reporters"), changed later with
 `PulsarixWidget.identify(token)` and `PulsarixWidget.identify(null)` at sign-out.
 
-In script, the same are `identity`, `privacyUrl`, `prefill: { email, title }` and `metadata: { plan: "pro" }`.
+In script, the same are `identity`, `privacyUrl`, `prefill: { email, title }`, `metadata: { plan: "pro" }` and `fields: { order: "A-1042" }`.
 What the reporter typed is kept when the dialog is closed by accident (a click outside, Escape) and comes
 back at the next opening; a sent report clears it.
 
@@ -222,7 +223,7 @@ function HelpMenu() {
 
 `react` is an optional peer dependency. `<PulsarixWidget>` (and `usePulsarix(options)`, which returns the
 handle) mounts once in an effect, unmounts on cleanup, works under `StrictMode` and server rendering, and
-calls `onError` when the widget fails to load, and applies a change of `theme`, `locale`, `metadata`, `identity` or `launcherVisible` to the live widget
+calls `onError` when the widget fails to load, and applies a change of `theme`, `locale`, `metadata`, `fields`, `identity` or `launcherVisible` to the live widget
 without remounting; only a new `projectKey` or `apiBase` remounts. Full example: `docs/integration.md`,
 "React Router".
 
@@ -254,7 +255,7 @@ and the types `PulsarixWidgetElement`, `MountMetadata`, `MountOptions`,
 | `onError`      | `(error: unknown) => void`                                    | none; called once when the widget cannot load or mount      |
 
 `WidgetHandle`: `open()`, `close()`, `setLauncherVisible(visible)`, `holdLauncher()` (returns a release function), `destroy()`, `identify(token \| null)`, `setTheme(theme)`, `setLocale(locale)`,
-`setMetadata(metadata \| null)` (see "Changing theme, locale and metadata at run time"), `on(name, callback)` (returns the function that
+`setMetadata(metadata \| null)`, `setFields(fields \| null)` (see "Changing theme, locale and metadata at run time"), `on(name, callback)` (returns the function that
 unsubscribes) and `element`, the `<pulsarix-widget>` (`element.isOpen`, `element.config`).
 
 ## Changing theme, locale and metadata at run time
@@ -267,9 +268,10 @@ reporter typed.
 widget.setTheme("dark"); // "light" | "dark" | "auto"
 widget.setLocale("fr"); // "en" | "fr": the strings re-render
 widget.setMetadata({ org: "acme", plan: "pro" }); // replaces the metadata of the next report; null clears it
+widget.setFields({ order: "A-1042" }); // replaces the host's field values; null clears them
 ```
 
-The same three exist on the script-tag global (`PulsarixWidget.setTheme("dark")`, ...); a call made before the
+The same four exist on the script-tag global (`PulsarixWidget.setTheme("dark")`, ...); a call made before the
 bundle has loaded is queued. An unsupported theme or locale is ignored.
 
 - `"auto"` follows the operating system (`prefers-color-scheme`), not your page's own mode. To follow your
@@ -356,6 +358,78 @@ and returns focus to the launcher (or to whatever opened it).
 - Locales: English (default) and French, from `locale`. The page address (origin and path only,
   never the query string or the fragment), the browser and the e-mail (if given) are sent with
   the report; the form says so.
+
+### A project's own form
+
+A project can publish its own form in pulsarix. The widget reads it with the project's name
+(`widgetForm`) and draws it: its title and intro, its groups and fields in order, fields limited
+to a request type, its choices and required marks, and its thank-you line. The browser checks the
+answers, and a refusal of the API shows under its field. A project with no form, or a failed read,
+keeps the built-in form below.
+
+A placeholder stands in the form's place while the project is read (Cancel and close still work).
+After two seconds without an answer the built-in form is drawn and stays for that opening: a late
+answer never replaces a form on screen.
+
+A field is drawn by its kind: a line or a paragraph of text; a number with steppers; a date typed
+day, month and year in the widget's language, with a calendar (a bottom sheet below 768 px); a
+choice of up to four options as chips, and of more as a list to pick from (one answer) or a search
+that picks several. The number steppers, the date, the list and the search are material's own, and
+the last three load on first use.
+
+A field of a kind that your version of the widget does not know (a newer API) replaces the whole
+form by the built-in one, and the report is sent without a form version. A hidden field needs no
+control, unless it is required and your page gives it no valid value.
+
+### Values from your page
+
+Your page can fill fields of the project's own form, with what it already knows. Each value is
+keyed by the field's **host key**, set on the field in pulsarix.
+
+```ts
+const widget = mount({
+  projectKey: "pk_live_xxx",
+  apiBase: "https://pulsarix.example.com",
+  fields: {
+    order: "A-1042", // a visible field: the reporter sees it and can change it
+    plan: "pro", // a hidden field: sent with the report, never shown
+  },
+});
+
+widget.setFields({ order: "A-1043", plan: "pro" }); // replaces them, live
+widget.setFields(null); // none
+```
+
+With the script tag, give the same object as JSON in `data-fields`, or call
+`PulsarixWidget.setFields(...)`. On the element it is the `fields` attribute.
+
+```html
+<script src="https://<pulsarix-host>/widget/v1/loader.js" async
+        data-project-key="pk_live_xxx"
+        data-fields='{"order":"A-1042","plan":"pro"}'></script>
+```
+
+- A **visible** field starts with your value. What the reporter types is never overwritten, and a
+  draft wins over your value. It wins over `prefill`.
+- A **hidden** field is not drawn: your latest value is sent. A required hidden field without a
+  valid value is shown, so the reporter can fill it.
+
+| Field                    | Accepted value                                                                         |
+| ------------------------ | -------------------------------------------------------------------------------------- |
+| text, title, description | a string or a number; surrounding spaces are removed; the field's length limit applies |
+| e-mail                   | a valid e-mail address                                                                 |
+| number                   | a number, or a string holding one                                                      |
+| date                     | a `YYYY-MM-DD` string                                                                  |
+| single choice            | the choice's id, or its label in the shown language (case does not matter)             |
+| multiple choice          | one id or label, or a list of them; those that match no choice are dropped             |
+| type, impact             | the choice's id                                                                        |
+
+Prefer ids to labels: a label changes with the language and with the next edit of the form.
+At most 30 keys, and 2000 characters per value. An unknown key or a value that does not fit is
+left out, with one `console.warn` naming the key (never the value); nothing throws. The built-in
+form ignores `fields`.
+
+The values are sent by your visitor's browser, so treat them as claims, not as proof.
 
 ## Identified reporters
 
@@ -545,7 +619,7 @@ the report goes out.
   cannot be attached, the confirmation says "Your request was sent, but N of M files could not be
   attached" and `pulsarix:submit` lists that file with `uploaded: false`.
 - Off for one embed with `data-attachments="false"` (`attachments: false` in `init` / `mount`), and
-  off for a key when its project switches attachments off (`widgetConfig.attachments`); the
+  off for a key when its project switches attachments off (`widgetForm.attachments`); the
   screenshot pane goes with them.
 - The files go to the same origin as the report, so `connect-src` is unchanged. Thumbnails are
   drawn on canvases. The image previews of a request's thread are blob URLs, so the host's CSP needs
@@ -554,7 +628,7 @@ the report goes out.
   host's `Permissions-Policy` is needed only for its screen-share fallback.
 - The list's own labels (the "Attachments" name, "Remove") come from `@softistx/material/embed`
   and follow the widget's locale through `I18nProvider`, like every refusal and the confirmation.
-- An API that sends no `attachments` in `widgetConfig`, or a failed config read, shows no file
+- An API that sends no `attachments` in `widgetForm`, or a failed read, shows no file
   controls (the widget then behaves as v1).
 
 ## How it is isolated

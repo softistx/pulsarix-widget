@@ -114,6 +114,12 @@ export const EN: Messages = {
     descriptionTooLong:
       "The description is too long (10,000 characters at most).",
     emailInvalid: "Enter a valid e-mail address, or leave it empty.",
+    required: "This field is required.",
+    textTooLong: "This answer is too long (2,000 characters at most).",
+    notNumber: "Enter a number.",
+    badDate: "Enter a valid date.",
+    filesRequired: "Attach a file to send the request.",
+    hostRefused: "Information sent by this site was refused.",
   },
   failure: {
     summary: "Your request was not sent",

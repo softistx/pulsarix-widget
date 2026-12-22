@@ -117,10 +117,10 @@ beforeEach(() => {
       id: string;
       variables: { input?: { files?: Declared[] } };
     };
-    if (body.id === "widgetConfig")
+    if (body.id === "widgetForm")
       return json({
         data: {
-          widgetConfig: {
+          widgetForm: {
             projectName: "Acme Store",
             enabled: true,
             ...(configAttachments === undefined
@@ -151,6 +151,10 @@ afterEach(() => {
   globalThis.fetch = realFetch;
   globalThis.XMLHttpRequest = realXhr;
 });
+
+/** The form is drawn once the key's config is read. */
+const formShown = () =>
+  screen.findByRole("textbox", { name: /Summary|Résumé/ });
 
 function setup(options: { locale?: Locale; attachments?: boolean } = {}) {
   const locale = options.locale ?? "en";
@@ -186,7 +190,7 @@ async function fillAndSend(
   locale: Locale = "en",
 ) {
   const m = MESSAGES[locale];
-  await screen.findByRole("dialog");
+  await formShown();
   await user.type(
     screen.getByRole("textbox", { name: /Summary|Résumé/ }),
     "Checkout fails",
@@ -275,6 +279,7 @@ describe("attached files", () => {
 
   test("a report with no file sends no files and no PUT", async () => {
     const { user, onSubmitted } = setup();
+    await formShown();
     await fillAndSend(user);
     await screen.findByText(en.done.noTracking);
     expect(declared).toEqual([]);
@@ -389,9 +394,9 @@ describe("partial failure and the one retry", () => {
   test("a report the API refuses for its files stays open with a files message", async () => {
     globalThis.fetch = mock(async (_u: string, init: RequestInit) => {
       const body = JSON.parse(String(init.body)) as { id: string };
-      if (body.id === "widgetConfig")
+      if (body.id === "widgetForm")
         return json({
-          data: { widgetConfig: { enabled: true, attachments: true } },
+          data: { widgetForm: { enabled: true, attachments: true } },
         });
       return json(
         {
@@ -417,6 +422,7 @@ describe("partial failure and the one retry", () => {
 describe("the controls can be off", () => {
   test("data-attachments=false: no files section, no screenshot pane, no files sent", async () => {
     const { user } = setup({ attachments: false });
+    await formShown();
     await screen.findByRole("dialog");
     expect(input()).toBeNull();
     expect(screen.queryByText(en.files.label)).toBeNull();
@@ -431,9 +437,10 @@ describe("the controls can be off", () => {
     expect(declared).toEqual([]);
   });
 
-  test("the key's own switch (widgetConfig.attachments=false) hides them too", async () => {
+  test("the key's own switch (widgetForm.attachments=false) hides them too", async () => {
     configAttachments = false;
     setup();
+    await formShown();
     await waitFor(() => expect(screen.queryByText(en.files.label)).toBeNull());
     expect(
       screen.queryByRole("button", { name: en.screenshot.attach }),
@@ -449,6 +456,7 @@ describe("French", () => {
     const fr = MESSAGES.fr;
     answer = () => ({ status: 413, code: "intake.errors.file-too-large" });
     const { user } = setup({ locale: "fr" });
+    await formShown();
     await screen.findByRole("dialog");
     await waitFor(() =>
       expect(screen.getByRole("group", { name: fr.files.label })).toBeTruthy(),

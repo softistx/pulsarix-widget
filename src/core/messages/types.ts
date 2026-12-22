@@ -104,6 +104,13 @@ export interface Messages {
     titleTooLong: string;
     descriptionTooLong: string;
     emailInvalid: string;
+    /** A project form's demands. */
+    required: string;
+    textTooLong: string;
+    notNumber: string;
+    badDate: string;
+    filesRequired: string;
+    hostRefused: string;
   };
   failure: {
     summary: string;

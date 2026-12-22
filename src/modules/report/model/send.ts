@@ -13,6 +13,8 @@ import {
 } from "../../files/model/upload";
 import type { ReportInput, submitReport } from "../api";
 import type { UploadOutcome } from "../components/confirmation";
+import { sentAnswers } from "./answers";
+import type { FormField } from "./form";
 import type { ReportValues } from "./validation";
 
 /** One file that goes up after the report: the screenshot or an attachment. */
@@ -168,6 +170,31 @@ export function buildInput({
       type: item.file.type,
       size: item.file.size,
     })),
+  };
+}
+
+/**
+ * The input of a project form's report: its version and custom answers, and of the predefined
+ * fields only those it showed.
+ */
+export function withForm(
+  input: ReportInput,
+  values: ReportValues,
+  formVersionId: string,
+  fields: FormField[],
+): ReportInput {
+  const shown = new Set<string>(fields.map((field) => field.source));
+  const { type, impact, ...rest } = input;
+  const answers = sentAnswers(fields, values.answers, values.host);
+  return {
+    ...rest,
+    description: shown.has("description") ? input.description : "",
+    email: shown.has("email") ? input.email : "",
+    ...(shown.has("type") && type ? { type } : {}),
+    // The form says which types ask the impact: not only a bug, as the built-in form does.
+    ...(shown.has("impact") && values.impact ? { impact: values.impact } : {}),
+    formVersionId,
+    ...(answers.length ? { answers } : {}),
   };
 }
 

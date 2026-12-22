@@ -1,4 +1,4 @@
-import type { Locale, MetadataEntry } from "../../../config";
+import type { HostFields, Locale, MetadataEntry } from "../../../config";
 import type { Messages } from "../../../core/messages";
 import type { WidgetProject } from "../api";
 import type { ReportValues } from "./validation";
@@ -44,6 +44,8 @@ export interface ReportFlowProps {
   prefill?: { email: string; title: string };
   /** Flat strings stored with the report. */
   metadata?: MetadataEntry[];
+  /** The host's values of the project form's fields, by host key. */
+  fields?: HostFields;
   /** The integrator's privacy page, linked in the privacy line. */
   privacyUrl?: string | null;
   /**

@@ -276,7 +276,7 @@ describe("focus", () => {
   test("opening from the launcher then pressing Escape puts focus back on it", async () => {
     const realFetch = globalThis.fetch;
     globalThis.fetch = (async () =>
-      new Response(JSON.stringify({ data: { widgetConfig: null } }), {
+      new Response(JSON.stringify({ data: { widgetForm: null } }), {
         status: 200,
       })) as unknown as typeof fetch;
     const user = userEvent.setup();
@@ -295,7 +295,7 @@ describe("focus", () => {
   test("opening from the launcher then pressing Cancel puts focus back on it", async () => {
     const realFetch = globalThis.fetch;
     globalThis.fetch = (async () =>
-      new Response(JSON.stringify({ data: { widgetConfig: null } }), {
+      new Response(JSON.stringify({ data: { widgetForm: null } }), {
         status: 200,
       })) as unknown as typeof fetch;
     const user = userEvent.setup();
@@ -314,7 +314,7 @@ describe("focus", () => {
   test("with the launcher hidden meanwhile, closing does not force focus onto it", async () => {
     const realFetch = globalThis.fetch;
     globalThis.fetch = (async () =>
-      new Response(JSON.stringify({ data: { widgetConfig: null } }), {
+      new Response(JSON.stringify({ data: { widgetForm: null } }), {
         status: 200,
       })) as unknown as typeof fetch;
     const user = userEvent.setup();
@@ -720,7 +720,7 @@ describe("the launcher for an identified reporter", () => {
   });
   const quiet = () => {
     globalThis.fetch = (async () =>
-      new Response(JSON.stringify({ data: { widgetConfig: null } }), {
+      new Response(JSON.stringify({ data: { widgetForm: null } }), {
         status: 200,
       })) as unknown as typeof fetch;
   };

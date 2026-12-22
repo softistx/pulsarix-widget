@@ -20,8 +20,8 @@ beforeEach(() => {
   globalThis.fetch = mock(async (_url: string, init: RequestInit) => {
     const body = JSON.parse(String(init.body)) as { id: string };
     const data =
-      body.id === "widgetConfig"
-        ? { widgetConfig: null }
+      body.id === "widgetForm"
+        ? { widgetForm: null }
         : { submitClientReport: { reportId: "r1", tracking: false } };
     return new Response(JSON.stringify({ data }), {
       status: 200,
@@ -49,7 +49,10 @@ describe("the host page's view of a sent report", () => {
     );
     handle.open();
     const shadow = handle.element.shadowRoot as ShadowRoot;
-    await waitFor(() => expect(shadow.querySelector("form")).not.toBeNull());
+    // The form is drawn once the key's config is read.
+    await waitFor(() =>
+      expect(shadow.querySelector('input[name="title"]')).not.toBeNull(),
+    );
     const title = shadow.querySelector(
       'input[name="title"]',
     ) as HTMLInputElement | null;

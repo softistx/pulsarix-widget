@@ -20,6 +20,7 @@ interface Window {
       privacyUrl?: string;
       prefill?: { email?: string; title?: string };
       metadata?: Record<string, string | number | boolean>;
+      fields?: Record<string, string | number | string[]>;
       identity?: string;
       target?: Element;
       /** The contract version of the caller; a newer one than the bundle's is refused. */
@@ -35,6 +36,7 @@ interface Window {
     setMetadata(
       metadata: Record<string, string | number | boolean> | null,
     ): void;
+    setFields(fields: Record<string, string | number | string[]> | null): void;
     destroy(): void;
     on(name: string, cb: (e: CustomEvent) => void): () => void;
   };

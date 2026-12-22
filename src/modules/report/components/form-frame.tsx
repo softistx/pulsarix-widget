@@ -14,9 +14,14 @@ import { FORM_ID, PrivacyNote } from "./fields";
 export function FormHeader({
   messages,
   projectName,
+  title,
+  intro,
 }: {
   messages: Messages;
   projectName: string | null;
+  /** A project form's own title and intro, over the built-in words. */
+  title?: string;
+  intro?: string | null;
 }) {
   return (
     <DialogHeader
@@ -30,9 +35,10 @@ export function FormHeader({
       <DialogClose aria-label={messages.close}>
         {inlineGlyph("xmark")}
       </DialogClose>
-      <DialogTitle>{messages.title}</DialogTitle>
+      <DialogTitle>{title || messages.title}</DialogTitle>
       <DialogDescription className="max-sm:sr-only">
-        {projectName ? messages.introFor(projectName) : messages.intro}
+        {intro ||
+          (projectName ? messages.introFor(projectName) : messages.intro)}
       </DialogDescription>
     </DialogHeader>
   );
