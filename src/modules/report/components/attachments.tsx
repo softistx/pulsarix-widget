@@ -164,10 +164,8 @@ export function AttachmentsControl({
           title={messages.files.dropTitle}
           description={messages.files.hint}
           onDrop={drop}
-          // Temporary, until @softistx/material#6679 (the overlay plate is translucent and square). Also until
-          // @softistx/material#6649 (DropOverlay's idle overlay inflates scrollHeight): the
-          // overlay covers the form (`relative`) and the drop is heard on the same form, so leaving this
-          // row never hides the overlay while a drop elsewhere on the form is ignored.
+          // The whole form takes the drop, not only this row: a file let go over a field would otherwise be
+          // opened by the browser in place of the host page. The form is `relative`, so the overlay covers it.
           target={formTarget}
           className="grid gap-3"
         >
