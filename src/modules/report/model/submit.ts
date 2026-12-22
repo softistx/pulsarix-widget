@@ -4,7 +4,15 @@ import type { Messages } from "../../../core/messages";
 import { screenshotName } from "../../files/model/rules";
 import { submitReport } from "../api";
 import type { UploadOutcome } from "../components/confirmation";
-import { buildInput, capturePagesOf, collectUploads, uploadAll } from "./send";
+import { type FieldName, placeRefusals } from "./answers";
+import { type ProjectForm, shownFields } from "./form";
+import {
+  buildInput,
+  capturePagesOf,
+  collectUploads,
+  uploadAll,
+  withForm,
+} from "./send";
 import type { SubmitDetail } from "./types";
 import type { ReportValues } from "./validation";
 
@@ -26,6 +34,10 @@ export interface SubmitContext {
   openedAt: number;
   honeypot: string;
   signal: AbortSignal;
+  /** The project form on screen; absent or null for the built-in one. */
+  form?: ProjectForm | null;
+  /** Shows the API's refusal of one field under it. */
+  setFieldError?: (name: FieldName, message: string) => void;
   setFailure: (failure: IntakeError | null) => void;
   setSent: (sent: { tracking: boolean; uploads: UploadOutcome[] }) => void;
   onSubmitted: (detail: SubmitDetail) => void;
@@ -54,12 +66,29 @@ export async function runSubmit(
   const wait = ctx.minFillMs - (Date.now() - ctx.openedAt);
   if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
   if (signal.aborted) return;
+  const fields = ctx.form
+    ? shownFields(ctx.form, {
+        type: values.type,
+        anonymous: !ctx.identity,
+        attachments: ctx.controls,
+      })
+    : null;
+  const files = fields?.find((field) => field.source === "attachments");
+  if (files?.required && ctx.ready.length === 0)
+    return ctx.setFailure(
+      new IntakeError(
+        "invalid",
+        "files-required",
+        undefined,
+        ctx.messages.errors.filesRequired,
+      ),
+    );
   const { toSend, leftOut } = await collectUploads({
-    controls: ctx.controls,
+    controls: ctx.controls && (!fields || !!files),
     ready: ctx.ready,
     messages: ctx.messages,
   });
-  const input = buildInput({
+  const built = buildInput({
     values,
     locale: ctx.locale,
     metadata: ctx.metadata,
@@ -68,6 +97,10 @@ export async function runSubmit(
     toSend,
     capturePages: capturePagesOf(ctx.ready, toSend),
   });
+  const input =
+    ctx.form && fields
+      ? withForm(built, values, ctx.form.formVersionId, fields)
+      : built;
   try {
     const report = await submitReport({
       apiBase: ctx.apiBase,
@@ -104,10 +137,20 @@ export async function runSubmit(
     });
   } catch (error) {
     if (signal.aborted) return;
+    if (!(error instanceof IntakeError))
+      return fail(new IntakeError("unknown", "unknown"));
+    if (!fields || !error.fields.length) return fail(error);
+    const { placed, rest } = placeRefusals(
+      error.fields,
+      fields,
+      input.answers ?? [],
+    );
+    for (const { name, message } of placed) ctx.setFieldError?.(name, message);
+    // What belongs to no field on screen is said in the alert.
     fail(
-      error instanceof IntakeError
+      placed.length || !rest[0]
         ? error
-        : new IntakeError("unknown", "unknown"),
+        : new IntakeError(error.kind, error.code, error.minutes, rest[0]),
     );
   }
 }

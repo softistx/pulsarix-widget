@@ -11,7 +11,9 @@ import type { Control } from "react-hook-form";
 import type { IntakeError } from "../../../core/api/api";
 import type { Messages } from "../../../core/messages";
 import { failureText } from "../model/failure-text";
+import type { ProjectForm } from "../model/form";
 import type { ReportValues } from "../model/validation";
+import { CustomFields } from "./custom-fields";
 import { FORM_ID, ReportFields } from "./fields";
 import { FormFooter, FormHeader } from "./form-frame";
 
@@ -61,6 +63,8 @@ function FailureAlert({
 export interface FormProps {
   messages: Messages;
   projectName: string | null;
+  /** The project's own form; null for the built-in one. */
+  projectForm: ProjectForm | null;
   control: Control<ReportValues>;
   onSubmit: FormEventHandler<HTMLFormElement>;
   onClose: () => void;
@@ -83,6 +87,7 @@ export interface FormProps {
 export function Form({
   messages,
   projectName,
+  projectForm,
   control,
   onSubmit,
   onClose,
@@ -107,10 +112,15 @@ export function Form({
     );
   return (
     <>
-      <FormHeader messages={messages} projectName={projectName} />
+      <FormHeader
+        messages={messages}
+        projectName={projectName}
+        title={projectForm?.title}
+        intro={projectForm?.intro}
+      />
       <DialogBody
         role="region"
-        aria-label={messages.title}
+        aria-label={projectForm?.title ?? messages.title}
         // Temporary, until @softistx/material#6676: the body keeps 4 px of vertical padding that adds to the dialog gap.
         className="scroll-pt-4 pb-0!"
       >
@@ -121,12 +131,24 @@ export function Form({
           className="relative grid"
         >
           <FormGrid columns={2}>
-            <ReportFields
-              messages={messages}
-              control={control}
-              anonymous={anonymous}
-            />
-            {attachments}
+            {projectForm ? (
+              <CustomFields
+                form={projectForm}
+                messages={messages}
+                control={control}
+                anonymous={anonymous}
+                attachments={attachments}
+              />
+            ) : (
+              <>
+                <ReportFields
+                  messages={messages}
+                  control={control}
+                  anonymous={anonymous}
+                />
+                {attachments}
+              </>
+            )}
           </FormGrid>
           <Honeypot inputRef={honeypot} />
           <FailureAlert

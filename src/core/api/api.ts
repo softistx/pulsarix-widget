@@ -31,6 +31,12 @@ export type ErrorKind =
   | "network" // the request did not reach the API
   | "unknown";
 
+/** One refused field of an input (`extensions.fields`); `path` is relative to the input. */
+export interface FieldIssue {
+  path: string;
+  message: string;
+}
+
 export class IntakeError extends Error {
   constructor(
     readonly kind: ErrorKind,
@@ -40,6 +46,7 @@ export class IntakeError extends Error {
     readonly minutes?: number,
     /** The API's own message, in the request's language, for any `*.errors.*` code (the API words its refusals). */
     readonly apiMessage?: string,
+    readonly fields: FieldIssue[] = [],
   ) {
     super(code);
     this.name = "IntakeError";
@@ -48,7 +55,7 @@ export class IntakeError extends Error {
 
 interface GraphQLErrorBody {
   message?: string;
-  extensions?: { code?: string; minutes?: number };
+  extensions?: { code?: string; minutes?: number; fields?: FieldIssue[] };
 }
 
 const FILE_CODES = new Set([
@@ -127,6 +134,7 @@ export async function publicCall<I extends PersistedId>({
       code.includes(".errors.") && failure?.message?.trim()
         ? failure.message
         : undefined,
+      failure?.extensions?.fields,
     );
   }
   const data = body?.data?.[id];

@@ -1,11 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Locale } from "../../../config";
-import { fetchWidgetConfig, type WidgetProject } from "../api";
+import { fetchWidgetForm, type WidgetProject } from "../api";
+import { usableForm } from "../model/controls";
+import type { ProjectForm } from "../model/form";
 
 /**
  * The key's own config (`attachmentsEnabled`, the project's name): unknown counts as off, so
  * the controls never flash. They show once the config says so; an API that does not send it,
- * or a failed config read, leaves them off (v1 behaviour, see `fetchWidgetConfig`).
+ * or a failed config read, leaves them off (v1 behaviour, see `fetchWidgetForm`).
  * `project` is what the owner of the dialog already read (a switch of view remounts the flow).
  */
 export function useProject({
@@ -22,7 +24,11 @@ export function useProject({
   project?: WidgetProject | null;
   attachments: boolean;
   onProject?: (project: WidgetProject | null) => void;
-}): { projectName: string | null; controls: boolean } {
+}): {
+  projectName: string | null;
+  controls: boolean;
+  form: ProjectForm | null;
+} {
   const [own, setOwn] = useState<{
     read: boolean;
     config: WidgetProject | null;
@@ -34,7 +40,7 @@ export function useProject({
   useEffect(() => {
     if (!projectKey || !apiBase || own.read) return;
     const controller = new AbortController();
-    void fetchWidgetConfig({
+    void fetchWidgetForm({
       apiBase,
       publicKey: projectKey,
       locale,
@@ -46,5 +52,9 @@ export function useProject({
     });
     return () => controller.abort();
   }, [apiBase, projectKey, locale, own.read, onProject]);
-  return { projectName: own.config?.projectName ?? null, controls };
+  const form = useMemo(
+    () => usableForm(own.config?.form ?? null),
+    [own.config],
+  );
+  return { projectName: own.config?.projectName ?? null, controls, form };
 }

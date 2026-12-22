@@ -2,10 +2,40 @@
 type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+/** One field's answer: the value member of the field's kind, none for a predefined field. */
+export type FormAnswerInput = {
+  /** `YYYY-MM-DD`, or an ISO 8601 date-time. */
+  date?: string | null | undefined;
+  fieldId: string | number;
+  /** Supplied by the host page. Left out: true for a hidden field, else false. */
+  fromHost?: boolean | null | undefined;
+  number?: number | null | undefined;
+  optionIds?: Array<string | number> | null | undefined;
+  text?: string | null | undefined;
+};
+
 export type MetadataEntryInput = {
   key: string;
   value: string;
 };
+
+/** What a `custom` field takes. */
+export type PublicFieldKind =
+  | 'date'
+  | 'multiChoice'
+  | 'number'
+  | 'singleChoice'
+  | 'text';
+
+/** Where a field's answer goes: a property of the request, or a project field. */
+export type PublicFormSource =
+  | 'attachments'
+  | 'custom'
+  | 'description'
+  | 'email'
+  | 'impact'
+  | 'title'
+  | 'type';
 
 /** What a reporter sees of a request: the status's name never leaves. */
 export type PublicState =
@@ -66,6 +96,8 @@ export type RequestReplyInput = {
 };
 
 export type SubmitClientReportInput = {
+  /** At most 30: the form's fields. */
+  answers?: Array<FormAnswerInput> | null | undefined;
   /** Optional: left out or blank, it is stored empty. */
   description?: string | null | undefined;
   email?: string | null | undefined;
@@ -73,6 +105,8 @@ export type SubmitClientReportInput = {
   files?: Array<ReportFileInput> | null | undefined;
   /** How long the form was open before it was sent, in milliseconds. */
   filledInMs: number;
+  /** The `formVersionId` of the form the reporter answered; `answers` needs it. */
+  formVersionId?: string | number | null | undefined;
   impact?: ReportImpact | null | undefined;
   locale?: string | null | undefined;
   metadata?: Array<MetadataEntryInput> | null | undefined;
@@ -146,6 +180,14 @@ export type RequestQuery = { request: { id: string, title: string, description: 
       | { __typename: 'RequestMessage', id: string, from: string, body: string, at: string, files: Array<{ id: string, name: string, thumbnailUrl: string | null }> }
     >, files: Array<{ id: string, name: string, thumbnailUrl: string | null }> } };
 
+export type RequestAnswersQueryVariables = Exact<{
+  publicKey: string;
+  id: string | number;
+}>;
+
+
+export type RequestAnswersQuery = { requestAnswers: Array<{ fieldId: string, source: PublicFormSource, group: string | null, label: string, kind: PublicFieldKind | null, text: string | null, number: number | null, date: string | null, options: Array<string> }> };
+
 export type ResolveRequestMutationVariables = Exact<{
   publicKey: string;
   id: string | number;
@@ -169,6 +211,13 @@ export type SubmitClientReportMutationVariables = Exact<{
 
 
 export type SubmitClientReportMutation = { submitClientReport: { reportId: string, tracking: boolean, files: Array<{ slot: string, role: ReportFileRole, ticket: string, expiresAt: string }> } };
+
+export type TrackingAnswersQueryVariables = Exact<{
+  token?: string | null | undefined;
+}>;
+
+
+export type TrackingAnswersQuery = { trackingAnswers: Array<{ fieldId: string, source: PublicFormSource, group: string | null, label: string, kind: PublicFieldKind | null, text: string | null, number: number | null, date: string | null, options: Array<string> }> };
 
 export type TrackingEmailsMutationVariables = Exact<{
   on: boolean;
@@ -206,6 +255,13 @@ export type WidgetConfigQueryVariables = Exact<{
 
 export type WidgetConfigQuery = { widgetConfig: { projectName: string | null, locale: string, enabled: boolean, attachments: boolean } };
 
+export type WidgetFormQueryVariables = Exact<{
+  publicKey: string;
+}>;
+
+
+export type WidgetFormQuery = { widgetForm: { projectName: string | null, locale: string, enabled: boolean, attachments: boolean, form: { formVersionId: string, title: string, intro: string | null, thanks: string | null, groups: Array<{ id: string, title: string | null, help: string | null, types: Array<ReportType>, fields: Array<{ id: string, source: PublicFormSource, kind: PublicFieldKind | null, required: boolean, hidden: boolean, multiline: boolean, types: Array<ReportType>, hostKey: string | null, label: string, help: string | null, choices: Array<{ id: string, label: string, colour: string | null }> }> }> } | null } };
+
 /** The persisted operations the API serves on `/public/graphql`, by id. */
 export type PersistedId =
   | "clientReportStatus"
@@ -215,15 +271,18 @@ export type PersistedId =
   | "reopenRequest"
   | "replyToRequest"
   | "request"
+  | "requestAnswers"
   | "resolveRequest"
   | "setRequestEmails"
   | "submitClientReport"
+  | "trackingAnswers"
   | "trackingEmails"
   | "trackingErase"
   | "trackingReopen"
   | "trackingReply"
   | "trackingResolve"
-  | "widgetConfig";
+  | "widgetConfig"
+  | "widgetForm";
 
 /** Each persisted operation's variables and the data `publicCall` answers, by id (types only). */
 export interface PersistedOperations {
@@ -234,13 +293,16 @@ export interface PersistedOperations {
   reopenRequest: { variables: ReopenRequestMutationVariables; result: ReopenRequestMutation["reopenRequest"] };
   replyToRequest: { variables: ReplyToRequestMutationVariables; result: ReplyToRequestMutation["replyToRequest"] };
   request: { variables: RequestQueryVariables; result: RequestQuery["request"] };
+  requestAnswers: { variables: RequestAnswersQueryVariables; result: RequestAnswersQuery["requestAnswers"] };
   resolveRequest: { variables: ResolveRequestMutationVariables; result: ResolveRequestMutation["resolveRequest"] };
   setRequestEmails: { variables: SetRequestEmailsMutationVariables; result: SetRequestEmailsMutation["setRequestEmails"] };
   submitClientReport: { variables: SubmitClientReportMutationVariables; result: SubmitClientReportMutation["submitClientReport"] };
+  trackingAnswers: { variables: TrackingAnswersQueryVariables; result: TrackingAnswersQuery["trackingAnswers"] };
   trackingEmails: { variables: TrackingEmailsMutationVariables; result: TrackingEmailsMutation["trackingEmails"] };
   trackingErase: { variables: TrackingEraseMutationVariables; result: TrackingEraseMutation["trackingErase"] };
   trackingReopen: { variables: TrackingReopenMutationVariables; result: TrackingReopenMutation["trackingReopen"] };
   trackingReply: { variables: TrackingReplyMutationVariables; result: TrackingReplyMutation["trackingReply"] };
   trackingResolve: { variables: TrackingResolveMutationVariables; result: TrackingResolveMutation["trackingResolve"] };
   widgetConfig: { variables: WidgetConfigQueryVariables; result: WidgetConfigQuery["widgetConfig"] };
+  widgetForm: { variables: WidgetFormQueryVariables; result: WidgetFormQuery["widgetForm"] };
 }

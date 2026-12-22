@@ -2,6 +2,8 @@
 import type { FieldErrors, Resolver } from "react-hook-form";
 import type { Messages } from "../../../core/messages";
 import type { ReportImpact, ReportType } from "../api";
+import { answerError, fieldName } from "./answers";
+import { type Answers, type ProjectForm, shownFields } from "./form";
 
 export const TITLE_MAX = 200;
 export const DESCRIPTION_MAX = 10_000;
@@ -14,15 +16,31 @@ export interface ReportValues {
   /** Optional chips; "" while none is chosen. */
   type: ReportType | "";
   impact: ReportImpact | "";
+  /** A project form's custom answers, by field id. */
+  answers?: Answers;
+  /** The kind each answer was typed for: a newer version keeps those that still match. */
+  kinds?: Record<string, string>;
 }
+
+/** What a project form adds to the built-in rules: the form and what of it is shown. */
+export interface FormRules {
+  form: ProjectForm;
+  anonymous: boolean;
+  attachments: boolean;
+}
+
+export type ReportErrors = Partial<
+  Record<"title" | "description" | "email" | "type" | "impact", string>
+> & { answers?: Record<string, string> };
 
 const EMAIL = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)*\.[A-Za-z]{2,}$/;
 
 export function validate(
   values: ReportValues,
   messages: Messages["errors"],
-): Partial<Record<keyof ReportValues, string>> {
-  const errors: Partial<Record<keyof ReportValues, string>> = {};
+  rules?: FormRules | null,
+): ReportErrors {
+  const errors: ReportErrors = {};
   const title = values.title.trim();
   const description = values.description.trim();
   const email = values.email.trim();
@@ -32,19 +50,46 @@ export function validate(
     errors.description = messages.descriptionTooLong;
   if (email && (!EMAIL.test(email) || email.length > EMAIL_MAX))
     errors.email = messages.emailInvalid;
+  if (rules) demand(values, messages, rules, errors);
   return errors;
+}
+
+/** The project form's own demands: its required fields and its custom answers' shapes. */
+function demand(
+  values: ReportValues,
+  messages: Messages["errors"],
+  { form, anonymous, attachments }: FormRules,
+  errors: ReportErrors,
+) {
+  const context = { type: values.type, anonymous, attachments };
+  for (const field of shownFields(form, context)) {
+    const name = fieldName(field);
+    if (field.source === "custom") {
+      const found = answerError(field, values.answers?.[field.id], messages);
+      if (found) errors.answers = { ...errors.answers, [field.id]: found };
+    } else if (field.required && name && field.source !== "title") {
+      const own = name as "description" | "email" | "type" | "impact";
+      if (!values[own]?.trim()) errors[own] = messages.required;
+    }
+  }
 }
 
 export function resolverFor(
   messages: Messages["errors"],
+  rules?: FormRules | null,
 ): Resolver<ReportValues> {
   return (values) => {
-    const found = validate(values, messages);
-    const entries = Object.entries(found) as [keyof ReportValues, string][];
-    if (entries.length === 0) return { values, errors: {} };
-    const errors: FieldErrors<ReportValues> = {};
-    for (const [name, message] of entries)
-      errors[name] = { type: "validate", message };
-    return { values: {}, errors };
+    const { answers, ...found } = validate(values, messages, rules);
+    const refused = (message: string) => ({ type: "validate", message });
+    const errors = Object.fromEntries(
+      Object.entries(found).map(([name, message]) => [name, refused(message)]),
+    ) as Record<string, unknown>;
+    if (answers)
+      errors.answers = Object.fromEntries(
+        Object.entries(answers).map(([id, message]) => [id, refused(message)]),
+      );
+    return Object.keys(errors).length === 0
+      ? { values, errors: {} }
+      : { values: {}, errors: errors as FieldErrors<ReportValues> };
   };
 }

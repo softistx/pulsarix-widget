@@ -27,7 +27,7 @@ type Handler = (request: {
 }) => Response;
 
 let calls: Array<{ url: string; body: Body; headers: Headers }> = [];
-// The `widgetConfig` reads (the project's name), kept apart from the reports.
+// The `widgetForm` reads (the project's name), kept apart from the reports.
 let configCalls: Array<{ url: string; body: Body }> = [];
 let projectName: string | null = "Acme Store";
 let handler: Handler;
@@ -64,11 +64,11 @@ beforeEach(() => {
       body: JSON.parse(String(init.body)) as Body,
       headers: new Headers(init.headers),
     };
-    if (call.body.id === "widgetConfig") {
+    if (call.body.id === "widgetForm") {
       configCalls.push(call);
       return json(200, {
         data: {
-          widgetConfig: projectName
+          widgetForm: projectName
             ? { projectName, locale: "en", enabled: true, attachments: true }
             : null,
         },
@@ -692,7 +692,7 @@ describe("the report form", () => {
 });
 
 describe("the split dialog", () => {
-  test("names the project from widgetConfig, with the key, above the form", async () => {
+  test("names the project from widgetForm, with the key, above the form", async () => {
     setup();
     await screen.findByText("Acme Store");
     expect(screen.getByText(m.introFor("Acme Store"))).toBeTruthy();
@@ -732,16 +732,16 @@ describe("the split dialog", () => {
     expect(screen.getByRole("button", { name: m.submit })).toBeTruthy();
   });
 
-  test("sends no widgetConfig read without a key", async () => {
+  test("sends no widgetForm read without a key", async () => {
     setup({ projectKey: null });
     await screen.findByRole("dialog");
     expect(configCalls).toHaveLength(0);
   });
 
-  test("a failing widgetConfig read leaves the plain intro", async () => {
+  test("a failing widgetForm read leaves the plain intro", async () => {
     const real = globalThis.fetch;
     globalThis.fetch = mock(async (_url: string, init: RequestInit) => {
-      if ((JSON.parse(String(init.body)) as Body).id === "widgetConfig")
+      if ((JSON.parse(String(init.body)) as Body).id === "widgetForm")
         throw new TypeError("Failed to fetch");
       return ok(false);
     }) as unknown as typeof fetch;

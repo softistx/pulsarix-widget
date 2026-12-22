@@ -117,10 +117,10 @@ beforeEach(() => {
       id: string;
       variables: { input?: { files?: Declared[] } };
     };
-    if (body.id === "widgetConfig")
+    if (body.id === "widgetForm")
       return json({
         data: {
-          widgetConfig: {
+          widgetForm: {
             projectName: "Acme Store",
             enabled: true,
             ...(configAttachments === undefined
@@ -389,9 +389,9 @@ describe("partial failure and the one retry", () => {
   test("a report the API refuses for its files stays open with a files message", async () => {
     globalThis.fetch = mock(async (_u: string, init: RequestInit) => {
       const body = JSON.parse(String(init.body)) as { id: string };
-      if (body.id === "widgetConfig")
+      if (body.id === "widgetForm")
         return json({
-          data: { widgetConfig: { enabled: true, attachments: true } },
+          data: { widgetForm: { enabled: true, attachments: true } },
         });
       return json(
         {
@@ -431,7 +431,7 @@ describe("the controls can be off", () => {
     expect(declared).toEqual([]);
   });
 
-  test("the key's own switch (widgetConfig.attachments=false) hides them too", async () => {
+  test("the key's own switch (widgetForm.attachments=false) hides them too", async () => {
     configAttachments = false;
     setup();
     await waitFor(() => expect(screen.queryByText(en.files.label)).toBeNull());
