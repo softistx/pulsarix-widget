@@ -97,3 +97,36 @@ export const DETAILED_BUG: ProjectForm = {
     },
   ],
 };
+
+/** "Detailed bug" with a group of the number, date and list fields, for the captures. */
+export const EVERY_KIND: ProjectForm = {
+  ...DETAILED_BUG,
+  formVersionId: "v2",
+  groups: [
+    ...DETAILED_BUG.groups.slice(0, 2),
+    {
+      id: "context",
+      title: "Context",
+      help: null,
+      types: [],
+      fields: [
+        formField({ id: "since", label: "Since when", kind: "date" }),
+        formField({ id: "people", label: "People affected", kind: "number" }),
+        formField({
+          id: "area",
+          label: "Area",
+          kind: "singleChoice",
+          required: true,
+          choices: options("Home", "Billing", "Reports", "Settings", "Search"),
+        }),
+        formField({
+          id: "teams",
+          label: "Teams",
+          kind: "multiChoice",
+          choices: options("Sales", "Support", "Finance", "Design", "Legal"),
+        }),
+      ],
+    },
+    ...DETAILED_BUG.groups.slice(2),
+  ],
+};

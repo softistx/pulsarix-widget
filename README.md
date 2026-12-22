@@ -131,7 +131,7 @@ values for the fields of the project's form, see "Values from your page").
 `data-identity` (the signed token of the signed-in user, see "Identified reporters"), changed later with
 `PulsarixWidget.identify(token)` and `PulsarixWidget.identify(null)` at sign-out.
 
-In script, the same are `identity`, `privacyUrl`, `prefill: { email, title }` `metadata: { plan: "pro" }` and `fields: { order: "A-1042" }`.
+In script, the same are `identity`, `privacyUrl`, `prefill: { email, title }`, `metadata: { plan: "pro" }` and `fields: { order: "A-1042" }`.
 What the reporter typed is kept when the dialog is closed by accident (a click outside, Escape) and comes
 back at the next opening; a sent report clears it.
 

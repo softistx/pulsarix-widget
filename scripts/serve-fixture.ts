@@ -19,7 +19,7 @@
  */
 
 import { join } from "node:path";
-import { DETAILED_BUG } from "../fixtures/detailed-bug-form";
+import { EVERY_KIND } from "../fixtures/detailed-bug-form";
 import { apiMessage } from "./fixture-messages";
 import { createRequestsStub } from "./fixture-requests";
 
@@ -173,7 +173,7 @@ export function serveFixture(port = 0) {
                 attachments: true,
                 // A key that says "form" gets a project form, for the captures.
                 form: body.variables?.publicKey?.includes("form")
-                  ? DETAILED_BUG
+                  ? EVERY_KIND
                   : null,
               },
             },
