@@ -260,5 +260,6 @@ test("the API's refused paths are placed under their fields", () => {
       { name: "title", message: "title" },
     ],
     rest: ["files", "formVersionId"],
+    supplied: [],
   });
 });

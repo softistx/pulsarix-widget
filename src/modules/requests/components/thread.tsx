@@ -4,6 +4,7 @@ import { reopenRequest, resolveRequest } from "../api";
 import { useReply } from "../hooks/use-reply";
 import { useThread } from "../hooks/use-thread";
 import { REQUESTS_MESSAGES } from "../model/messages";
+import { RequestAnswers } from "./request-answers";
 import { ThreadAlerts } from "./thread-alerts";
 import { ThreadChat } from "./thread-chat";
 import { ThreadHeader } from "./thread-frame";
@@ -101,6 +102,7 @@ export default function Thread({
               typist={typist}
             />
           ) : null}
+          {detail ? <RequestAnswers {...ids} /> : null}
         </div>
       </DialogBody>
     </>

@@ -241,7 +241,7 @@ Only the `projectKey` and the `apiBase` go to the page; the identity secret stay
 | Prop                                                         | When it changes                                                                                                                               |
 | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `projectKey`, `apiBase`                                      | the widget is destroyed and mounted again                                                                                                     |
-| `theme`, `locale`, `metadata`, `identity`, `launcherVisible` | applied to the live widget (`setTheme`, `setLocale`, `setMetadata`, `identify`, `setLauncherVisible`); the open dialog and its draft are kept |
+| `theme`, `locale`, `metadata`, `fields`, `identity`, `launcherVisible` | applied to the live widget (`setTheme`, `setLocale`, `setMetadata`, `setFields`, `identify`, `setLauncherVisible`); the open dialog and its draft are kept |
 | `accentColor`, `launcher`, `prefill`, `privacyUrl`, ...      | read at mount only                                                                                                                            |
 
 `identity` set to `null` (or left out) signs the reporter out. `<PulsarixWidget onReady={(handle) => ...} />`
@@ -398,6 +398,7 @@ Script-tag attributes and `init` / `mount` options (all optional except the key)
 | `data-prefill-email`, `data-prefill-title`           | starting values of the form                                        |
 | `data-identity` / `identity`                         | the signed token (section 3)                                       |
 | `data-metadata` / `metadata`                         | a JSON object of strings stored with each report                   |
+| `data-fields` / `fields`                             | values for the project form's fields, by host key (below)          |
 
 `metadata` carries facts about the session that help triage: at most 20 entries, keys of 64 characters,
 values of 512, 2 KB in all; the rest is dropped. The keys `capture-N-page` are reserved: the widget
@@ -418,6 +419,22 @@ PulsarixWidget.init({
   prefill: { email: user.email },
 });
 ```
+
+`fields` fills the fields of the project's own form with what your page knows, by the field's host key:
+
+```js
+PulsarixWidget.init({
+  projectKey: "pk_live_xxx",
+  fields: {
+    order: currentOrderId, // a visible field: a starting value the reporter can change
+    plan: user.plan, // a hidden field: sent with the report, never shown
+  },
+});
+// later
+PulsarixWidget.setFields({ order: nextOrderId, plan: user.plan });
+```
+
+The accepted value per field kind and the limits are in the README, "Values from your page".
 
 The page address is sent without its query or fragment.
 
@@ -566,12 +583,16 @@ widget.setLocale("fr"); // "en" | "fr"
 // the app's organisation changed: the next report carries these entries
 widget.setMetadata({ org: orgId, plan });
 widget.setMetadata(null); // none
+
+// the record on screen changed: the form's fields take the new values
+widget.setFields({ order: orderId });
 ```
 
 ```js
 PulsarixWidget.setTheme("dark");
 PulsarixWidget.setLocale("fr");
 PulsarixWidget.setMetadata({ org: "acme" });
+PulsarixWidget.setFields({ order: "A-1042" });
 ```
 
 | Call                   | Effect                                                      | Kept                          |
@@ -579,6 +600,7 @@ PulsarixWidget.setMetadata({ org: "acme" });
 | `setTheme(theme)`      | the widget's own light or dark mode, at once                | the open dialog and its draft |
 | `setLocale(locale)`    | the strings re-render in that language                      | the open dialog and its draft |
 | `setMetadata(entries)` | replaces the metadata of the next report (`null` clears it) | the open dialog and its draft |
+| `setFields(fields)`    | replaces the host's field values (`null` clears them)       | what the reporter typed       |
 
 Rules:
 
@@ -602,10 +624,10 @@ Rules:
   - While a report is being sent, on the confirmation screen, or in the "My requests" view, nothing is rebuilt:
     those built-in labels switch when the reporter returns to the form (or the dialog closes), and no
     attachment is lost.
-  - `setTheme` and `setMetadata` drop nothing.
+  - `setTheme`, `setMetadata` and `setFields` drop nothing.
 - An unsupported theme or locale is ignored.
 - Calls before the script-tag bundle has loaded are queued, replayed in order; a repeated call to the same
-  setter replaces the earlier one, so only the last `setTheme`, `setLocale` and `setMetadata` run.
+  setter replaces the earlier one, so only the last `setTheme`, `setLocale`, `setMetadata` and `setFields` run.
 
 ## 11. The launcher: look, position and visibility
 
