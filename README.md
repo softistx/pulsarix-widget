@@ -371,10 +371,15 @@ A placeholder stands in the form's place while the project is read (Cancel and c
 After two seconds without an answer the built-in form is drawn and stays for that opening: a late
 answer never replaces a form on screen.
 
-For now the widget has no number or date control, nor a select for a choice of more than four
-options: a form that needs one is replaced, as a whole, by the built-in form, and the report is
-sent without a form version. A hidden field needs no control, unless it is required and your page
-gives it no valid value.
+A field is drawn by its kind: a line or a paragraph of text; a number with steppers; a date typed
+day, month and year in the widget's language, with a calendar (a bottom sheet below 768 px); a
+choice of up to four options as chips, and of more as a list to pick from (one answer) or a search
+that picks several. The number steppers, the date, the list and the search are material's own, and
+the last three load on first use.
+
+A field of a kind that your version of the widget does not know (a newer API) replaces the whole
+form by the built-in one, and the report is sent without a form version. A hidden field needs no
+control, unless it is required and your page gives it no valid value.
 
 ### Values from your page
 

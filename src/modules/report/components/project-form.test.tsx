@@ -7,7 +7,7 @@ import {
 } from "../../../../fixtures/detailed-bug-form";
 import { App } from "../../../app";
 import { MESSAGES } from "../../../core/messages";
-import type { ProjectForm } from "../model/form";
+import type { FormField, ProjectForm } from "../model/form";
 
 const m = MESSAGES.en;
 let form: ProjectForm | null;
@@ -177,8 +177,7 @@ describe("a project form", () => {
     expect(box(/Browser/).getAttribute("aria-invalid")).toBe("true");
   });
 
-  // Temporary: until the embed entry has these fields.
-  test("a field with no control shows the built-in form and claims no version", async () => {
+  test("a field kind from a newer API shows the built-in form and claims no version", async () => {
     form = {
       ...DETAILED_BUG,
       groups: [
@@ -187,7 +186,9 @@ describe("a project form", () => {
           title: null,
           help: null,
           types: [],
-          fields: [formField({ id: "count", kind: "number" })],
+          fields: [
+            formField({ id: "rank", kind: "rating" as FormField["kind"] }),
+          ],
         },
       ],
     };

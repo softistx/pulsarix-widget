@@ -14,9 +14,13 @@ export type ControlKind =
   | "text"
   | "textarea"
   | "chips"
-  | "multiChips";
+  | "multiChips"
+  | "number"
+  | "date"
+  | "select"
+  | "multiSelect";
 
-/** Null: the widget has no control for this field yet (number, date, a select). */
+/** Null: a kind this widget version does not know (a newer API). */
 export function controlFor(field: FormField): ControlKind | null {
   if (field.source !== "custom") return field.source;
   const few = field.choices.length <= MAX_CHIPS;
@@ -24,21 +28,33 @@ export function controlFor(field: FormField): ControlKind | null {
     case "text":
       return field.multiline ? "textarea" : "text";
     case "singleChoice":
-      return few ? "chips" : null;
+      return few ? "chips" : "select";
     case "multiChoice":
-      return few ? "multiChips" : null;
+      return few ? "multiChips" : "multiSelect";
+    case "number":
+    case "date":
+      return field.kind;
     default:
       return null;
   }
 }
 
+const SINGLE_LINE: readonly ControlKind[] = [
+  "title",
+  "email",
+  "text",
+  "number",
+  "date",
+  "select",
+];
+
 export const isSingleLine = (control: ControlKind): boolean =>
-  control === "title" || control === "email" || control === "text";
+  SINGLE_LINE.includes(control);
 
 /**
  * The form the widget can draw in full, else null: the built-in form, so no field is ever
- * silently missing and no report claims a form version the reporter did not see.
- * Temporary: until the embed entry has these fields (number, date, select, softistx/material#7943).
+ * silently missing and no report claims a form version the reporter did not see. It happens
+ * when the API has a field kind this widget version does not know.
  */
 export function usableForm(
   form: ProjectForm | null,

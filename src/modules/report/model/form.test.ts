@@ -69,31 +69,36 @@ describe("what a form shows", () => {
 });
 
 describe("the controls", () => {
-  test("four options are chips, five have no control yet", () => {
+  test("four options are chips, five are a select", () => {
     const four = five.slice(0, 4);
-    for (const kind of ["singleChoice", "multiChoice"] as const) {
-      expect(
-        controlFor(formField({ id: "x", kind, choices: four })),
-      ).not.toBeNull();
-      expect(
-        controlFor(formField({ id: "x", kind, choices: five })),
-      ).toBeNull();
-    }
+    const drawn = (
+      kind: "singleChoice" | "multiChoice",
+      choices: typeof five,
+    ) => controlFor(formField({ id: "x", kind, choices }));
+    expect(drawn("singleChoice", four)).toBe("chips");
+    expect(drawn("multiChoice", four)).toBe("multiChips");
+    expect(drawn("singleChoice", five)).toBe("select");
+    expect(drawn("multiChoice", five)).toBe("multiSelect");
   });
 
-  // Temporary: until the embed entry has these fields.
-  test("a field with no control falls the whole form back to the built-in one", () => {
+  test("numbers, dates and selects pair up; a multi choice takes the row", () => {
+    const one = formField({ id: "one", kind: "singleChoice", choices: five });
+    const many = formField({ id: "many", kind: "multiChoice", choices: five });
+    expect([...fullRow([count, since])]).toEqual([]);
+    expect([...fullRow([count, many, one])]).toEqual(["count", "many", "one"]);
+  });
+
+  test("a kind from a newer API falls the whole form back to the built-in one", () => {
+    const unknown = { ...count, kind: "rating" as FormField["kind"] };
     expect(usableForm(DETAILED_BUG)).toBe(DETAILED_BUG);
     expect(usableForm(null)).toBeNull();
-    for (const field of [
-      count,
-      since,
-      formField({ id: "s", kind: "singleChoice", choices: five }),
-      formField({ id: "m", kind: "multiChoice", choices: five }),
-      { ...count, hidden: true, required: true },
-    ])
-      expect(usableForm(formOf(field))).toBeNull();
-    expect(usableForm(formOf({ ...count, hidden: true }))).not.toBeNull();
+    expect(usableForm(formOf(count))).not.toBeNull();
+    expect(usableForm(formOf(since))).not.toBeNull();
+    expect(usableForm(formOf(unknown))).toBeNull();
+    expect(
+      usableForm(formOf({ ...unknown, hidden: true, required: true })),
+    ).toBe(null);
+    expect(usableForm(formOf({ ...unknown, hidden: true }))).not.toBeNull();
   });
 });
 
