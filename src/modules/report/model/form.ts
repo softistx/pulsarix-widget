@@ -1,0 +1,99 @@
+/** The project's published form: which of its groups and fields are drawn, and how they sit on the grid. */
+import type { WidgetFormQuery } from "../../../core/api/public";
+import { controlFor, isSingleLine } from "./controls";
+
+export type ProjectForm = NonNullable<WidgetFormQuery["widgetForm"]["form"]>;
+export type FormGroup = ProjectForm["groups"][number];
+export type FormField = FormGroup["fields"][number];
+
+/** A custom field's typed value: a text, a number and a date as typed, the chosen option ids. */
+export type AnswerValue = string | string[];
+export type Answers = Record<string, AnswerValue>;
+
+export interface FormContext {
+  /** The chosen request type; "" while none is. */
+  type: string;
+  /** No identity: the e-mail field is asked. */
+  anonymous: boolean;
+  /** The key and the page take attachments. */
+  attachments: boolean;
+}
+
+const applies = (of: { types: string[] }, type: string) =>
+  of.types.length === 0 || of.types.includes(type);
+
+/**
+ * The groups and fields to draw: those of the chosen type, without the hidden fields (a required
+ * one is still asked), the e-mail of an identified reporter or attachments that are off. A group
+ * with nothing to show is left out.
+ */
+export function shownGroups(
+  form: ProjectForm,
+  { type, anonymous, attachments }: FormContext,
+): FormGroup[] {
+  return form.groups.flatMap((group) => {
+    if (!applies(group, type)) return [];
+    const fields = group.fields.filter(
+      (field) =>
+        applies(field, type) &&
+        (!field.hidden || field.required) &&
+        (field.source !== "email" || anonymous) &&
+        (field.source !== "attachments" || attachments),
+    );
+    return fields.length ? [{ ...group, fields }] : [];
+  });
+}
+
+export const shownFields = (
+  form: ProjectForm,
+  context: FormContext,
+): FormField[] => shownGroups(form, context).flatMap((group) => group.fields);
+
+/** The fields that take the whole row: the long ones, and a single-line field with no neighbour. */
+export function fullRow(fields: FormField[]): Set<string> {
+  const full = new Set<string>();
+  let lone: FormField | null = null;
+  for (const field of fields) {
+    const control = controlFor(field);
+    if (control && isSingleLine(control)) {
+      lone = lone ? null : field;
+      continue;
+    }
+    if (lone) full.add(lone.id);
+    lone = null;
+    full.add(field.id);
+  }
+  if (lone) full.add(lone.id);
+  return full;
+}
+
+/** The kept answers whose field still exists with the same kind, and the kinds of the form. */
+export function keptAnswers(
+  form: ProjectForm,
+  answers: Answers = {},
+  kinds: Record<string, string> = {},
+): { answers: Answers; kinds: Record<string, string> } {
+  const next: { answers: Answers; kinds: Record<string, string> } = {
+    answers: {},
+    kinds: {},
+  };
+  for (const field of form.groups.flatMap((group) => group.fields)) {
+    if (field.source !== "custom" || !field.kind) continue;
+    next.kinds[field.id] = field.kind;
+    const kept =
+      (kinds[field.id] ?? field.kind) === field.kind
+        ? answers[field.id]
+        : undefined;
+    const ids = field.choices.map((choice) => choice.id);
+    if (field.kind === "multiChoice")
+      next.answers[field.id] = Array.isArray(kept)
+        ? kept.filter((id) => ids.includes(id))
+        : [];
+    else {
+      const text = typeof kept === "string" ? kept : "";
+      next.answers[field.id] =
+        field.kind === "singleChoice" && !ids.includes(text) ? "" : text;
+    }
+  }
+  return next;
+}

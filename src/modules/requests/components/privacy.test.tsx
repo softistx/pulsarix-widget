@@ -36,10 +36,10 @@ function stub(over: Partial<Stub> = {}): Stub {
         }),
         { status },
       );
-    if (body.id === "widgetConfig")
+    if (body.id === "widgetForm")
       return new Response(
         JSON.stringify({
-          data: { widgetConfig: { name: "Shop", attachments: true } },
+          data: { widgetForm: { name: "Shop", attachments: true } },
         }),
       );
     if (body.id === "setRequestEmails") {

@@ -12,6 +12,7 @@ import {
   useWatch,
 } from "react-hook-form";
 import type { Messages } from "../../../core/messages";
+import type { FormField } from "../model/form";
 import {
   DESCRIPTION_MAX,
   EMAIL_MAX,
@@ -22,7 +23,7 @@ import { CHOICE_TONES, IMPACT_ICONS, TYPE_ICONS } from "./choice-icons";
 
 export const FORM_ID = "pulsarix-report-form";
 
-interface FieldsProps {
+export interface FieldsProps {
   messages: Messages;
   control: Control<ReportValues>;
 }
@@ -32,14 +33,17 @@ interface FieldsProps {
  * The one-line meaning of each choice stays the chip's accessible description. A chip group spans
  * the full row of the form grid, so Type and Severity (shown for a bug only) never share a row with a single-line field.
  */
-function ChoiceChips({
+export function ChoiceChips({
   name,
   messages,
   control,
   className,
   onChoose,
+  field: asked,
 }: FieldsProps & {
   name: "type" | "impact";
+  /** The project form's field: its label, help and subset of choices. */
+  field?: FormField;
   className?: string;
   /** Called with the new value as it is chosen, before the form re-renders. */
   onChoose?: (value: string) => void;
@@ -48,17 +52,24 @@ function ChoiceChips({
   const hints: Record<string, string> = messages.choiceHints[name];
   const longs: Record<string, string> =
     name === "type" ? messages.choiceLong.type : {};
+  const values = asked
+    ? asked.choices.map((choice) => [choice.id, choice.label] as const)
+    : Object.entries(labels);
   return (
     <FormCell span="full" className={className}>
       <Controller
         control={control}
         name={name}
-        render={({ field }) => (
+        render={({ field, fieldState }) => (
           <ChipGroupField
             type="single"
+            ref={field.ref}
             name={name}
-            label={messages.fields[name]}
-            deselectable
+            label={asked?.label ?? messages.fields[name]}
+            helperText={fieldState.error?.message ?? asked?.help ?? undefined}
+            error={!!fieldState.error}
+            required={asked?.required}
+            deselectable={!asked?.required}
             // Chips size to their label and wrap: no equal-width columns, so no label truncates.
             overflow="wrap"
             value={field.value || null}
@@ -66,7 +77,7 @@ function ChoiceChips({
               field.onChange(value ?? "");
               onChoose?.(value ?? "");
             }}
-            options={Object.entries(labels).map(([value, label]) => ({
+            options={values.map(([value, label]) => ({
               value,
               label,
               description: longs[value]

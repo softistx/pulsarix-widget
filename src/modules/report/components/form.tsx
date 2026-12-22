@@ -5,13 +5,16 @@ import {
   DialogTitle,
   FormGrid,
   Input,
+  SkeletonText,
 } from "@softistx/material/embed";
 import type { FormEventHandler, ReactNode, Ref } from "react";
 import type { Control } from "react-hook-form";
 import type { IntakeError } from "../../../core/api/api";
 import type { Messages } from "../../../core/messages";
 import { failureText } from "../model/failure-text";
+import type { ProjectForm } from "../model/form";
 import type { ReportValues } from "../model/validation";
+import { CustomFields } from "./custom-fields";
 import { FORM_ID, ReportFields } from "./fields";
 import { FormFooter, FormHeader } from "./form-frame";
 
@@ -60,7 +63,11 @@ function FailureAlert({
 
 export interface FormProps {
   messages: Messages;
+  /** The project is not read yet: a placeholder holds the form's place. */
+  loading: boolean;
   projectName: string | null;
+  /** The project's own form; null for the built-in one. */
+  projectForm: ProjectForm | null;
   control: Control<ReportValues>;
   onSubmit: FormEventHandler<HTMLFormElement>;
   onClose: () => void;
@@ -82,7 +89,9 @@ export interface FormProps {
 /** The report: one form, from the title to the attachments, then Cancel and Send on one line. */
 export function Form({
   messages,
+  loading,
   projectName,
+  projectForm,
   control,
   onSubmit,
   onClose,
@@ -107,26 +116,51 @@ export function Form({
     );
   return (
     <>
-      <FormHeader messages={messages} projectName={projectName} />
+      <FormHeader
+        messages={messages}
+        projectName={projectName}
+        title={projectForm?.title}
+        intro={projectForm?.intro}
+      />
       <DialogBody
         role="region"
-        aria-label={messages.title}
+        aria-label={projectForm?.title ?? messages.title}
         // Temporary, until @softistx/material#6676: the body keeps 4 px of vertical padding that adds to the dialog gap.
         className="scroll-pt-4 pb-0!"
+        aria-busy={loading || undefined}
       >
+        {/* About the built-in form's height, so the dialog does not jump. */}
+        {loading ? (
+          <div className="min-h-[460px]" data-testid="form-placeholder">
+            <SkeletonText lines={8} />
+          </div>
+        ) : null}
         <form
+          hidden={loading}
           id={FORM_ID}
           onSubmit={onSubmit}
           noValidate
-          className="relative grid"
+          className={loading ? undefined : "relative grid"}
         >
           <FormGrid columns={2}>
-            <ReportFields
-              messages={messages}
-              control={control}
-              anonymous={anonymous}
-            />
-            {attachments}
+            {loading ? null : projectForm ? (
+              <CustomFields
+                form={projectForm}
+                messages={messages}
+                control={control}
+                anonymous={anonymous}
+                attachments={attachments}
+              />
+            ) : (
+              <>
+                <ReportFields
+                  messages={messages}
+                  control={control}
+                  anonymous={anonymous}
+                />
+                {attachments}
+              </>
+            )}
           </FormGrid>
           <Honeypot inputRef={honeypot} />
           <FailureAlert
@@ -140,7 +174,7 @@ export function Form({
         messages={messages}
         onClose={onClose}
         submitting={submitting}
-        blocked={blocked}
+        blocked={blocked || loading}
         privacyUrl={privacyUrl}
         showPrivacy={anonymous}
       />

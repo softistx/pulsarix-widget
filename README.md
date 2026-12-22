@@ -357,6 +357,22 @@ and returns focus to the launcher (or to whatever opened it).
   never the query string or the fragment), the browser and the e-mail (if given) are sent with
   the report; the form says so.
 
+### A project's own form
+
+A project can publish its own form in pulsarix. The widget reads it with the project's name
+(`widgetForm`) and draws it: its title and intro, its groups and fields in order, fields limited
+to a request type, its choices and required marks, and its thank-you line. The browser checks the
+answers, and a refusal of the API shows under its field. A project with no form, or a failed read,
+keeps the built-in form below.
+
+A placeholder stands in the form's place while the project is read (Cancel and close still work).
+After two seconds without an answer the built-in form is drawn and stays for that opening: a late
+answer never replaces a form on screen.
+
+For now the widget has no number or date control, nor a select for a choice of more than four
+options: a form that needs one is replaced, as a whole, by the built-in form, and the report is
+sent without a form version.
+
 ## Identified reporters
 
 Give the widget the token your server signed for the signed-in user (see "Signing the identity on your server"; `data-identity`,
@@ -545,7 +561,7 @@ the report goes out.
   cannot be attached, the confirmation says "Your request was sent, but N of M files could not be
   attached" and `pulsarix:submit` lists that file with `uploaded: false`.
 - Off for one embed with `data-attachments="false"` (`attachments: false` in `init` / `mount`), and
-  off for a key when its project switches attachments off (`widgetConfig.attachments`); the
+  off for a key when its project switches attachments off (`widgetForm.attachments`); the
   screenshot pane goes with them.
 - The files go to the same origin as the report, so `connect-src` is unchanged. Thumbnails are
   drawn on canvases. The image previews of a request's thread are blob URLs, so the host's CSP needs
@@ -554,7 +570,7 @@ the report goes out.
   host's `Permissions-Policy` is needed only for its screen-share fallback.
 - The list's own labels (the "Attachments" name, "Remove") come from `@softistx/material/embed`
   and follow the widget's locale through `I18nProvider`, like every refusal and the confirmation.
-- An API that sends no `attachments` in `widgetConfig`, or a failed config read, shows no file
+- An API that sends no `attachments` in `widgetForm`, or a failed read, shows no file
   controls (the widget then behaves as v1).
 
 ## How it is isolated

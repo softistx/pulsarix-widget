@@ -130,12 +130,12 @@ beforeEach(() => {
       id: string;
       variables: { input?: { files?: Declared[] } };
     };
-    if (body.id === "widgetConfig" && configFails)
+    if (body.id === "widgetForm" && configFails)
       return new Response("{}", { status: 500 });
-    if (body.id === "widgetConfig")
+    if (body.id === "widgetForm")
       return json({
         data: {
-          widgetConfig: {
+          widgetForm: {
             projectName: "Acme",
             enabled: true,
             ...(configAttachments === undefined
@@ -193,7 +193,7 @@ function setup() {
 }
 
 async function send(user: ReturnType<typeof userEvent.setup>) {
-  await screen.findByRole("dialog");
+  await screen.findByRole("textbox", { name: /Summary/ });
   // Typed keystroke by keystroke is slow in happy-dom: a change event sets each value.
   fireEvent.change(screen.getByRole("textbox", { name: /Summary/ }), {
     target: { value: "Checkout" },
@@ -206,7 +206,7 @@ async function send(user: ReturnType<typeof userEvent.setup>) {
 
 const fileInput = () => document.querySelector('input[type="file"]');
 
-describe("a widgetConfig without `attachments` (an older API)", () => {
+describe("a widgetForm without `attachments` (an older API)", () => {
   test("hides the controls and declares no files", async () => {
     configAttachments = undefined;
     const { user } = setup();
@@ -218,7 +218,7 @@ describe("a widgetConfig without `attachments` (an older API)", () => {
   });
 });
 
-describe("a failed widgetConfig read", () => {
+describe("a failed widgetForm read", () => {
   test("shows no controls, and never flashes them", async () => {
     configFails = true;
     const { user } = setup();

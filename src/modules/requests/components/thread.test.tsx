@@ -128,7 +128,7 @@ function install() {
         { status: failWith.status },
       );
     switch (body.id) {
-      case "widgetConfig":
+      case "widgetForm":
         return ok({ projectName: "Shop", attachments: true });
       case "myRequests":
         return ok({

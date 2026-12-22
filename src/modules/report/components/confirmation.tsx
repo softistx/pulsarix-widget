@@ -25,12 +25,15 @@ export function Confirmation({
   messages,
   tracking,
   uploads,
+  thanks,
   doneRef,
   onRequests,
 }: {
   messages: Messages;
   tracking: boolean;
   uploads: UploadOutcome[];
+  /** A project form's own thank-you line. */
+  thanks?: string | null;
   doneRef: Ref<HTMLDivElement>;
   onRequests?: () => void;
 }) {
@@ -44,7 +47,7 @@ export function Confirmation({
           {inlineGlyph("xmark")}
         </DialogClose>
         <DialogTitle>{messages.done.title}</DialogTitle>
-        <DialogDescription>{messages.done.body}</DialogDescription>
+        <DialogDescription>{thanks || messages.done.body}</DialogDescription>
       </DialogHeader>
       <DialogBody>
         {/* Not a form: no footer. The main action leads the body, full width in a narrow

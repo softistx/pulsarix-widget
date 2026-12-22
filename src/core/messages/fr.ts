@@ -124,6 +124,11 @@ export const FR: Messages = {
     descriptionTooLong:
       "La description est trop longue (10 000 caractères au plus).",
     emailInvalid: "Saisissez une adresse e-mail valide, ou laissez vide.",
+    required: "Ce champ est obligatoire.",
+    textTooLong: "Cette réponse est trop longue (2 000 caractères au plus).",
+    notNumber: "Saisissez un nombre.",
+    badDate: "Saisissez une date valide.",
+    filesRequired: "Joignez un fichier pour envoyer la demande.",
   },
   failure: {
     summary: "Votre demande n'a pas été envoyée",

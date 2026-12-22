@@ -17,7 +17,9 @@
  *              named "slow…" is answered after 6 s, to see the progress)
  *   GET /__puts  what the stub received: [{ slot, name, bytes, type }]
  */
+
 import { join } from "node:path";
+import { DETAILED_BUG } from "../fixtures/detailed-bug-form";
 import { apiMessage } from "./fixture-messages";
 import { createRequestsStub } from "./fixture-requests";
 
@@ -141,6 +143,7 @@ export function serveFixture(port = 0) {
             filter?: string;
             first?: number;
             after?: string;
+            publicKey?: string;
             input?: {
               email?: string;
               title?: string;
@@ -160,14 +163,18 @@ export function serveFixture(port = 0) {
           request.headers.get("accept-language"),
         );
         if (answered) return answered;
-        if (body.id === "widgetConfig")
+        if (body.id === "widgetForm")
           return Response.json({
             data: {
-              widgetConfig: {
+              widgetForm: {
                 projectName: "Acme Store",
                 locale: "en",
                 enabled: true,
                 attachments: true,
+                // A key that says "form" gets a project form, for the captures.
+                form: body.variables?.publicKey?.includes("form")
+                  ? DETAILED_BUG
+                  : null,
               },
             },
           });
