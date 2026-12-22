@@ -202,3 +202,62 @@ describe("a project form", () => {
     expect(inputs[0]).not.toHaveProperty("answers");
   });
 });
+
+describe("while the project is being read", () => {
+  /** Holds the `widgetForm` answer back until the returned function is called. */
+  function held() {
+    const answered = globalThis.fetch;
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    globalThis.fetch = mock(async (url: string, init?: RequestInit) => {
+      if (String(init?.body).includes('"widgetForm"')) await gate;
+      return answered(url, init);
+    }) as unknown as typeof fetch;
+    return () => release();
+  }
+  const placeholder = () => screen.queryByTestId("form-placeholder");
+  const title = () => screen.queryByRole("textbox", { name: /Summary/ });
+  const busy = () =>
+    screen.getByRole("dialog").querySelector("[aria-busy=true]");
+
+  test("a slow answer shows a placeholder, then the project form", async () => {
+    const release = held();
+    setup();
+    await screen.findByRole("dialog");
+    expect(placeholder()).toBeTruthy();
+    expect(busy()).toBeTruthy();
+    expect(title()).toBeNull();
+    expect(screen.getByRole("button", { name: m.cancel })).toBeTruthy();
+    expect(screen.getByRole("button", { name: m.close })).toBeTruthy();
+    release();
+    await screen.findByRole("dialog", { name: "Report a bug" });
+    expect(placeholder()).toBeNull();
+    expect(title()).toBeTruthy();
+  });
+
+  test("a failed read gives the built-in form", async () => {
+    globalThis.fetch = mock(async () =>
+      json(500, {}),
+    ) as unknown as typeof fetch;
+    setup();
+    expect(
+      await screen.findByRole("textbox", { name: /Summary/ }),
+    ).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: m.title })).toBeTruthy();
+    expect(placeholder()).toBeNull();
+  });
+
+  test("no answer in time gives the built-in form, which a late one does not replace", async () => {
+    const release = held();
+    const user = setup();
+    await screen.findByRole("textbox", { name: /Summary/ }, { timeout: 4000 });
+    await user.type(box(/Summary/), "Crash");
+    release();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.getByRole("dialog", { name: m.title })).toBeTruthy();
+    expect((box(/Summary/) as HTMLInputElement).value).toBe("Crash");
+    expect(screen.queryByText("Acme")).toBeNull();
+  }, 10_000);
+});

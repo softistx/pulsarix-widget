@@ -365,6 +365,10 @@ to a request type, its choices and required marks, and its thank-you line. The b
 answers, and a refusal of the API shows under its field. A project with no form, or a failed read,
 keeps the built-in form below.
 
+A placeholder stands in the form's place while the project is read (Cancel and close still work).
+After two seconds without an answer the built-in form is drawn and stays for that opening: a late
+answer never replaces a form on screen.
+
 For now the widget has no number or date control, nor a select for a choice of more than four
 options: a form that needs one is replaced, as a whole, by the built-in form, and the report is
 sent without a form version.

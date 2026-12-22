@@ -5,6 +5,7 @@ import {
   DialogTitle,
   FormGrid,
   Input,
+  SkeletonText,
 } from "@softistx/material/embed";
 import type { FormEventHandler, ReactNode, Ref } from "react";
 import type { Control } from "react-hook-form";
@@ -62,6 +63,8 @@ function FailureAlert({
 
 export interface FormProps {
   messages: Messages;
+  /** The project is not read yet: a placeholder holds the form's place. */
+  loading: boolean;
   projectName: string | null;
   /** The project's own form; null for the built-in one. */
   projectForm: ProjectForm | null;
@@ -86,6 +89,7 @@ export interface FormProps {
 /** The report: one form, from the title to the attachments, then Cancel and Send on one line. */
 export function Form({
   messages,
+  loading,
   projectName,
   projectForm,
   control,
@@ -123,15 +127,23 @@ export function Form({
         aria-label={projectForm?.title ?? messages.title}
         // Temporary, until @softistx/material#6676: the body keeps 4 px of vertical padding that adds to the dialog gap.
         className="scroll-pt-4 pb-0!"
+        aria-busy={loading || undefined}
       >
+        {/* About the built-in form's height, so the dialog does not jump. */}
+        {loading ? (
+          <div className="min-h-[460px]" data-testid="form-placeholder">
+            <SkeletonText lines={8} />
+          </div>
+        ) : null}
         <form
+          hidden={loading}
           id={FORM_ID}
           onSubmit={onSubmit}
           noValidate
-          className="relative grid"
+          className={loading ? undefined : "relative grid"}
         >
           <FormGrid columns={2}>
-            {projectForm ? (
+            {loading ? null : projectForm ? (
               <CustomFields
                 form={projectForm}
                 messages={messages}
@@ -162,7 +174,7 @@ export function Form({
         messages={messages}
         onClose={onClose}
         submitting={submitting}
-        blocked={blocked}
+        blocked={blocked || loading}
         privacyUrl={privacyUrl}
         showPrivacy={anonymous}
       />

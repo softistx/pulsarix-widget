@@ -84,6 +84,10 @@ afterEach(() => {
   globalThis.fetch = realFetch;
 });
 
+/** The form is drawn once the key's config is read. */
+const formShown = () =>
+  screen.findByRole("textbox", { name: /Summary|Résumé/ });
+
 function setup(
   options: {
     locale?: Locale;
@@ -153,6 +157,7 @@ const send = (user: ReturnType<typeof userEvent.setup>) =>
 describe("the report form", () => {
   test("opens as a labelled dialog with its three fields", async () => {
     setup();
+    await formShown();
     const dialog = await screen.findByRole("dialog", { name: m.title });
     expect(dialog).toBeTruthy();
     expect(screen.getByRole("textbox", { name: /Summary/ })).toBeTruthy();
@@ -163,6 +168,7 @@ describe("the report form", () => {
 
   test("submits the persisted operation, with the page, the locale and the honeypot", async () => {
     const { user, onSubmitted } = setup();
+    await formShown();
     await fill(user, {
       title: "  Checkout fails ",
       description: "Pay button does nothing",
@@ -191,6 +197,7 @@ describe("the report form", () => {
   test("an e-mail is sent, and the confirmation says a link was mailed", async () => {
     handler = () => ok(true);
     const { user } = setup();
+    await formShown();
     await fill(user, {
       title: "Crash",
       description: "On save",
@@ -203,6 +210,7 @@ describe("the report form", () => {
 
   test("type and gravité are chips with a one-line accessible description, sent when chosen", async () => {
     const { user } = setup();
+    await formShown();
     await fill(user, { title: "Crash", description: "On save" });
     const bug = screen.getByRole("radio", { name: /Problem/ });
     expect(bug.getAttribute("aria-describedby")).not.toBeNull();
@@ -223,6 +231,7 @@ describe("the report form", () => {
 
   test("the impact row is hidden by default, shown for a bug, and cleared and hidden again for a question", async () => {
     const { user } = setup();
+    await formShown();
     expect(screen.queryByRole("radio", { name: /Blocking/ })).toBeNull();
     await user.click(screen.getByRole("radio", { name: /Problem/ }));
     await user.click(screen.getByRole("radio", { name: /Blocking/ }));
@@ -243,6 +252,7 @@ describe("the report form", () => {
 
   test("the impact is never sent without the bug type", async () => {
     const { user } = setup();
+    await formShown();
     await fill(user, { title: "Crash", description: "On save" });
     await user.click(screen.getByRole("radio", { name: /Problem/ }));
     await user.click(screen.getByRole("radio", { name: /Blocking/ }));
@@ -258,6 +268,7 @@ describe("the report form", () => {
 
   test("type and gravité each span the full row of the form grid", async () => {
     const { user } = setup();
+    await formShown();
     await user.click(screen.getByRole("radio", { name: /Problem/ }));
     for (const name of [/Problem/, /Blocking/]) {
       const cell = screen.getByRole("radio", { name }).closest("[data-span]");
@@ -268,6 +279,7 @@ describe("the report form", () => {
   test("Send is the retry: no second button, the same draft goes out again, and the confirmation narrows the dialog", async () => {
     handler = () => refusal(503, "intake.errors.unavailable", {}, "busy");
     const { user } = setup();
+    await formShown();
     await fill(user, { title: "Crash", description: "On save" });
     await send(user);
     await screen.findByText("busy");
@@ -290,6 +302,7 @@ describe("the report form", () => {
 
   test("the confirmation offers My requests to an identified reporter, and it opens that view", async () => {
     const { user } = setup({ identity: "tok" });
+    await formShown();
     await fill(user, { title: "Crash", description: "On save" });
     await send(user);
     await screen.findByText(m.done.noTracking);
@@ -301,6 +314,7 @@ describe("the report form", () => {
 
   test("the confirmation of an anonymous reporter has no My requests button", async () => {
     const { user } = setup();
+    await formShown();
     await fill(user, { title: "Crash", description: "On save" });
     await send(user);
     await screen.findByText(m.done.noTracking);
@@ -322,6 +336,7 @@ describe("the report form", () => {
         "Wait 4 minutes.",
       );
     const { user } = setup();
+    await formShown();
     await fill(user, { title: "Crash", description: "On save" });
     await send(user);
     await screen.findByText("Wait 4 minutes.");
@@ -333,6 +348,7 @@ describe("the report form", () => {
 
   test("one compact grid, no section headings: title and e-mail pair, the type comes before the description, files last", async () => {
     setup();
+    await formShown();
     const title = await screen.findByRole("textbox", { name: /Summary/ });
     expect(screen.queryAllByRole("heading", { level: 3 })).toHaveLength(0);
     const email = screen.getByRole("textbox", { name: /e-mail/i });
@@ -357,6 +373,7 @@ describe("the report form", () => {
 
   test("the description's label and hint follow the chosen type", async () => {
     const { user } = setup();
+    await formShown();
     await screen.findByRole("textbox", { name: /Description/ });
     for (const [type, label, hint] of [
       ["bug", /Description/, m.fields.description.bug.hint],
@@ -381,6 +398,7 @@ describe("the report form", () => {
 
   test("a report with no description is sent with an empty one", async () => {
     const { user } = setup();
+    await formShown();
     await fill(user, { title: "Only a title" });
     await send(user);
     await screen.findByText(m.done.body, {
@@ -392,6 +410,7 @@ describe("the report form", () => {
 
   test("empty required fields and a bad e-mail show their errors and send nothing", async () => {
     const { user, onError } = setup();
+    await formShown();
     await fill(user, { email: "not-an-email" });
     await send(user);
     await screen.findByText(m.errors.titleRequired);
@@ -409,6 +428,7 @@ describe("the report form", () => {
     handler = () =>
       refusal(503, "intake.errors.unavailable", {}, "API: busy, retry.");
     const { user, onError } = setup();
+    await formShown();
     await fill(user, { title: "Crash", description: "On save" });
     await send(user);
     const alert = await screen.findByText("API: busy, retry.");
@@ -430,6 +450,7 @@ describe("the report form", () => {
     handler = () =>
       refusal(404, "intake.errors.unknown-key", {}, "API: unknown key.");
     const { user, onError } = setup();
+    await formShown();
     await fill(user, { title: "Crash", description: "On save" });
     await send(user);
     await screen.findByText("API: unknown key.");
@@ -446,6 +467,7 @@ describe("the report form", () => {
       throw new TypeError("Failed to fetch");
     }) as unknown as typeof fetch;
     const { user, onError } = setup();
+    await formShown();
     await fill(user, { title: "Crash", description: "On save" });
     await send(user);
     await screen.findByText(m.failure.network);
@@ -458,6 +480,7 @@ describe("the report form", () => {
     handler = () =>
       refusal(403, "intake.errors.origin-not-allowed", {}, "API: not allowed.");
     const { user } = setup();
+    await formShown();
     await fill(user, { title: "Crash", description: "On save" });
     await send(user);
     await screen.findByText("API: not allowed.");
@@ -466,6 +489,7 @@ describe("the report form", () => {
   test("a 403 with no intake code is worded locally as a config failure", async () => {
     handler = () => refusal(403, "http-403", {}, "Forbidden");
     const { user } = setup();
+    await formShown();
     await fill(user, { title: "Crash", description: "On save" });
     await send(user);
     await screen.findByText(m.failure.config);
@@ -478,6 +502,7 @@ describe("the report form", () => {
     test("is sent without its query and fragment", async () => {
       window.history.pushState({}, "", "/cart?token=secret&x=1#access=abc");
       const { user } = setup();
+      await formShown();
       await fill(user, { title: "Crash", description: "On save" });
       await send(user);
       await screen.findByRole("status");
@@ -493,6 +518,7 @@ describe("the report form", () => {
       });
       try {
         const { user } = setup();
+        await formShown();
         await fill(user, { title: "Crash", description: "On save" });
         await send(user);
         await screen.findByRole("status");
@@ -512,6 +538,7 @@ describe("the report form", () => {
         "Too many requests. Try again in 10 minutes.",
       );
     const { user } = setup();
+    await formShown();
     await fill(user, { title: "Crash", description: "On save" });
     await send(user);
     await screen.findByText("Too many requests. Try again in 10 minutes.");
@@ -521,6 +548,7 @@ describe("the report form", () => {
     handler = () =>
       json(429, { errors: [{ extensions: { code: "http-429", minutes: 3 } }] });
     const { user } = setup();
+    await formShown();
     await fill(user, { title: "Crash", description: "On save" });
     await send(user);
     await screen.findByText(m.failure.rateLimited(3));
@@ -541,6 +569,7 @@ describe("the report form", () => {
     }) as unknown as typeof setTimeout;
     try {
       const { user } = setup();
+      await formShown();
       await fill(user, { title: "Crash", description: "On save" });
       await send(user);
       await screen.findByText(m.failure.rateLimited(1));
@@ -565,6 +594,7 @@ describe("the report form", () => {
       throw new TypeError("Failed to fetch");
     }) as unknown as typeof fetch;
     const { user, onError } = setup();
+    await formShown();
     await fill(user, { title: "Crash", description: "On save" });
     await send(user);
     await screen.findByText(m.failure.network);
@@ -573,6 +603,7 @@ describe("the report form", () => {
 
   test("a missing project key is a configuration error and nothing is sent", async () => {
     const { user, onError } = setup({ projectKey: null });
+    await formShown();
     await fill(user, { title: "Crash", description: "On save" });
     await send(user);
     await screen.findByText(m.failure.config);
@@ -583,6 +614,7 @@ describe("the report form", () => {
   test("the French locale translates the form, the errors and the request", async () => {
     const fr = MESSAGES.fr;
     const { user } = setup({ locale: "fr" });
+    await formShown();
     await screen.findByRole("dialog", { name: fr.title });
     await user.click(screen.getByRole("button", { name: fr.submit }));
     await screen.findByText(fr.errors.titleRequired);
@@ -601,6 +633,7 @@ describe("the report form", () => {
     "the dialog's language is %s",
     async (locale) => {
       setup({ locale });
+      await formShown();
       const dialog = await screen.findByRole("dialog");
       expect(dialog.closest("[lang]")?.getAttribute("lang")).toBe(locale);
     },
@@ -608,6 +641,7 @@ describe("the report form", () => {
 
   test("the confirmation closes the dialog", async () => {
     const { user, onOpenChange } = setup();
+    await formShown();
     await fill(user, { title: "Crash", description: "On save" });
     await send(user);
     await screen.findByText(m.done.noTracking);
@@ -617,6 +651,7 @@ describe("the report form", () => {
 
   test("Escape closes the dialog", async () => {
     const { user, onOpenChange } = setup();
+    await formShown();
     await screen.findByRole("dialog");
     await user.keyboard("{Escape}");
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
@@ -624,6 +659,7 @@ describe("the report form", () => {
 
   test("the honeypot is hidden from people and from the accessibility tree", async () => {
     setup();
+    await formShown();
     await screen.findByRole("dialog");
     const trap = document.querySelector<HTMLInputElement>(
       "input[name=url_confirm]",
@@ -635,6 +671,7 @@ describe("the report form", () => {
   test("the API's minimum fill time is 3 s, and a quick submit waits it out", async () => {
     expect(MIN_FILL_MS).toBe(3000);
     const { user } = setup({ minFillMs: 200 });
+    await formShown();
     await fill(user, { title: "Crash", description: "On save" });
     await send(user);
     await screen.findByText(m.done.noTracking);
@@ -644,6 +681,7 @@ describe("the report form", () => {
 
   test("closing during the wait sends nothing", async () => {
     const { user, onOpenChange } = setup({ minFillMs: 600 });
+    await formShown();
     await fill(user, { title: "Crash", description: "On save" });
     await send(user);
     await user.keyboard("{Escape}");
@@ -658,6 +696,7 @@ describe("the report form", () => {
       return ok(false);
     }) as unknown as typeof fetch;
     const { user } = setup();
+    await formShown();
     await fill(user, { title: "Crash", description: "On save" });
     await send(user);
     await screen.findByText(m.done.noTracking);
@@ -672,6 +711,7 @@ describe("the report form", () => {
     handler = () =>
       refusal(503, "intake.errors.unavailable", {}, "API: busy, retry.");
     const { user } = setup();
+    await formShown();
     await fill(user, { title: "Crash", description: "On save" });
     await send(user);
     const alert = await screen.findByRole("alert");
@@ -680,6 +720,7 @@ describe("the report form", () => {
 
   test("a stricter e-mail than a@b.c is refused before sending", async () => {
     const { user } = setup();
+    await formShown();
     await fill(user, {
       title: "Crash",
       description: "On save",
@@ -694,6 +735,7 @@ describe("the report form", () => {
 describe("the split dialog", () => {
   test("names the project from widgetForm, with the key, above the form", async () => {
     setup();
+    await formShown();
     await screen.findByText("Acme Store");
     expect(screen.getByText(m.introFor("Acme Store"))).toBeTruthy();
     expect(configCalls).toHaveLength(1);
@@ -703,6 +745,7 @@ describe("the split dialog", () => {
   test("shows the plain intro when the project is unknown", async () => {
     projectName = null;
     setup();
+    await formShown();
     await screen.findByRole("dialog");
     await waitFor(() => expect(configCalls).toHaveLength(1));
     expect(screen.getByText(m.intro)).toBeTruthy();
@@ -711,6 +754,7 @@ describe("the split dialog", () => {
 
   test("is one unbroken form with the attachments inside it, and no split layout", async () => {
     setup();
+    await formShown();
     const dialog = await screen.findByRole("dialog");
     await screen.findByRole("group", { name: m.files.label });
     expect(dialog.getAttribute("data-layout")).not.toBe("split");
@@ -727,6 +771,7 @@ describe("the split dialog", () => {
 
   test("the buttons are Cancel and Send", async () => {
     setup();
+    await formShown();
     await screen.findByRole("dialog");
     expect(screen.getByRole("button", { name: m.cancel })).toBeTruthy();
     expect(screen.getByRole("button", { name: m.submit })).toBeTruthy();
@@ -734,6 +779,7 @@ describe("the split dialog", () => {
 
   test("sends no widgetForm read without a key", async () => {
     setup({ projectKey: null });
+    await formShown();
     await screen.findByRole("dialog");
     expect(configCalls).toHaveLength(0);
   });
@@ -746,6 +792,7 @@ describe("the split dialog", () => {
       return ok(false);
     }) as unknown as typeof fetch;
     setup();
+    await formShown();
     await screen.findByText(m.intro);
     expect(screen.queryByTestId("project-name")).toBeNull();
     globalThis.fetch = real;
@@ -755,12 +802,14 @@ describe("the split dialog", () => {
 describe("the form's chips and caption", () => {
   test("the privacy caption shows for an anonymous reporter only", async () => {
     setup();
+    await formShown();
     await screen.findByRole("dialog");
     expect(
       screen.queryByText(new RegExp(m.privacy.slice(0, 20))),
     ).not.toBeNull();
     cleanup();
     setup({ identity: "fixture.token" });
+    await formShown();
     await screen.findByRole("dialog");
     expect(screen.queryByText(new RegExp(m.privacy.slice(0, 20)))).toBeNull();
   });
@@ -772,6 +821,7 @@ describe("the form's chips and caption", () => {
     "both chip rows hold a glyph (the chosen one its check) %s an icon base",
     async (_, apiBase) => {
       const { user } = setup({ apiBase });
+      await formShown();
       await screen.findByRole("dialog");
       await user.click(screen.getByRole("radio", { name: /Problem/ }));
       const keys = [
@@ -795,6 +845,7 @@ describe("the form's chips and caption", () => {
 
   test("the chips carry their tone", async () => {
     const { user } = setup();
+    await formShown();
     await screen.findByRole("dialog");
     await user.click(screen.getByRole("radio", { name: /Problem/ }));
     const tone = (name: RegExp) =>
@@ -809,6 +860,7 @@ describe("the form's chips and caption", () => {
 
   test("the close X is drawn inline and named", async () => {
     setup({ apiBase: null });
+    await formShown();
     const close = await screen.findByRole("button", { name: m.close });
     expect(close.querySelector('svg[data-glyph="xmark"]')).not.toBeNull();
   });

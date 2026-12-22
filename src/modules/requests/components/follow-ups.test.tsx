@@ -45,6 +45,8 @@ const base: AppProps = {
   onError: () => {},
 };
 
+/** The form is drawn once the key's config is read. */
+const formShown = () => screen.findByRole("textbox", { name: /Summary/ });
 const titleBox = () =>
   screen.getByRole("textbox", { name: /Summary/ }) as HTMLInputElement;
 const descriptionBox = () =>
@@ -56,13 +58,13 @@ describe("the draft", () => {
   test("survives closing the dialog and comes back at the next opening", async () => {
     const user = userEvent.setup();
     const view = render(<App {...base} />);
-    await screen.findByRole("dialog");
+    await formShown();
     await user.type(titleBox(), "Checkout fails");
     await user.type(descriptionBox(), "Pay does nothing");
     view.rerender(<App {...base} open={false} />);
     expect(screen.queryByRole("dialog")).toBeNull();
     view.rerender(<App {...base} open />);
-    await screen.findByRole("dialog");
+    await formShown();
     expect(titleBox().value).toBe("Checkout fails");
     expect(descriptionBox().value).toBe("Pay does nothing");
   });
@@ -70,14 +72,14 @@ describe("the draft", () => {
   test("is cleared once the report is sent", async () => {
     const user = userEvent.setup();
     const view = render(<App {...base} />);
-    await screen.findByRole("dialog");
+    await formShown();
     await user.type(titleBox(), "Crash");
     await user.type(descriptionBox(), "On save");
     await user.click(screen.getByRole("button", { name: m.submit }));
     await screen.findByText(m.done.noTracking);
     view.rerender(<App {...base} open={false} />);
     view.rerender(<App {...base} open />);
-    await screen.findByRole("dialog");
+    await formShown();
     expect(titleBox().value).toBe("");
     expect(descriptionBox().value).toBe("");
   });
@@ -92,7 +94,7 @@ describe("prefill, metadata and the privacy link", () => {
         prefill={{ email: "ada@example.com", title: "From the cart" }}
       />,
     );
-    await screen.findByRole("dialog");
+    await formShown();
     expect(emailBox().value).toBe("ada@example.com");
     expect(titleBox().value).toBe("From the cart");
     await user.type(descriptionBox(), "Pay does nothing");
@@ -107,7 +109,7 @@ describe("prefill, metadata and the privacy link", () => {
   test("metadata goes with the report as key and value entries", async () => {
     const user = userEvent.setup();
     render(<App {...base} metadata={[{ key: "plan", value: "pro" }]} />);
-    await screen.findByRole("dialog");
+    await formShown();
     await user.type(titleBox(), "Crash");
     await user.type(descriptionBox(), "On save");
     await user.click(screen.getByRole("button", { name: m.submit }));
@@ -118,7 +120,7 @@ describe("prefill, metadata and the privacy link", () => {
   test("no metadata key is sent when there is none", async () => {
     const user = userEvent.setup();
     render(<App {...base} />);
-    await screen.findByRole("dialog");
+    await formShown();
     await user.type(titleBox(), "Crash");
     await user.type(descriptionBox(), "On save");
     await user.click(screen.getByRole("button", { name: m.submit }));
@@ -128,7 +130,7 @@ describe("prefill, metadata and the privacy link", () => {
 
   test("the privacy line links the integrator's page, safely", async () => {
     render(<App {...base} privacyUrl="https://acme.test/privacy" />);
-    await screen.findByRole("dialog");
+    await formShown();
     const link = screen.getByRole("link", { name: m.privacyLink });
     expect(link.getAttribute("href")).toBe("https://acme.test/privacy");
     expect(link.getAttribute("rel")).toContain("noopener");
@@ -137,7 +139,7 @@ describe("prefill, metadata and the privacy link", () => {
 
   test("without a privacy URL there is no link", async () => {
     render(<App {...base} />);
-    await screen.findByRole("dialog");
+    await formShown();
     expect(screen.queryByRole("link", { name: m.privacyLink })).toBeNull();
   });
 });

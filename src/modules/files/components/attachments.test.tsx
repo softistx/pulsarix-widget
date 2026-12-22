@@ -152,6 +152,10 @@ afterEach(() => {
   globalThis.XMLHttpRequest = realXhr;
 });
 
+/** The form is drawn once the key's config is read. */
+const formShown = () =>
+  screen.findByRole("textbox", { name: /Summary|Résumé/ });
+
 function setup(options: { locale?: Locale; attachments?: boolean } = {}) {
   const locale = options.locale ?? "en";
   const onSubmitted = mock((_: unknown) => {});
@@ -186,7 +190,7 @@ async function fillAndSend(
   locale: Locale = "en",
 ) {
   const m = MESSAGES[locale];
-  await screen.findByRole("dialog");
+  await formShown();
   await user.type(
     screen.getByRole("textbox", { name: /Summary|Résumé/ }),
     "Checkout fails",
@@ -275,6 +279,7 @@ describe("attached files", () => {
 
   test("a report with no file sends no files and no PUT", async () => {
     const { user, onSubmitted } = setup();
+    await formShown();
     await fillAndSend(user);
     await screen.findByText(en.done.noTracking);
     expect(declared).toEqual([]);
@@ -417,6 +422,7 @@ describe("partial failure and the one retry", () => {
 describe("the controls can be off", () => {
   test("data-attachments=false: no files section, no screenshot pane, no files sent", async () => {
     const { user } = setup({ attachments: false });
+    await formShown();
     await screen.findByRole("dialog");
     expect(input()).toBeNull();
     expect(screen.queryByText(en.files.label)).toBeNull();
@@ -434,6 +440,7 @@ describe("the controls can be off", () => {
   test("the key's own switch (widgetForm.attachments=false) hides them too", async () => {
     configAttachments = false;
     setup();
+    await formShown();
     await waitFor(() => expect(screen.queryByText(en.files.label)).toBeNull());
     expect(
       screen.queryByRole("button", { name: en.screenshot.attach }),
@@ -449,6 +456,7 @@ describe("French", () => {
     const fr = MESSAGES.fr;
     answer = () => ({ status: 413, code: "intake.errors.file-too-large" });
     const { user } = setup({ locale: "fr" });
+    await formShown();
     await screen.findByRole("dialog");
     await waitFor(() =>
       expect(screen.getByRole("group", { name: fr.files.label })).toBeTruthy(),

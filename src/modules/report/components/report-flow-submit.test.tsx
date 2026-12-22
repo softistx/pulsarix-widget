@@ -193,7 +193,7 @@ function setup() {
 }
 
 async function send(user: ReturnType<typeof userEvent.setup>) {
-  await screen.findByRole("dialog");
+  await screen.findByRole("textbox", { name: /Summary/ });
   // Typed keystroke by keystroke is slow in happy-dom: a change event sets each value.
   fireEvent.change(screen.getByRole("textbox", { name: /Summary/ }), {
     target: { value: "Checkout" },

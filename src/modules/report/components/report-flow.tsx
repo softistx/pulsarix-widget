@@ -60,7 +60,7 @@ export function ReportFlow({
     return () => controller.abort();
   }, []);
   const [failure, setFailure] = useState<IntakeError | null>(null);
-  const { projectName, controls, form } = useProject({
+  const { loading, projectName, controls, form } = useProject({
     apiBase,
     projectKey,
     locale,
@@ -170,6 +170,7 @@ export function ReportFlow({
   return (
     <Form
       messages={messages}
+      loading={loading}
       projectName={projectName}
       projectForm={form}
       control={control}
