@@ -74,7 +74,8 @@ describe("PulsarixWidget", () => {
 
   test("a prop change calls the setters and does not remount", async () => {
     const t = setup();
-    await waitFor(() => expect(widgets().length).toBe(1), SLOW);
+    await waitFor(() => expect(t.handle()).not.toBeNull(), SLOW);
+    expect(widgets().length).toBe(1);
     const first = t.handle() as WidgetHandle;
     const setTheme = mock(first.element.setTheme.bind(first.element));
     const setLocale = mock(first.element.setLocale.bind(first.element));
@@ -116,7 +117,8 @@ describe("PulsarixWidget", () => {
 
   test("a launcherVisible change hides and shows the launcher", async () => {
     const t = setup();
-    await waitFor(() => expect(widgets().length).toBe(1), SLOW);
+    await waitFor(() => expect(t.handle()).not.toBeNull(), SLOW);
+    expect(widgets().length).toBe(1);
     const h = t.handle() as WidgetHandle;
     const spy = mock(h.element.setLauncherVisible.bind(h.element));
     h.element.setLauncherVisible = spy;
@@ -128,7 +130,8 @@ describe("PulsarixWidget", () => {
 
   test("a project key change remounts", async () => {
     const t = setup();
-    await waitFor(() => expect(widgets().length).toBe(1), SLOW);
+    await waitFor(() => expect(t.handle()).not.toBeNull(), SLOW);
+    expect(widgets().length).toBe(1);
     const first = t.handle() as WidgetHandle;
     act(() => t.rerender({ ...base, projectKey: "pk_test_2" }));
     await waitFor(() => expect(t.handle()).not.toBe(first), SLOW);
@@ -140,7 +143,8 @@ describe("PulsarixWidget", () => {
 
   test("an API base change remounts", async () => {
     const t = setup();
-    await waitFor(() => expect(widgets().length).toBe(1), SLOW);
+    await waitFor(() => expect(t.handle()).not.toBeNull(), SLOW);
+    expect(widgets().length).toBe(1);
     const first = t.handle() as WidgetHandle;
     act(() => t.rerender({ ...base, apiBase: "https://other.test" }));
     await waitFor(() => expect(t.handle()).not.toBe(first), SLOW);
