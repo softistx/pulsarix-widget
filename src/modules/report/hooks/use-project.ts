@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Locale } from "../../../config";
+import type { HostFields, Locale } from "../../../config";
 import { fetchWidgetForm, type WidgetProject } from "../api";
 import { usableForm } from "../model/controls";
 import type { ProjectForm } from "../model/form";
+import { type HostValues, resolveHost } from "../model/host-values";
 
 /** How long the form waits for the config before it settles on the built-in one. */
 export const PROJECT_WAIT_MS = 2000;
@@ -26,6 +27,7 @@ export function useProject({
   locale,
   project,
   attachments,
+  fields,
   onProject,
 }: {
   apiBase: string | null;
@@ -33,12 +35,14 @@ export function useProject({
   locale: Locale;
   project?: WidgetProject | null;
   attachments: boolean;
+  fields?: HostFields;
   onProject?: (project: WidgetProject | null) => void;
 }): {
   loading: boolean;
   projectName: string | null;
   controls: boolean;
   form: ProjectForm | null;
+  host: HostValues;
 } {
   const [config, setConfig] = useState<WidgetProject | null>(project ?? null);
   const settled = useRef(!!project);
@@ -74,12 +78,22 @@ export function useProject({
     };
   }, [apiBase, projectKey, locale, onProject]);
   const controls = attachments && (config?.attachments ?? false);
-  const form = useMemo(() => usableForm(config?.form ?? null), [config]);
+  // The element reads its attributes on each render: equal values must stay one object.
+  const given = JSON.stringify(fields ?? {});
+  const host = useMemo(
+    () => resolveHost(config?.form ?? null, JSON.parse(given) as HostFields),
+    [config, given],
+  );
+  const form = useMemo(
+    () => usableForm(config?.form ?? null, host),
+    [config, host],
+  );
   const loading = !!projectKey && !!apiBase && !config;
   return {
     loading,
     projectName: config?.projectName ?? null,
     controls,
     form,
+    host,
   };
 }

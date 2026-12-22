@@ -1,4 +1,5 @@
 import type {
+  HostFields,
   LauncherMode,
   LauncherPlacement,
   Locale,
@@ -33,6 +34,8 @@ export interface AppProps {
   prefill?: { email: string; title: string };
   /** Flat strings stored with each report. */
   metadata?: MetadataEntry[];
+  /** The host's values of the project form's fields, by host key. */
+  fields?: HostFields;
   /** The integrator's privacy page, linked in the privacy line. */
   privacyUrl?: string | null;
   /** The host's signed identity token; with it the edge tab opens a menu: make a new request, or My requests (one view each, no tabs). */

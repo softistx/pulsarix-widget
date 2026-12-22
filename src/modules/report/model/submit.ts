@@ -5,7 +5,7 @@ import { screenshotName } from "../../files/model/rules";
 import { submitReport } from "../api";
 import type { UploadOutcome } from "../components/confirmation";
 import { type FieldName, placeRefusals } from "./answers";
-import { type ProjectForm, shownFields } from "./form";
+import { type ProjectForm, sentFields, shownFields } from "./form";
 import {
   buildInput,
   capturePagesOf,
@@ -66,13 +66,14 @@ export async function runSubmit(
   const wait = ctx.minFillMs - (Date.now() - ctx.openedAt);
   if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
   if (signal.aborted) return;
-  const fields = ctx.form
-    ? shownFields(ctx.form, {
-        type: values.type,
-        anonymous: !ctx.identity,
-        attachments: ctx.controls,
-      })
-    : null;
+  const context = {
+    type: values.type,
+    anonymous: !ctx.identity,
+    attachments: ctx.controls,
+    supplied: values.host,
+  };
+  const fields = ctx.form ? sentFields(ctx.form, context) : null;
+  const drawn = ctx.form ? shownFields(ctx.form, context) : [];
   const files = fields?.find((field) => field.source === "attachments");
   if (files?.required && ctx.ready.length === 0)
     return ctx.setFailure(
@@ -140,17 +141,24 @@ export async function runSubmit(
     if (!(error instanceof IntakeError))
       return fail(new IntakeError("unknown", "unknown"));
     if (!fields || !error.fields.length) return fail(error);
-    const { placed, rest } = placeRefusals(
+    const { placed, rest, supplied } = placeRefusals(
       error.fields,
-      fields,
+      drawn,
       input.answers ?? [],
+      fields.filter((field) => !drawn.some((one) => one.id === field.id)),
     );
     for (const { name, message } of placed) ctx.setFieldError?.(name, message);
-    // What belongs to no field on screen is said in the alert.
+    // What belongs to no field on screen is said in the alert; a value the site supplied is
+    // named as such, since the reporter never saw it.
+    const said = supplied[0]
+      ? `${ctx.messages.errors.hostRefused} ${supplied[0]}`
+      : placed.length
+        ? undefined
+        : rest[0];
     fail(
-      placed.length || !rest[0]
-        ? error
-        : new IntakeError(error.kind, error.code, error.minutes, rest[0]),
+      said
+        ? new IntakeError(error.kind, error.code, error.minutes, said)
+        : error,
     );
   }
 }

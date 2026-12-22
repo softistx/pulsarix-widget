@@ -2,6 +2,7 @@ import { adoptStyles } from "@softistx/material/embed";
 import { createRoot, type Root } from "react-dom/client";
 import { App } from "./app";
 import {
+  type HostFields,
   identityOf,
   type Locale,
   OBSERVED_ATTRIBUTES,
@@ -19,6 +20,9 @@ export { TAG_NAME };
 
 const THEMES: readonly string[] = ["light", "dark", "auto"];
 const LOCALES: readonly string[] = ["en", "fr"];
+
+/** Values of the project form's fields, by the field's host key. */
+export type MountFields = HostFields;
 
 /** Flat strings stored with each report. */
 export type MountMetadata = Record<string, string | number | boolean>;
@@ -170,6 +174,16 @@ export class PulsarixWidgetElement extends HTMLElement {
     else this.removeAttribute("metadata");
   }
 
+  /**
+   * Replaces the form field values the host gives (the same shape as `mount()`); `null` or `{}`
+   * clears them. What the reporter typed is kept.
+   */
+  setFields(fields: MountFields | null) {
+    if (fields && typeof fields === "object" && Object.keys(fields).length)
+      this.setAttribute("fields", JSON.stringify(fields));
+    else this.removeAttribute("fields");
+  }
+
   open() {
     this.#setOpen(true);
   }
@@ -227,6 +241,7 @@ export class PulsarixWidgetElement extends HTMLElement {
         attachments={config.attachments}
         prefill={config.prefill}
         metadata={config.metadata}
+        fields={config.fields}
         privacyUrl={config.privacyUrl}
         identity={config.identity}
         placement={config.launcher}

@@ -165,7 +165,9 @@ export function CustomFields({
   attachments: ReactNode;
 }) {
   const type = useWatch({ control, name: "type" });
+  const supplied = useWatch({ control, name: "host" });
   const groups = shownGroups(form, {
+    supplied,
     type,
     anonymous,
     attachments: !!attachments,

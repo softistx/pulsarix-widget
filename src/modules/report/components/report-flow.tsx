@@ -42,6 +42,7 @@ export function ReportFlow({
   retryDelayMs,
   prefill,
   metadata,
+  fields,
   privacyUrl,
   draft,
   identity,
@@ -60,12 +61,13 @@ export function ReportFlow({
     return () => controller.abort();
   }, []);
   const [failure, setFailure] = useState<IntakeError | null>(null);
-  const { loading, projectName, controls, form } = useProject({
+  const { loading, projectName, controls, form, host } = useProject({
     apiBase,
     projectKey,
     locale,
     project,
     attachments,
+    fields,
     onProject,
   });
   const [sent, setSent] = useState<{
@@ -101,6 +103,7 @@ export function ReportFlow({
       projectForm: form,
       anonymous: !identity,
       attachments: controls,
+      host,
     });
 
   useEffect(() => {
@@ -147,6 +150,7 @@ export function ReportFlow({
           type: getValues("type"),
           anonymous: !identity,
           attachments: controls,
+          supplied: getValues("host"),
         }),
         errors,
       );

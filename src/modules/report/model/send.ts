@@ -185,7 +185,7 @@ export function withForm(
 ): ReportInput {
   const shown = new Set<string>(fields.map((field) => field.source));
   const { type, impact, ...rest } = input;
-  const answers = sentAnswers(fields, values.answers);
+  const answers = sentAnswers(fields, values.answers, values.host);
   return {
     ...rest,
     description: shown.has("description") ? input.description : "",

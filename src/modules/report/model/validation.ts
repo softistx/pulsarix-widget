@@ -20,6 +20,8 @@ export interface ReportValues {
   answers?: Answers;
   /** The kind each answer was typed for: a newer version keeps those that still match. */
   kinds?: Record<string, string>;
+  /** The host value each field took, by field id, as JSON: an answer that differs was edited. */
+  host?: Record<string, string>;
 }
 
 /** What a project form adds to the built-in rules: the form and what of it is shown. */
@@ -33,7 +35,7 @@ export type ReportErrors = Partial<
   Record<"title" | "description" | "email" | "type" | "impact", string>
 > & { answers?: Record<string, string> };
 
-const EMAIL = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)*\.[A-Za-z]{2,}$/;
+export const EMAIL = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)*\.[A-Za-z]{2,}$/;
 
 export function validate(
   values: ReportValues,

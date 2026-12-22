@@ -1,7 +1,8 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useLayoutEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import type { Messages } from "../../../core/messages";
 import { keptAnswers, type ProjectForm } from "../model/form";
+import { applyHost, type HostValues } from "../model/host-values";
 import { type ReportValues, resolverFor } from "../model/validation";
 
 /**
@@ -15,6 +16,7 @@ export function useReportForm({
   projectForm,
   anonymous,
   attachments,
+  host,
 }: {
   messages: Messages;
   draft?: { current: ReportValues | null };
@@ -23,6 +25,8 @@ export function useReportForm({
   projectForm: ProjectForm | null;
   anonymous: boolean;
   attachments: boolean;
+  /** The host's values that fit the form, by field id. */
+  host: HostValues;
 }) {
   const resolver = useMemo(
     () =>
@@ -46,7 +50,8 @@ export function useReportForm({
   });
   const { watch, getValues, setValue } = form;
   // The form arrives after the first keystrokes, or newer than the draft: keep what still fits.
-  useEffect(() => {
+  // Layout effects, so the values are in place before the form is painted.
+  useLayoutEffect(() => {
     if (!projectForm) return;
     const { answers, kinds, type, impact } = getValues();
     const kept = keptAnswers(projectForm, answers, kinds);
@@ -59,6 +64,13 @@ export function useReportForm({
         setValue(field.source, "");
     }
   }, [projectForm, getValues, setValue]);
+  // After the effect above: the host's values go into what the form kept.
+  useLayoutEffect(() => {
+    if (!projectForm) return;
+    const applied = applyHost(projectForm, getValues(), host, prefill);
+    for (const { name, value } of applied.changes) setValue(name, value);
+    setValue("host", applied.host);
+  }, [projectForm, host, prefill, getValues, setValue]);
   useEffect(() => {
     if (!draft) return;
     const subscription = watch((values) => {
@@ -70,6 +82,7 @@ export function useReportForm({
         impact: values.impact ?? "",
         answers: values.answers as ReportValues["answers"],
         kinds: values.kinds as ReportValues["kinds"],
+        host: values.host as ReportValues["host"],
       };
     });
     return () => subscription.unsubscribe();

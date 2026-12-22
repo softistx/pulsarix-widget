@@ -110,6 +110,7 @@ export interface Messages {
     notNumber: string;
     badDate: string;
     filesRequired: string;
+    hostRefused: string;
   };
   failure: {
     summary: string;
