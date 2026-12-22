@@ -71,7 +71,7 @@ async function openWithDraft(options: Parameters<typeof mount>[0]) {
   handle.open();
   await waitFor(() =>
     expect(
-      shadowOf(handle as WidgetHandle).querySelector("form"),
+      shadowOf(handle as WidgetHandle).querySelector('input[name="title"]'),
     ).not.toBeNull(),
   );
   fireEvent.change(field(handle, 'input[name="title"]'), {

@@ -49,7 +49,10 @@ describe("the host page's view of a sent report", () => {
     );
     handle.open();
     const shadow = handle.element.shadowRoot as ShadowRoot;
-    await waitFor(() => expect(shadow.querySelector("form")).not.toBeNull());
+    // The form is drawn once the key's config is read.
+    await waitFor(() =>
+      expect(shadow.querySelector('input[name="title"]')).not.toBeNull(),
+    );
     const title = shadow.querySelector(
       'input[name="title"]',
     ) as HTMLInputElement | null;

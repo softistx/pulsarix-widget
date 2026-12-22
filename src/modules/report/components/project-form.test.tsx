@@ -105,7 +105,7 @@ describe("a project form", () => {
     expect(box(/Steps/)).toBeTruthy();
     expect(screen.getByRole("radio", { name: "Latest" })).toBeTruthy();
     // Several choices at once.
-    expect(screen.getByRole("button", { name: "Tablet" })).toBeTruthy();
+    expect(screen.getByRole("checkbox", { name: "Tablet" })).toBeTruthy();
   });
 
   test("an identified reporter has no e-mail field", async () => {
@@ -134,8 +134,8 @@ describe("a project form", () => {
     await user.click(screen.getByRole("radio", { name: /Problem/ }));
     await user.type(box(/Steps/), "Click save");
     await user.click(screen.getByRole("radio", { name: "Older" }));
-    await user.click(screen.getByRole("button", { name: "Phone" }));
-    await user.click(screen.getByRole("button", { name: "Computer" }));
+    await user.click(screen.getByRole("checkbox", { name: "Phone" }));
+    await user.click(screen.getByRole("checkbox", { name: "Computer" }));
     await send(user);
     await screen.findByText(DETAILED_BUG.thanks as string);
     expect(inputs[0]).toMatchObject({
