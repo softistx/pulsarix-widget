@@ -63,7 +63,7 @@ try {
           }),
         ),
       );
-      // A file dragged over the empty form: the overlay covers the whole form, the drop is heard on the attachments row.
+      // A file dragged over the empty form: the form takes the drop and the overlay covers it.
       await widget.evaluate((el) => {
         const row = el.shadowRoot?.querySelector(
           '[data-testid="files-section"]',
