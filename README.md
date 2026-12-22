@@ -409,15 +409,15 @@ With the script tag, give the same object as JSON in `data-fields`, or call
 - A **hidden** field is not drawn: your latest value is sent. A required hidden field without a
   valid value is shown, so the reporter can fill it.
 
-| Field                 | Accepted value                                                                       |
-| --------------------- | ------------------------------------------------------------------------------------ |
+| Field                    | Accepted value                                                                         |
+| ------------------------ | -------------------------------------------------------------------------------------- |
 | text, title, description | a string or a number; surrounding spaces are removed; the field's length limit applies |
-| e-mail                | a valid e-mail address                                                               |
-| number                | a number, or a string holding one                                                    |
-| date                  | a `YYYY-MM-DD` string                                                                |
-| single choice         | the choice's id, or its label in the shown language (case does not matter)            |
-| multiple choice       | one id or label, or a list of them; those that match no choice are dropped           |
-| type, impact          | the choice's id                                                                      |
+| e-mail                   | a valid e-mail address                                                                 |
+| number                   | a number, or a string holding one                                                      |
+| date                     | a `YYYY-MM-DD` string                                                                  |
+| single choice            | the choice's id, or its label in the shown language (case does not matter)             |
+| multiple choice          | one id or label, or a list of them; those that match no choice are dropped             |
+| type, impact             | the choice's id                                                                        |
 
 Prefer ids to labels: a label changes with the language and with the next edit of the form.
 At most 30 keys, and 2000 characters per value. An unknown key or a value that does not fit is

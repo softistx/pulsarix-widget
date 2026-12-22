@@ -238,11 +238,11 @@ export default function Layout() {
 
 Only the `projectKey` and the `apiBase` go to the page; the identity secret stays in the loader.
 
-| Prop                                                         | When it changes                                                                                                                               |
-| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `projectKey`, `apiBase`                                      | the widget is destroyed and mounted again                                                                                                     |
+| Prop                                                                   | When it changes                                                                                                                                            |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `projectKey`, `apiBase`                                                | the widget is destroyed and mounted again                                                                                                                  |
 | `theme`, `locale`, `metadata`, `fields`, `identity`, `launcherVisible` | applied to the live widget (`setTheme`, `setLocale`, `setMetadata`, `setFields`, `identify`, `setLauncherVisible`); the open dialog and its draft are kept |
-| `accentColor`, `launcher`, `prefill`, `privacyUrl`, ...      | read at mount only                                                                                                                            |
+| `accentColor`, `launcher`, `prefill`, `privacyUrl`, ...                | read at mount only                                                                                                                                         |
 
 `identity` set to `null` (or left out) signs the reporter out. `<PulsarixWidget onReady={(handle) => ...} />`
 reports the handle (`open()`, `on()`, `holdLauncher()`, ...), and `usePulsarix(options)` is the same
