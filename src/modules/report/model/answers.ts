@@ -116,3 +116,19 @@ export function placeRefusals(
   }
   return { placed, rest, supplied };
 }
+
+/** A date answer ("2026-03-09") as the local day the date field shows; undefined when unset. */
+export const dayOf = (text: string): Date | undefined => {
+  if (!isDate(text)) return undefined;
+  const [year = 0, month = 1, day = 1] = text.split("-").map(Number);
+  const date = new Date(2000, month - 1, day, 12);
+  date.setFullYear(year);
+  return date;
+};
+
+/** The date field's local day as the answer the API takes; "" when emptied. */
+export const dayText = (date: Date | undefined): string => {
+  if (!date) return "";
+  const pad = (part: number, size = 2) => String(part).padStart(size, "0");
+  return `${pad(date.getFullYear(), 4)}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+};

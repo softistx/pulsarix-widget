@@ -1,8 +1,10 @@
 import {
+  AutocompleteFormField,
   ChipGroupField,
   EmailFormField,
   FormCell,
   FormSection,
+  SelectFormField,
   TextareaFormField,
   TextFormField,
 } from "@softistx/material/embed";
@@ -17,7 +19,11 @@ import {
   shownGroups,
 } from "../model/form";
 import { DESCRIPTION_MAX, EMAIL_MAX, TITLE_MAX } from "../model/validation";
+import { DateAnswer, NumberAnswer } from "./answer-fields";
 import { ChoiceChips, type FieldsProps } from "./fields";
+
+const optionsOf = (field: FormField) =>
+  field.choices.map(({ id, label }) => ({ value: id, label }));
 
 /** A custom single or multiple choice of a few options. */
 function Choices({
@@ -38,7 +44,7 @@ function Choices({
           error: !!fieldState.error,
           required: asked.required,
           overflow: "wrap" as const,
-          options: asked.choices.map(({ id, label }) => ({ value: id, label })),
+          options: optionsOf(asked),
         };
         return multiple ? (
           <ChipGroupField
@@ -136,6 +142,27 @@ function Field({
           multiple={kind === "multiChips"}
         />
       );
+    case "select":
+      return (
+        <SelectFormField
+          {...shared}
+          name={`answers.${field.id}`}
+          options={optionsOf(field)}
+        />
+      );
+    case "multiSelect":
+      return (
+        <AutocompleteFormField
+          {...shared}
+          mode="multiple"
+          name={`answers.${field.id}`}
+          options={optionsOf(field)}
+        />
+      );
+    case "number":
+      return <NumberAnswer field={field} control={control} />;
+    case "date":
+      return <DateAnswer field={field} control={control} />;
     case "attachments":
       return attachments;
     default:
