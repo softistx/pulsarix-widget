@@ -16,7 +16,11 @@ import {
 
 export interface MountOptions {
   projectKey: string;
-  locale?: "en" | "fr";
+  /**
+   * Any BCP 47 tag (`en` by default). English and French are bundled; another language's texts
+   * come from the API, English showing until then.
+   */
+  locale?: Locale;
   theme?: "light" | "dark" | "auto";
   accentColor?: string;
   /**

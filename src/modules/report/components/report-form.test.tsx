@@ -103,7 +103,7 @@ function setup(
   const onOpenChange = mock((_: boolean) => {});
   render(
     <App
-      messages={MESSAGES[locale]}
+      messages={MESSAGES[locale === "fr" ? "fr" : "en"]}
       locale={locale}
       projectKey={
         options.projectKey === undefined ? "pk_live_abc" : options.projectKey
@@ -638,6 +638,16 @@ describe("the report form", () => {
       expect(dialog.closest("[lang]")?.getAttribute("lang")).toBe(locale);
     },
   );
+
+  test("a report carries any language tag as it is", async () => {
+    const { user } = setup({ locale: "pt-BR" });
+    await formShown();
+    await fill(user, { title: "Crash", description: "On save" });
+    await send(user);
+    const sent = () => calls.find((c) => c.body.id === "submitClientReport");
+    await waitFor(() => expect(sent()).toBeDefined());
+    expect(sent()?.body.variables.input.locale).toBe("pt-BR");
+  });
 
   test("the confirmation closes the dialog", async () => {
     const { user, onOpenChange } = setup();

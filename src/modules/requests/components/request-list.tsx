@@ -4,7 +4,7 @@ import type { Locale } from "../../../config";
 import { inlineGlyph } from "../../../core/glyphs";
 import type { Messages } from "../../../core/messages";
 import type { RequestSummary } from "../api";
-import { REQUESTS_MESSAGES } from "../model/messages";
+import { useRequestsText } from "../hooks/use-requests-text";
 import { STATE_TONE } from "../model/state-tone";
 
 export interface RequestListProps {
@@ -66,7 +66,7 @@ export function RequestList({
   nodes,
   onOpen,
 }: RequestListProps) {
-  const text = REQUESTS_MESSAGES[locale];
+  const text = useRequestsText(locale);
   const full = new Intl.DateTimeFormat(locale, {
     dateStyle: "long",
     timeStyle: "short",

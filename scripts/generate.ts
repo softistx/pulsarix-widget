@@ -26,6 +26,7 @@ const [file] = ((await generate(
           avoidOptionals: { field: true, inputValue: false, object: false },
           // The wire is JSON: ids and dates are strings.
           defaultScalarType: "string",
+          scalars: { JSONObject: "Record<string, unknown>" },
         },
       },
     },

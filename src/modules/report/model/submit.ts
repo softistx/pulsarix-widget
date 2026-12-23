@@ -1,4 +1,4 @@
-import type { MetadataEntry, PageUrlOption } from "../../../config";
+import type { Locale, MetadataEntry, PageUrlOption } from "../../../config";
 import { IntakeError } from "../../../core/api/api";
 import type { Messages } from "../../../core/messages";
 import { screenshotName } from "../../files/model/rules";
@@ -19,7 +19,7 @@ import type { ReportValues } from "./validation";
 /** What one submission needs from the flow: its settings, its attachments and where it reports. */
 export interface SubmitContext {
   messages: Messages;
-  locale: "en" | "fr";
+  locale: Locale;
   projectKey: string | null;
   apiBase: string | null;
   controls: boolean;

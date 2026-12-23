@@ -135,7 +135,7 @@ export function pulsarixTokenFor(user: {
 Import the signer only in server code (a loader, or a `*.server.ts` file), never in the browser. Then hand
 the token to the widget, and clear it at sign-out. In a strict-TypeScript host the script tag's global is
 not typed: declare it once with
-`declare global { interface Window { PulsarixWidget?: { identify(token: string | null): void; holdLauncher(): () => void; setLocale(locale: "en" | "fr"): void; setTheme(theme: "light" | "dark" | "auto"): void } } }`
+`declare global { interface Window { PulsarixWidget?: { identify(token: string | null): void; holdLauncher(): () => void; setLocale(locale: string): void; setTheme(theme: "light" | "dark" | "auto"): void } } }`
 (add the other methods you call),
 or use the npm route's typed handle:
 
@@ -227,7 +227,7 @@ export default function Layout() {
         apiBase={apiBase}
         identity={identity}
         theme={resolvedMode} // "light" | "dark" | "auto", your own state
-        locale={locale} // "en" | "fr"
+        locale={locale} // a BCP 47 tag, your own state
         metadata={{ org: orgId, plan }}
       />
       <Outlet />
@@ -384,7 +384,7 @@ Script-tag attributes and `init` / `mount` options (all optional except the key)
 | ---------------------------------------------------- | ------------------------------------------------------------------ |
 | `data-project-key` / `projectKey`                    | the public key (required)                                          |
 | `data-api-base` / `apiBase`                          | the pulsarix origin; required on the npm route                     |
-| `data-locale` / `locale`                             | `en` (default) or `fr`                                             |
+| `data-locale` / `locale`                             | a BCP 47 tag, `en` by default (section 12)                         |
 | `data-theme` / `theme`                               | `light`, `dark` or `auto` (default)                                |
 | `data-launcher-side` / `launcher.side`               | `right` (default) or `left` (section 11)                           |
 | `data-launcher-offset` / `launcher.offset`           | a fraction from 0 (top) to 1 (bottom), `0.72` default (section 11) |
@@ -581,7 +581,7 @@ const widget = mount({
 widget.setTheme(resolvedMode); // "light" | "dark" | "auto"
 
 // the app's language changed
-widget.setLocale("fr"); // "en" | "fr"
+widget.setLocale("fr"); // any BCP 47 tag
 
 // the app's organisation changed: the next report carries these entries
 widget.setMetadata({ org: orgId, plan });
@@ -628,7 +628,7 @@ Rules:
     those built-in labels switch when the reporter returns to the form (or the dialog closes), and no
     attachment is lost.
   - `setTheme`, `setMetadata` and `setFields` drop nothing.
-- An unsupported theme or locale is ignored.
+- An unsupported theme, or a locale that is not a language tag, is ignored.
 - Calls before the script-tag bundle has loaded are queued, replayed in order; a repeated call to the same
   setter replaces the earlier one, so only the last `setTheme`, `setLocale`, `setMetadata` and `setFields` run.
 
@@ -740,9 +740,32 @@ closes or hides an open dialog, and `launcher: false` still removes the launcher
 
 ## 12. Language
 
-The widget speaks English (`en`, the default) and French (`fr`). It does not read the page's `lang`
-attribute or the browser's language: pass the language your app uses, and keep it in step when
-the user changes it.
+`locale` is any BCP 47 tag (`en` by default, `fr`, `pt-BR`, `de`...). The widget does not read the
+page's `lang` attribute or the browser's language: pass the language your app uses, and keep it in
+step when the user changes it. The tag goes, in its canonical form (`pt-br` becomes `pt-BR`), on the
+widget's `lang` attribute, to the number and date formatting and with each report. The widget sets no
+text direction of its own.
+A language other than English and French needs `@softistx/pulsarix-widget` 0.15.0 when you install the
+package; the hosted script tag has it already.
+
+English and French are in the bundle, and serve their regional tags too (`fr-CA`, `en-GB`). For any
+other language the widget asks the API for that exact tag's interface texts when it mounts or the
+language changes, and lays them over the English ones. English shows until they arrive, for any text
+the API does not hold, and if the request fails: the widget never waits for them and reports no error.
+The labels built into `@softistx/material` stay English in those languages. A project's own form texts
+follow the tag through the form's language chain on the API.
+
+### Adding a language
+
+`messages/en.json` in this repository is the source to translate: one ICU message per key
+(`{name}` arguments, `plural` and `select`). Copy it, translate the values (keep the keys and argument
+names; no apostrophe right before a brace), and have the pulsarix operator import the file on the API:
+
+```sh
+texts-import.js --scope widget --language pt-BR --file pt-BR.json
+```
+
+A key left out, or a message the widget cannot read, stays English. No new widget release is needed.
 
 ```ts
 const widget = mount({
@@ -757,14 +780,14 @@ widget.setLocale("en");
 
 With the script tag, `data-locale="fr"` (or `init({ locale })`), then `PulsarixWidget.setLocale("en")`.
 Never remount to change language: `setLocale` keeps the open dialog and its draft (section 10 lists
-what an idle form keeps). Any other value is ignored and the current language stays. The team's own
+what an idle form keeps). A value that is not a language tag is ignored and the current language stays. The team's own
 replies are shown as written, in whichever language the team used.
 
 In a React Router host, drive it from the language your loader already returns:
 
 ```tsx
 useEffect(() => {
-  window.PulsarixWidget?.setLocale(locale); // "en" | "fr"
+  window.PulsarixWidget?.setLocale(locale); // a BCP 47 tag
 }, [locale]);
 ```
 

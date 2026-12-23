@@ -15,7 +15,7 @@ import {
   useLayoutEffect,
   useRef,
 } from "react";
-import type { Locale } from "../../../config";
+import { bundledLanguage, type Locale } from "../../../config";
 import type { Messages } from "../../../core/messages";
 import type { Entry } from "../../files/hooks/use-attachments";
 import { ACCEPTED_TYPES, MAX_FILE_BYTES } from "../../files/model/rules";
@@ -135,6 +135,8 @@ export function AttachmentsControl({
   useLayoutEffect(() => {
     formTarget.current = region.current?.closest("form") ?? null;
   }, [region]);
+  // Material words its own labels in English and French only.
+  const language = bundledLanguage(locale) ?? "en";
   return (
     // A full row of the form grid, a labelled group with no heading or rule. It is the focus target when the editor closes.
     <FormCell
@@ -152,10 +154,10 @@ export function AttachmentsControl({
         {messages.files.label}
       </span>
       <I18nProvider
-        key={locale}
-        initialLanguage={locale}
+        key={language}
+        initialLanguage={language}
         supportedLanguages={["en", "fr"]}
-        defaultLanguage={locale}
+        defaultLanguage={language}
       >
         <DropOverlay
           disabled={locked}

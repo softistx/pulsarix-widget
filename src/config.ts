@@ -1,6 +1,7 @@
 /** The widget's configuration (plan section 10): read from attributes, validated, defaulted. */
 
-export type Locale = "en" | "fr";
+/** A BCP 47 language tag, canonical (`en`, `fr`, `pt-BR`). */
+export type Locale = string;
 export type ThemeMode = "light" | "dark" | "auto";
 /** Every value gives the edge tab; the values are read so existing embeds keep working. */
 export type LauncherMode = "auto" | "pill" | "icon";
@@ -88,6 +89,22 @@ export function warnIgnoredField(key: string) {
   if (warned.has(name)) return;
   warned.add(name);
   console.warn(`[pulsarix] the value of the field "${name}" was ignored`);
+}
+
+/** The canonical spelling of a language tag (`pt-br` gives `pt-BR`), or null when it is not one. */
+export function localeTagOf(value: string | null | undefined): Locale | null {
+  if (!value) return null;
+  try {
+    return Intl.getCanonicalLocales(value.trim())[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** The language of the texts the bundle carries for a tag (`fr-CA` gives `fr`), or null. */
+export function bundledLanguage(locale: Locale): "en" | "fr" | null {
+  const language = locale.split("-")[0];
+  return language === "en" || language === "fr" ? language : null;
 }
 
 /** The attributes the element observes, in their HTML spelling. */
@@ -260,7 +277,7 @@ export function readConfig(get: (name: string) => string | null): WidgetConfig {
   const accent = get("accent-color");
   return {
     projectKey: get("project-key"),
-    locale: oneOf(get("locale"), ["en", "fr"], "en"),
+    locale: localeTagOf(get("locale")) ?? "en",
     theme: oneOf(get("theme"), ["light", "dark", "auto"], "auto"),
     launcherMode: oneOf(get("launcher"), ["auto", "pill", "icon"], "auto"),
     launcher: {
