@@ -13,12 +13,12 @@
     "access": "public"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "@graphql-codegen/cli": "^8.0.0",
     "@graphql-codegen/typescript": "^7.0.2",
     "@graphql-codegen/typescript-operations": "^7.0.5",
     "@happy-dom/global-registrator": "^21.0.4",
-    "@softistx/material": "^4.23.0",
+    "@softistx/material": "^5.3.1",
     "@softistx/material-core": "^0.117.3",
     "@tailwindcss/cli": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
