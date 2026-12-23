@@ -745,6 +745,8 @@ page's `lang` attribute or the browser's language: pass the language your app us
 step when the user changes it. The tag goes, in its canonical form (`pt-br` becomes `pt-BR`), on the
 widget's `lang` attribute, to the number and date formatting and with each report. The widget sets no
 text direction of its own.
+A language other than English and French needs `@softistx/pulsarix-widget` 0.15.0 when you install the
+package; the hosted script tag has it already.
 
 English and French are in the bundle, and serve their regional tags too (`fr-CA`, `en-GB`). For any
 other language the widget asks the API for that exact tag's interface texts when it mounts or the
