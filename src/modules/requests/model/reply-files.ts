@@ -20,11 +20,13 @@ export async function uploadFiles({
   files,
   tickets,
   signal,
+  privateUploads,
 }: {
   apiBase: string;
   files: File[];
   tickets: { slot: string; ticket: string }[];
   signal: AbortSignal;
+  privateUploads?: boolean;
 }): Promise<string[]> {
   const failed: string[] = [];
   await Promise.all(
@@ -33,6 +35,7 @@ export async function uploadFiles({
       const result = ticket
         ? await putFile({
             apiBase,
+            privateUploads,
             slot: ticket.slot,
             ticket: ticket.ticket,
             file,

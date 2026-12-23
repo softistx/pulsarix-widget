@@ -3,6 +3,7 @@ import {
   METADATA_MAX_ENTRIES,
   METADATA_VALUE_MAX,
   type MetadataEntry,
+  type PageUrlOption,
 } from "../../../config";
 import type { Messages } from "../../../core/messages";
 import { fitScreenshot, screenshotName } from "../../files/model/rules";
@@ -36,17 +37,17 @@ export async function collectUploads({
   messages,
 }: {
   controls: boolean;
-  /** Every ready attachment, in order; a capture is flagged by its page. */
-  ready: { id: string; file: File; pageUrl?: string }[];
+  /** Every ready attachment, in order. */
+  ready: { id: string; file: File; captured?: true }[];
   messages: Messages;
 }): Promise<{ toSend: Upload[]; leftOut: UploadOutcome[] }> {
   const toSend: Upload[] = [];
   const leftOut: UploadOutcome[] = [];
   if (!controls) return { toSend, leftOut };
   // The first capture goes up as the report's screenshot; the others, and the files, as files.
-  const firstCapture = ready.find((entry) => entry.pageUrl !== undefined);
+  const firstCapture = ready.find((entry) => entry.captured);
   for (const entry of ready) {
-    if (entry.pageUrl === undefined) {
+    if (!entry.captured) {
       toSend.push({ id: entry.id, role: "file", file: entry.file });
       continue;
     }
@@ -67,26 +68,36 @@ export async function collectUploads({
   return { toSend, leftOut };
 }
 
-/** The page of each capture that goes up, in order; "" for a capture with no page (a `file://` one). */
+/** The page of each capture that goes up, in order; "" for a capture with no page. */
 export function capturePagesOf(
-  ready: { id: string; pageUrl?: string }[],
+  ready: { id: string; captured?: true; pageUrl?: string }[],
   toSend: Upload[],
 ): string[] {
   const sent = new Set(toSend.map((item) => item.id));
   return ready
-    .filter((entry) => entry.pageUrl !== undefined && sent.has(entry.id))
-    .map((entry) => entry.pageUrl as string);
+    .filter((entry) => entry.captured && sent.has(entry.id))
+    .map((entry) => entry.pageUrl ?? "");
 }
 
 /**
- * The page the widget runs on: origin and path only, since the query string and the fragment can
- * carry a host page's tokens. None from a `file://` page or a sandboxed frame, whose origin is the
- * string "null".
+ * The address to send for the page the widget runs on, read at each call. By default origin and
+ * path only, since the query string and the fragment can carry a host page's tokens; with the
+ * `pageUrl` option, what the host's function makes of it, or nothing (`false`, `undefined`, a
+ * throw, any other value: never the real address instead). None from a `file://` page or a
+ * sandboxed frame, whose origin is the string "null".
  */
-export function pageOf(): string | undefined {
-  return location.origin === "null"
-    ? undefined
-    : (location.origin + location.pathname).slice(0, 2_048);
+export function pageOf(option?: PageUrlOption): string | undefined {
+  if (location.origin === "null") return undefined;
+  const address = (location.origin + location.pathname).slice(0, 2_048);
+  if (option === undefined) return address;
+  if (typeof option !== "function") return undefined;
+  try {
+    const chosen: unknown = option(new URL(address));
+    if (typeof chosen !== "string") return undefined;
+    return chosen.split(/[?#]/, 1)[0]?.slice(0, 2_048) || undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 const encoder = new TextEncoder();
@@ -139,6 +150,7 @@ export function buildInput({
   filledInMs,
   toSend,
   capturePages = [],
+  pageUrl,
 }: {
   values: ReportValues;
   locale: ReportInput["locale"];
@@ -148,13 +160,18 @@ export function buildInput({
   toSend: Upload[];
   /** The page of each capture, in order: the first is the report's page, each is also metadata. */
   capturePages?: string[];
+  /** The `pageUrl` option. */
+  pageUrl?: PageUrlOption;
 }): ReportInput {
-  const allMetadata = withCapturePages(metadata ?? [], capturePages);
+  // `false` (or anything but a function) also withholds a page recorded before it was set.
+  const withheld = pageUrl !== undefined && typeof pageUrl !== "function";
+  const pages = withheld ? [] : capturePages;
+  const allMetadata = withCapturePages(metadata ?? [], pages);
   return {
     title: values.title.trim(),
     description: values.description.trim(),
     email: values.email.trim(),
-    pageUrl: capturePages[0] || pageOf(),
+    pageUrl: pages[0] || pageOf(pageUrl),
     locale,
     ...(values.type ? { type: values.type } : {}),
     // The impact describes a problem: never sent without the bug type, even a stale value.
@@ -207,6 +224,7 @@ export function uploadAll({
   onProgress,
   signal,
   retryDelayMs,
+  privateUploads,
 }: {
   apiBase: string;
   report: Awaited<ReturnType<typeof submitReport>>;
@@ -215,6 +233,7 @@ export function uploadAll({
   onProgress: (id: string, percent: number) => void;
   signal: AbortSignal;
   retryDelayMs?: number;
+  privateUploads?: boolean;
 }): Promise<UploadOutcome[]> {
   return Promise.all(
     toSend.map(async (item, index): Promise<UploadOutcome> => {
@@ -236,6 +255,7 @@ export function uploadAll({
       return done(
         await putFile({
           apiBase,
+          privateUploads,
           slot: ticket.slot,
           ticket: ticket.ticket,
           file: item.file,

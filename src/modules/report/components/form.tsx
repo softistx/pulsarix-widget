@@ -84,6 +84,8 @@ export interface FormProps {
   editor: ReactNode;
   /** The integrator's privacy page, linked after the privacy line. */
   privacyUrl?: string | null;
+  /** The page turned its address off (`pageUrl: false`). */
+  noAddress?: boolean;
 }
 
 /** The report: one form, from the title to the attachments, then Cancel and Send on one line. */
@@ -104,6 +106,7 @@ export function Form({
   attachments,
   editor,
   privacyUrl,
+  noAddress,
 }: FormProps) {
   if (editor)
     return (
@@ -177,6 +180,7 @@ export function Form({
         blocked={blocked || loading}
         privacyUrl={privacyUrl}
         showPrivacy={anonymous}
+        noAddress={noAddress}
       />
     </>
   );

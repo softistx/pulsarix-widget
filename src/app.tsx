@@ -48,6 +48,7 @@ export function App({
   metadata,
   fields,
   privacyUrl,
+  pageUrl,
   identity = null,
   onOpenChange,
   onSubmitted,
@@ -117,6 +118,7 @@ export function App({
             apiBase={apiBase}
             projectKey={projectKey}
             identity={identity}
+            privateUploads={pageUrl !== undefined}
             onUnread={setUnread}
             onReply={onReply}
             onError={onError}
@@ -146,6 +148,7 @@ export function App({
           metadata={metadata}
           fields={fields}
           privacyUrl={privacyUrl}
+          pageUrl={pageUrl}
           draft={draft}
           identity={identity}
           project={project}

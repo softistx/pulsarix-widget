@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
+import type { PulsarixWidgetElement } from "./element";
 import { mount, type WidgetHandle } from "./mount";
 
 let handle: WidgetHandle | null = null;
@@ -297,5 +298,45 @@ describe("the launcher options", () => {
       expect(handle.element.isOpen).toBe(true);
       expect(hidden()).toBe(true);
     });
+  });
+});
+
+describe("the pageUrl option on the element", () => {
+  test("the page-url attribute, whatever its value, sends none", () => {
+    const element = document.createElement(
+      "pulsarix-widget",
+    ) as PulsarixWidgetElement;
+    expect(element.pageUrl).toBeUndefined();
+    element.setAttribute("page-url", "true");
+    expect(element.pageUrl).toBe(false);
+  });
+
+  test("mount() sets it on the element before it is in the page", () => {
+    const template = () => "https://app.test/x";
+    handle = mount({ projectKey: "pk_live_abc", pageUrl: template });
+    expect(handle.element.pageUrl).toBe(template);
+    expect(handle.element.hasAttribute("page-url")).toBe(false);
+  });
+
+  test("a second mount still applies it: it only says what not to send", () => {
+    const warn = spyOn(console, "warn").mockImplementation(() => {});
+    handle = mount({ projectKey: "pk_live_abc" });
+    mount({ projectKey: "pk_live_abc", pageUrl: false });
+    expect(handle.element.pageUrl).toBe(false);
+    warn.mockRestore();
+  });
+
+  test("a property written before the element is defined survives its upgrade", () => {
+    class Late extends (customElements.get(
+      "pulsarix-widget",
+    ) as CustomElementConstructor) {}
+    const element = document.createElement("pulsarix-widget-late");
+    Object.assign(element, { pageUrl: false });
+    document.body.append(element);
+    customElements.define("pulsarix-widget-late", Late);
+    customElements.upgrade(element);
+    expect(Object.hasOwn(element, "pageUrl")).toBe(false);
+    expect((element as PulsarixWidgetElement).pageUrl).toBe(false);
+    element.remove();
   });
 });

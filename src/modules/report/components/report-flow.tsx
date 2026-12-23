@@ -44,6 +44,7 @@ export function ReportFlow({
   metadata,
   fields,
   privacyUrl,
+  pageUrl,
   draft,
   identity,
   project,
@@ -124,6 +125,7 @@ export function ReportFlow({
         controls,
         overTotal,
         ready: files.ready,
+        pageUrl,
         patch: files.patch,
         metadata,
         identity,
@@ -207,12 +209,12 @@ export function ReportFlow({
             onMaskText={pane.setMaskText}
             onCapture={() =>
               void pane.capture((blob) => {
-                const page = pageOf();
+                const page = pageOf(pageUrl);
                 const entry = files.addCapture(
                   new File([blob], screenshotName(blob.type), {
                     type: blob.type,
                   }),
-                  page ?? "",
+                  page,
                 );
                 if (entry) pane.setEdit({ id: entry.id, source: blob });
                 else pane.setNotice(messages.files.count);
@@ -244,14 +246,13 @@ export function ReportFlow({
               const entry = files.entries.find((e) => e.id === editing?.id);
               if (editing && entry)
                 files.patch(editing.id, {
-                  file:
-                    entry.pageUrl === undefined
-                      ? new File(
-                          [file],
-                          `${entry.file.name.replace(/\.[^.]+$/, "")}.png`,
-                          { type: file.type },
-                        )
-                      : file,
+                  file: !entry.captured
+                    ? new File(
+                        [file],
+                        `${entry.file.name.replace(/\.[^.]+$/, "")}.png`,
+                        { type: file.type },
+                      )
+                    : file,
                 });
               pane.focusRegion();
             }}
@@ -263,6 +264,7 @@ export function ReportFlow({
         ) : null
       }
       privacyUrl={privacyUrl}
+      noAddress={pageUrl === false}
     />
   );
 }

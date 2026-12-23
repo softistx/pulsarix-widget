@@ -1,4 +1,4 @@
-import type { MetadataEntry } from "../../../config";
+import type { MetadataEntry, PageUrlOption } from "../../../config";
 import { IntakeError } from "../../../core/api/api";
 import type { Messages } from "../../../core/messages";
 import { screenshotName } from "../../files/model/rules";
@@ -24,7 +24,8 @@ export interface SubmitContext {
   apiBase: string | null;
   controls: boolean;
   overTotal: boolean;
-  ready: { id: string; file: File; pageUrl?: string }[];
+  ready: { id: string; file: File; captured?: true; pageUrl?: string }[];
+  pageUrl?: PageUrlOption;
   patch: (id: string, change: { progress: number }) => void;
   metadata?: MetadataEntry[];
   identity?: string | null;
@@ -97,6 +98,7 @@ export async function runSubmit(
     filledInMs: Date.now() - ctx.openedAt,
     toSend,
     capturePages: capturePagesOf(ctx.ready, toSend),
+    pageUrl: ctx.pageUrl,
   });
   const input =
     ctx.form && fields
@@ -121,6 +123,7 @@ export async function runSubmit(
       onProgress: progress,
       signal,
       retryDelayMs: ctx.retryDelayMs,
+      privateUploads: ctx.pageUrl !== undefined,
     });
     const uploads = [...leftOut, ...results];
     // The report exists: the draft is spent, whether or not the dialog is still open.

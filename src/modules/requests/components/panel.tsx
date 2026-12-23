@@ -57,6 +57,8 @@ export interface RequestsPanelProps {
   onErase?: (detail: { requests: number }) => void;
   /** The "New request" action of the first-use state. */
   onNewRequest: () => void;
+  /** The host set `pageUrl`: replies' files go up without the page's path. */
+  privateUploads?: boolean;
 }
 
 /**
@@ -75,6 +77,7 @@ export default function RequestsPanel({
   onError,
   onErase,
   onNewRequest,
+  privateUploads,
 }: RequestsPanelProps) {
   const text = REQUESTS_MESSAGES[locale];
   const list = useRequestList({
@@ -99,6 +102,7 @@ export default function RequestsPanel({
         apiBase={apiBase}
         projectKey={projectKey}
         identity={identity}
+        privateUploads={privateUploads}
         requestId={opened.id}
         title={opened.title}
         onUnread={onUnread}

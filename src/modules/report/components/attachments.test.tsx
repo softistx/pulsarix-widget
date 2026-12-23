@@ -48,9 +48,19 @@ function show(
 describe("the names of the edit buttons", () => {
   test("a capture is named by its place among the captures, an upload by its file", () => {
     show([
-      { id: "a", file: png("one.png"), pageUrl: "https://a.test/x" },
+      {
+        id: "a",
+        file: png("one.png"),
+        captured: true,
+        pageUrl: "https://a.test/x",
+      },
       { id: "b", file: png("photo.png") },
-      { id: "c", file: png("two.png"), pageUrl: "https://a.test/y" },
+      {
+        id: "c",
+        file: png("two.png"),
+        captured: true,
+        pageUrl: "https://a.test/y",
+      },
     ]);
     expect(screen.getByRole("button", { name: "Edit capture 1" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Edit capture 2" })).toBeTruthy();
@@ -62,6 +72,7 @@ describe("the names of the edit buttons", () => {
       {
         id: "a",
         file: png("one.png"),
+        captured: true,
         pageUrl: "https://a.test/x",
         refusal: "Too big",
       },
@@ -74,7 +85,12 @@ describe("the names of the edit buttons", () => {
 describe("the one attachments section", () => {
   test("captures and uploads sit together in one list under Attachments", () => {
     show([
-      { id: "a", file: png("one.png"), pageUrl: "https://a.test/x" },
+      {
+        id: "a",
+        file: png("one.png"),
+        captured: true,
+        pageUrl: "https://a.test/x",
+      },
       { id: "b", file: png("photo.png") },
     ]);
     const files = screen.getByRole("group", { name: MESSAGES.en.files.label });

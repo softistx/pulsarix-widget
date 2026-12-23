@@ -3,6 +3,8 @@ interface Window {
   PulsarixWidget: {
     /** The contract version this hosted bundle speaks (see `contract.ts`). */
     contract: number;
+    /** Says this widget applies `pageUrl`; an older one has no such member. */
+    pageUrlOption?: boolean;
     init(options: {
       projectKey: string;
       locale?: string;
@@ -18,6 +20,7 @@ interface Window {
       maskText?: boolean;
       attachments?: boolean;
       privacyUrl?: string;
+      pageUrl?: false | ((url: URL) => string | undefined);
       prefill?: { email?: string; title?: string };
       metadata?: Record<string, string | number | boolean>;
       fields?: Record<string, string | number | string[]>;

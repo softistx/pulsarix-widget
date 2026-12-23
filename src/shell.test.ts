@@ -385,3 +385,36 @@ describe("bundled mode", () => {
     warn.mockRestore();
   });
 });
+
+describe("the pageUrl option in hosted mode", () => {
+  const run = async (over: Record<string, unknown>) => {
+    handle = mount({ ...BASE, pageUrl: false });
+    hostedLoader(CONTRACT_VERSION, over);
+    scripts()[0]?.dispatchEvent(new Event("load"));
+    for (let i = 0; i < 10; i++) await settle();
+  };
+
+  test("the injected script sends only the origin as its referrer", () => {
+    handle = mount(BASE);
+    expect(scripts()[0]?.referrerPolicy).toBe("origin");
+  });
+
+  test("a hosted loader that knows it receives the option", async () => {
+    await run({ pageUrlOption: true });
+    // The element here is the real one, already defined by this file.
+    expect(inits[0]).toMatchObject({ pageUrl: false });
+    expect(calls).not.toContain("destroy");
+  });
+
+  test("an older hosted loader is not used: the bundled widget applies it", async () => {
+    const warn = spyOn(console, "warn").mockImplementation(() => {});
+    await run({});
+    await handle?.element;
+    expect(inits).toEqual([]);
+    expect(calls).toContain("destroy");
+    expect(String(warn.mock.calls[0]?.[0])).toContain(
+      "does not know pageUrl; using the bundled widget",
+    );
+    warn.mockRestore();
+  });
+});

@@ -9,7 +9,10 @@ invariants and where it departs from the UI conventions.
 - No `rem` lengths in the built CSS (`tests/build.test.ts`).
 - No document-level styles: everything stays inside the shadow root.
 - Requests use `credentials: "omit"`.
-- The page URL is sent without its query or fragment (`location.origin + location.pathname`).
+- The page URL is sent without its query or fragment (`location.origin + location.pathname`), and the
+  host can narrow or withhold it with `pageUrl` (`pageOf` is the one place that reads the address; the
+  widget's requests carry `referrerPolicy: "origin"`). A hosted side that does not know `pageUrl` is
+  never used when it is set.
 - **The npm entry is a thin shell** (`src/index.ts` and `src/shell.ts`, built to `dist/index.js`, held to a gzipped
   budget by `scripts/check-size.ts`): it imports no widget code, only types. Hosted mode (the default) injects
   `<apiBase>/widget/v1/loader.js` with the nonce, waits 10 s for the element, checks `CONTRACT_VERSION`

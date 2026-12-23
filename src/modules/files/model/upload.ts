@@ -1,8 +1,8 @@
 /**
  * The second half of a report with files: `PUT /public/media/report-files/<slot>`, the raw
  * file as the body, the ticket in `x-pulsarix-ticket` (plan A12). It is an `XMLHttpRequest`
- * because `fetch` cannot report upload progress and the API wants a real `Content-Length`.
- * No credentials are sent cross-origin (`withCredentials` stays false).
+ * because `fetch` cannot report upload progress and the API wants a real `Content-Length`
+ * (see `privateUploads` for the one exception). No credentials are sent cross-origin.
  */
 
 export type UploadFailure =
@@ -21,6 +21,11 @@ export interface PutOptions {
   file: File;
   onProgress: (percent: number) => void;
   signal?: AbortSignal;
+  /**
+   * The host set `pageUrl`: the request must not carry the page's path in its `Referer`. An
+   * `XMLHttpRequest` cannot say so, so it is a `fetch`, with no progress between 0 and 100.
+   */
+  privateUploads?: boolean;
   /** Wait before the one retry; specs shorten it. */
   retryDelayMs?: number;
 }
@@ -32,21 +37,53 @@ interface Outcome {
   code: string;
 }
 
-function send({
+const urlOf = (apiBase: string, slot: string) =>
+  `${apiBase.replace(/\/+$/, "")}/public/media/report-files/${encodeURIComponent(slot)}`;
+
+/** The error code of a refusal's body; a body that is not JSON leaves the status alone to speak. */
+function codeOf(body: string): string {
+  try {
+    const parsed = JSON.parse(body) as {
+      errors?: { extensions?: { code?: string } }[];
+    };
+    return parsed.errors?.[0]?.extensions?.code ?? "";
+  } catch {
+    return "";
+  }
+}
+
+async function sendPrivately({
   apiBase,
   slot,
   ticket,
   file,
-  onProgress,
   signal,
 }: PutOptions): Promise<Outcome> {
+  try {
+    const response = await fetch(urlOf(apiBase, slot), {
+      method: "PUT",
+      headers: { "content-type": file.type, "x-pulsarix-ticket": ticket },
+      body: file,
+      credentials: "omit",
+      referrerPolicy: "origin",
+      signal,
+    });
+    return {
+      status: response.status,
+      code: codeOf(await response.text().catch(() => "")),
+    };
+  } catch {
+    return { status: 0, code: signal?.aborted ? "aborted" : "network" };
+  }
+}
+
+function send(options: PutOptions): Promise<Outcome> {
+  const { apiBase, slot, ticket, file, onProgress, signal } = options;
+  if (options.privateUploads) return sendPrivately(options);
   return new Promise((resolve) => {
     if (signal?.aborted) return resolve({ status: 0, code: "aborted" });
     const xhr = new XMLHttpRequest();
-    xhr.open(
-      "PUT",
-      `${apiBase.replace(/\/+$/, "")}/public/media/report-files/${encodeURIComponent(slot)}`,
-    );
+    xhr.open("PUT", urlOf(apiBase, slot));
     xhr.setRequestHeader("content-type", file.type);
     xhr.setRequestHeader("x-pulsarix-ticket", ticket);
     xhr.upload.onprogress = (event) => {
@@ -55,18 +92,8 @@ function send({
           Math.min(99, Math.round((event.loaded / event.total) * 100)),
         );
     };
-    xhr.onload = () => {
-      let code = "";
-      try {
-        const body = JSON.parse(xhr.responseText) as {
-          errors?: { extensions?: { code?: string } }[];
-        };
-        code = body.errors?.[0]?.extensions?.code ?? "";
-      } catch {
-        // A body that is not JSON: the status alone speaks.
-      }
-      resolve({ status: xhr.status, code });
-    };
+    xhr.onload = () =>
+      resolve({ status: xhr.status, code: codeOf(xhr.responseText) });
     xhr.onerror = () => resolve({ status: 0, code: "network" });
     xhr.onabort = () => resolve({ status: 0, code: "aborted" });
     const stop = () => xhr.abort();

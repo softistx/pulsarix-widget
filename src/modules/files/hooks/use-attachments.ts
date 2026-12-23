@@ -14,7 +14,9 @@ export interface Entry {
   refusal?: string;
   /** Uploading, 0 to 100. */
   progress?: number;
-  /** Set on a capture: the page it was taken on (origin and path). */
+  /** Set on a screenshot the widget took, as opposed to a file the reporter gave. */
+  captured?: true;
+  /** The address recorded for a capture; none when there is none to send. */
   pageUrl?: string;
 }
 
@@ -36,7 +38,7 @@ const MAX_REFUSED_SHOWN = 4;
 
 /** A capture counts as the report's screenshot, so one more entry than the files is allowed. */
 function limitOf(list: Entry[]) {
-  return MAX_ATTACHED + (list.some((e) => e.pageUrl !== undefined) ? 1 : 0);
+  return MAX_ATTACHED + (list.some((e) => e.captured) ? 1 : 0);
 }
 
 /**
@@ -90,11 +92,11 @@ export function useAttachments(t: Messages["files"]) {
   );
   /** A capture of the page, with the page it was taken on; null when the report is full. */
   const addCapture = useCallback(
-    (file: File, pageUrl: string): Entry | null => {
+    (file: File, pageUrl?: string): Entry | null => {
       const current = latest.current;
       const ready = current.filter((entry) => !entry.refusal);
       if (ready.length >= MAX_ATTACHED + 1) return null;
-      const entry: Entry = { id: id(), file, pageUrl };
+      const entry: Entry = { id: id(), file, captured: true, pageUrl };
       commit([...ready, entry, ...current.filter((e) => e.refusal)]);
       return entry;
     },

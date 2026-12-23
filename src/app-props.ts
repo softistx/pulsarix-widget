@@ -4,6 +4,7 @@ import type {
   LauncherPlacement,
   Locale,
   MetadataEntry,
+  PageUrlOption,
 } from "./config";
 import type { Messages } from "./core/messages";
 import type { SubmitDetail } from "./modules/report/components/report-flow";
@@ -38,6 +39,8 @@ export interface AppProps {
   fields?: HostFields;
   /** The integrator's privacy page, linked in the privacy line. */
   privacyUrl?: string | null;
+  /** What is sent as the page's address (default: its origin and path). */
+  pageUrl?: PageUrlOption;
   /** The host's signed identity token; with it the edge tab opens a menu: make a new request, or My requests (one view each, no tabs). */
   identity?: string | null;
   onOpenChange: (open: boolean) => void;

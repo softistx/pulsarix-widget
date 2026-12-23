@@ -55,6 +55,12 @@ export interface WidgetConfig {
   identity: string | null;
 }
 
+/**
+ * What the widget sends as the page's address: `false` for none; a function for what it returns
+ * (`undefined` for none). Without the option, the origin and path of the page.
+ */
+export type PageUrlOption = false | ((url: URL) => string | undefined);
+
 export interface MetadataEntry {
   key: string;
   value: string;
@@ -98,6 +104,7 @@ export const OBSERVED_ATTRIBUTES = [
   "mask-text",
   "attachments",
   "privacy-url",
+  "page-url",
   "prefill-email",
   "prefill-title",
   "metadata",

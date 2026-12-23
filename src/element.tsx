@@ -6,6 +6,7 @@ import {
   identityOf,
   type Locale,
   OBSERVED_ATTRIBUTES,
+  type PageUrlOption,
   readConfig,
   type ThemeMode,
   type WidgetConfig,
@@ -45,6 +46,8 @@ export type WidgetEvent =
 export class PulsarixWidgetElement extends HTMLElement {
   /** The version of the contract the npm shell checks (see `contract.ts`). */
   static readonly contract = CONTRACT_VERSION;
+  /** Says this element applies `pageUrl`; an older one would ignore it. */
+  static readonly pageUrlOption = true;
   static observedAttributes = [...OBSERVED_ATTRIBUTES];
 
   #root: Root | null = null;
@@ -72,6 +75,21 @@ export class PulsarixWidgetElement extends HTMLElement {
    */
   #identity: string | null = null;
   #launcherVisible = true;
+  #pageUrl: PageUrlOption | undefined;
+
+  /**
+   * The `pageUrl` option (see `mount()`). The property wins over the `page-url` attribute, which
+   * can only say "send none": any value of it does.
+   */
+  get pageUrl(): PageUrlOption | undefined {
+    if (this.#pageUrl !== undefined) return this.#pageUrl;
+    return this.hasAttribute("page-url") ? false : undefined;
+  }
+
+  set pageUrl(value: PageUrlOption | undefined) {
+    this.#pageUrl = value;
+    this.#render();
+  }
 
   get config(): WidgetConfig {
     const config = readConfig((name) => this.getAttribute(name));
@@ -86,6 +104,12 @@ export class PulsarixWidgetElement extends HTMLElement {
 
   connectedCallback() {
     if (this.#root) return;
+    // Set before the element was defined, `pageUrl` is an own property hiding the accessor.
+    if (Object.hasOwn(this, "pageUrl")) {
+      const early = this.pageUrl;
+      delete (this as { pageUrl?: PageUrlOption }).pageUrl;
+      this.pageUrl = early;
+    }
     this.#shadow = this.shadowRoot ?? this.attachShadow({ mode: "open" });
     this.#releaseBase = adoptStyles(this.#shadow, widgetCss);
     this.#root = createRoot(this.#shadow);
@@ -243,6 +267,7 @@ export class PulsarixWidgetElement extends HTMLElement {
         metadata={config.metadata}
         fields={config.fields}
         privacyUrl={config.privacyUrl}
+        pageUrl={this.pageUrl}
         identity={config.identity}
         placement={config.launcher}
         onOpenChange={(next) => this.#setOpen(next)}

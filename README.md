@@ -248,6 +248,7 @@ and the types `PulsarixWidgetElement`, `MountMetadata`, `MountOptions`,
 | `inheritTheme` | `boolean`                                                     | `true`: wear the host's `@softistx/material` theme          |
 | `launcher`     | `boolean \| "auto" \| "pill" \| "icon" \| { side?, offset? }` | `{ side: "right", offset: 0.72 }` (`false` removes the tab) |
 | `identity`     | `string \| null`                                              | none: today's form only (see "Identified reporters")        |
+| `pageUrl`      | `false \| ((url: URL) => string \| undefined)`                | the page's origin and path ("The page address")             |
 | `target`       | `Element`                                                     | `document.body`                                             |
 | `mode`         | `"hosted" \| "bundled"`                                       | `"hosted"`                                                  |
 | `nonce`        | `string`                                                      | the first `script[nonce]` of the document (hosted mode)     |
@@ -556,6 +557,45 @@ or use the npm route.
 
 With the npm route, call `widget.identify(token)` on the handle `mount()` returned. See
 [docs/integration.md](docs/integration.md) for the whole integration, CSP and troubleshooting.
+
+## The page address
+
+By default a report carries the address of the page (origin and path, no query or fragment), and so does
+each screenshot. If your paths hold names or ids you do not want to send, say so (needs widget 0.14.0):
+
+```ts
+mount({ projectKey: "pk_live_xxx", apiBase, pageUrl: false }); // no address at all
+
+mount({
+  projectKey: "pk_live_xxx",
+  apiBase,
+  // e.g. send the route's shape instead of the room's name
+  pageUrl: (url) =>
+    `${url.origin}${url.pathname.replace(/\/rooms\/[^/]+/, "/rooms/:id")}`,
+});
+```
+
+- The function gets the address already stripped of query and fragment. It is called when a screenshot
+  is taken and again when the report is sent, so client-side navigation is respected.
+- Return an absolute http(s) URL: the API keeps nothing else. A `?` or `#` part is cut.
+- `undefined`, an empty string, any other value or a throw sends no address, never the real one.
+- With `pageUrl` set, attachments are uploaded with `fetch` and send only your origin as `Referer`, so
+  their progress bar jumps from 0 to 100. The widget's other requests always send only your origin.
+- The script tag can only turn the address off, with `data-page-url` (any value). For a function, call
+  `PulsarixWidget.init({ ..., pageUrl })` on a tag without `data-project-key`, or use the npm route.
+- **What the widget does not control**: your own `metadata`, `fields` and `prefill`, the pixels of a
+  screenshot (an address your page prints stays visible; the reporter can redact it), and the
+  `Referer` of the icon sheets' request, which follows your page's `Referrer-Policy`. The browser's
+  default (`strict-origin-when-cross-origin`) sends only your origin to another origin; if your policy
+  is `unsafe-url` or `no-referrer-when-downgrade`, tighten it. Same for your own `<script>` tag: add
+  `referrerpolicy="origin"` to it.
+
+**How to be sure it is applied.** The hosted widget can be older than your package. With `mount()`,
+a hosted loader that does not know `pageUrl` is not used (the bundled widget applies it, with one
+`console.warn`), and if an older widget is already on the page nothing is shown (`onError`). With the
+script tag there is no package to check for you: a loader older than 0.14.0 ignores `data-page-url`
+silently. Check `PulsarixWidget.pageUrlOption === true` in the console, or send a test report and look
+at its page.
 
 ## Screenshots
 

@@ -2,6 +2,7 @@ import type {
   LauncherMode,
   LauncherPlacement,
   Locale,
+  PageUrlOption,
   ThemeMode,
 } from "./config";
 import {
@@ -46,6 +47,13 @@ export interface MountOptions {
    * field, the value of a hidden one.
    */
   fields?: MountFields;
+  /**
+   * The page address sent with a report and each screenshot. By default the page's origin and
+   * path. `false`: none leaves the browser. A function: it gets that address (no query, no
+   * fragment) when a capture is taken and when the report is sent, and what it returns is sent
+   * (cut at any `?` or `#`); `undefined`, or a throw, sends none. Needs widget 0.14.0.
+   */
+  pageUrl?: PageUrlOption;
   /** Link to your own privacy page, shown after the privacy line (http or https). */
   privacyUrl?: string;
   /**
@@ -110,12 +118,19 @@ let current: WidgetHandle | null = null;
  */
 export function mount(options: MountOptions): WidgetHandle {
   if (current?.element.isConnected) {
+    // The one option a second call still applies: it only ever says what not to send.
+    if (options.pageUrl !== undefined)
+      current.element.pageUrl = options.pageUrl;
     console.warn(
       "[pulsarix] the widget is already mounted; the second mount is ignored",
     );
     return current;
   }
   defineWidget();
+  // An older widget already defined on this page would ignore the option: show nothing instead.
+  const defined = customElements.get(TAG_NAME) as { pageUrlOption?: boolean };
+  if (options.pageUrl !== undefined && !defined.pageUrlOption)
+    throw new Error("the widget on this page does not know the pageUrl option");
   const element = document.createElement(TAG_NAME) as PulsarixWidgetElement;
   applyOptions(element, options);
   if (options.identity) element.identify(options.identity);
@@ -173,6 +188,9 @@ export function applyOptions(element: HTMLElement, options: MountOptions) {
   put("mask-text", options.maskText && "true");
   put("attachments", options.attachments === false && "false");
   put("privacy-url", options.privacyUrl);
+  // A function cannot be an attribute: a property, set before the element can send anything.
+  if (options.pageUrl !== undefined)
+    (element as PulsarixWidgetElement).pageUrl = options.pageUrl;
   put("prefill-email", options.prefill?.email);
   put("prefill-title", options.prefill?.title);
   put("metadata", options.metadata && JSON.stringify(options.metadata));
