@@ -106,6 +106,8 @@ export const EN: Messages = {
   },
   privacy:
     "Your e-mail, if given, the address of this page and your browser are sent with the request.",
+  privacyNoAddress:
+    "Your e-mail, if given, and your browser are sent with the request.",
   privacyLink: "Privacy policy",
   submit: "Send",
   errors: {

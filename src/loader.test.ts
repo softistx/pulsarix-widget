@@ -278,3 +278,45 @@ test("destroy() clears the queued holds", async () => {
   await api.init({ projectKey: "pk_live_abc" });
   expect(g.__stubOpened).toEqual([]);
 });
+
+test("the loader says it applies pageUrl, and a later init still applies it", async () => {
+  const options: Record<string, unknown>[] = [];
+  g.__WIDGET_FILE__ = STUB;
+  g.__stubMounts = 0;
+  g.__stubOpened = [];
+  g.__stubOptions = options;
+  g.__stubGate = Promise.resolve();
+  const api = pulsarix() as Api & { pageUrlOption?: boolean };
+  expect(api.pageUrlOption).toBe(true);
+  const loading = api.init({ projectKey: "pk_live_abc" });
+  api.init({ projectKey: "pk_live_abc", pageUrl: false } as never);
+  await loading;
+  const element = (
+    globalThis as unknown as { __stubElement: { pageUrl?: unknown } }
+  ).__stubElement;
+  expect(element.pageUrl).toBe(false);
+  Reflect.deleteProperty(globalThis, "__stubElement");
+});
+
+test("data-page-url on the script tag sends none, whatever its value", async () => {
+  const options: Record<string, unknown>[] = [];
+  g.__WIDGET_FILE__ = STUB;
+  g.__stubMounts = 0;
+  g.__stubOpened = [];
+  g.__stubOptions = options;
+  g.__stubGate = Promise.resolve();
+  const script = document.createElement("script");
+  Object.assign(script.dataset, { projectKey: "pk_live_abc", pageUrl: "" });
+  Object.defineProperty(document, "currentScript", {
+    configurable: true,
+    get: () => script,
+  });
+  try {
+    const path = `./loader?page-url-${Date.now()}`;
+    await import(path);
+    await pulsarix().init({ projectKey: "pk_live_abc" });
+    expect(options[0]?.pageUrl).toBe(false);
+  } finally {
+    Reflect.deleteProperty(document, "currentScript");
+  }
+});

@@ -24,6 +24,8 @@ export interface ThreadProps {
   /** The token was refused or expired (the page hears `pulsarix:error`). */
   onError: (detail: { code: string }) => void;
   onBack: () => void;
+  /** The host set `pageUrl`: replies' files go up without the page's path. */
+  privateUploads?: boolean;
 }
 
 /**
@@ -42,6 +44,7 @@ export default function Thread({
   onReply,
   onError,
   onBack,
+  privateUploads,
 }: ThreadProps) {
   const text = REQUESTS_MESSAGES[locale];
   const t = text.thread;
@@ -52,7 +55,13 @@ export default function Thread({
     onReply,
     onError,
   });
-  const reply = useReply({ ...ids, text, read, aborted });
+  const reply = useReply({
+    ...ids,
+    text,
+    read,
+    aborted,
+    privateUploads,
+  });
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
   const time = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",

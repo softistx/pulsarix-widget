@@ -32,6 +32,8 @@ interface Call {
 /** The hosted loader's global, as far as the shell needs it. */
 interface HostedApi extends Driver {
   contract?: number;
+  /** Set by a loader whose widget applies `pageUrl`. */
+  pageUrlOption?: boolean;
   init(options: MountOptions & { contract: number }): Promise<void>;
 }
 
@@ -69,6 +71,7 @@ function loadLoader(src: string, nonce: string | undefined): Promise<void> {
     const script = document.createElement("script");
     script.src = src;
     script.async = true;
+    script.referrerPolicy = "origin";
     script.dataset.pulsarixLoader = "";
     if (nonce) {
       script.nonce = nonce;
@@ -200,6 +203,13 @@ export function mount(options: MountOptions): WidgetHandle {
       const api = hostedApi();
       if (!api) throw new Error("the loader did not define the widget API");
       checkContract(api.contract, "the hosted loader");
+      // A privacy option is never silently ignored: a hosted widget that does not know it is
+      // not used (and one a script tag already started is removed).
+      const needsPageUrl = options.pageUrl !== undefined;
+      if (needsPageUrl && !api.pageUrlOption) {
+        api.destroy();
+        throw new Fallback("the hosted loader does not know pageUrl");
+      }
       hosted = api;
       const {
         mode: _m,
@@ -213,10 +223,12 @@ export function mount(options: MountOptions): WidgetHandle {
       await within(customElements.whenDefined(TAG_NAME));
       if (dead) return;
       const element = customElements.get(TAG_NAME) as
-        | { contract?: number }
+        | { contract?: number; pageUrlOption?: boolean }
         | undefined;
       try {
         checkContract(element?.contract, "the hosted element");
+        if (needsPageUrl && !element?.pageUrlOption)
+          throw new Error("the hosted element does not know pageUrl");
       } catch (error) {
         api.destroy();
         hosted = null;

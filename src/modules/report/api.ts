@@ -107,6 +107,8 @@ export async function fetchWidgetForm({
         },
         body: JSON.stringify({ id, variables: { publicKey } }),
         credentials: "omit",
+        // Only the origin in `Referer`: the API never needs the page's path.
+        referrerPolicy: "origin",
         signal,
       },
     );

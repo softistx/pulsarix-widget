@@ -17,6 +17,7 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
+import type { AppProps } from "../../../app-props";
 import { MESSAGES } from "../../../core/messages";
 
 setDefaultTimeout(30_000);
@@ -166,7 +167,13 @@ afterEach(() => {
   globalThis.createImageBitmap = realBitmap;
 });
 
-function Host({ onSubmitted }: { onSubmitted: (detail: unknown) => void }) {
+function Host({
+  onSubmitted,
+  pageUrl,
+}: {
+  onSubmitted: (detail: unknown) => void;
+  pageUrl?: AppProps["pageUrl"];
+}) {
   const [open, setOpen] = useState(true);
   return (
     <App
@@ -182,13 +189,14 @@ function Host({ onSubmitted }: { onSubmitted: (detail: unknown) => void }) {
       onError={() => {}}
       minFillMs={0}
       retryDelayMs={1}
+      pageUrl={pageUrl}
     />
   );
 }
 
-function setup() {
+function setup(pageUrl?: AppProps["pageUrl"]) {
   const onSubmitted = mock((_: unknown) => {});
-  render(<Host onSubmitted={onSubmitted} />);
+  render(<Host onSubmitted={onSubmitted} pageUrl={pageUrl} />);
   return { user: userEvent.setup({ applyAccept: false }), onSubmitted };
 }
 
@@ -439,5 +447,80 @@ describe("the editor opens on capture and upload, and each capture keeps its pag
     expect(
       await screen.findByText("A request takes 3 files at most."),
     ).toBeTruthy();
+  });
+});
+
+describe("the pageUrl option through the form", () => {
+  const originalUrl = window.location.href;
+  afterEach(() => window.history.pushState({}, "", originalUrl));
+
+  /** The fetches that are uploads: with `pageUrl` set they are not `XMLHttpRequest`s. */
+  function watchUploads() {
+    const inner = globalThis.fetch;
+    const uploads: RequestInit[] = [];
+    const posts: RequestInit[] = [];
+    globalThis.fetch = mock(async (url: string, init: RequestInit) => {
+      if (init.method === "PUT") {
+        uploads.push(init);
+        return new Response("{}", { status: 200 });
+      }
+      if (init.method === "POST") posts.push(init);
+      return inner(url, init);
+    }) as unknown as typeof fetch;
+    return { uploads, posts };
+  }
+
+  test("false: a capture goes up as the screenshot and no address leaves", async () => {
+    window.history.pushState({}, "", "/rooms/secret-room-name");
+    const { uploads, posts } = watchUploads();
+    const { user, onSubmitted } = setup(false);
+    await shoot(user);
+    expect(screen.queryByText(/Captured on/)).toBeNull();
+    expect(screen.queryByText(MESSAGES.en.privacy)).toBeNull();
+    await send(user);
+    await waitFor(() => expect(onSubmitted).toHaveBeenCalledTimes(1));
+    expect(declared.map((file) => file.role)).toEqual(["screenshot"]);
+    expect(lastInput.pageUrl).toBeUndefined();
+    expect(lastInput.metadata).toBeUndefined();
+    expect(JSON.stringify(lastInput)).not.toContain("secret-room-name");
+    expect(puts).toHaveLength(0);
+    expect(uploads).toHaveLength(1);
+    for (const init of [...uploads, ...posts]) {
+      expect(init.referrerPolicy).toBe("origin");
+      expect(init.credentials).toBe("omit");
+    }
+  });
+
+  test("a function is read at the capture and again at the send", async () => {
+    watchUploads();
+    const template = (url: URL) =>
+      `${url.origin}/${url.pathname.split("/")[1]}/:id`;
+    const { user, onSubmitted } = setup(template);
+    window.history.pushState({}, "", "/rooms/alpha");
+    await shoot(user);
+    window.history.pushState({}, "", "/people/bravo");
+    await shoot(user);
+    await send(user);
+    await waitFor(() => expect(onSubmitted).toHaveBeenCalledTimes(1));
+    expect(lastInput.pageUrl).toBe(`${location.origin}/rooms/:id`);
+    expect(lastInput.metadata).toEqual([
+      { key: "capture-1-page", value: `${location.origin}/rooms/:id` },
+      { key: "capture-2-page", value: `${location.origin}/people/:id` },
+    ]);
+    expect(JSON.stringify(lastInput)).not.toContain("alpha");
+    expect(JSON.stringify(lastInput)).not.toContain("bravo");
+  });
+
+  test("a function that throws sends no address and the report still goes", async () => {
+    watchUploads();
+    const { user, onSubmitted } = setup(() => {
+      throw new Error("boom");
+    });
+    await shoot(user);
+    await send(user);
+    await waitFor(() => expect(onSubmitted).toHaveBeenCalledTimes(1));
+    expect(lastInput.pageUrl).toBeUndefined();
+    expect(lastInput.metadata).toBeUndefined();
+    expect(declared.map((file) => file.role)).toEqual(["screenshot"]);
   });
 });

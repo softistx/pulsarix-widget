@@ -43,10 +43,10 @@ const snapshot = (options: PulsarixOptions): Applied => ({
 
 /**
  * Mounts the widget once the component is on the client and returns its handle (`null` before
- * that, and on the server). A change of `projectKey` or `apiBase` remounts it; `theme`, `locale`,
- * `metadata`, `fields`, `identity` and `launcherVisible` are applied to the live widget (no remount, so a
- * report being typed is kept). The other options (`accentColor`, `launcher`, `prefill`, ...) are
- * read at mount.
+ * that, and on the server). A change of `projectKey`, `apiBase` or the kind of `pageUrl` (none, or
+ * a function) remounts it; `theme`, `locale`, `metadata`, `fields`, `identity` and
+ * `launcherVisible` are applied to the live widget (no remount, so a report being typed is kept).
+ * The other options (`accentColor`, `launcher`, `prefill`, ...) are read at mount.
  */
 export function usePulsarix(options: PulsarixOptions): WidgetHandle | null {
   const [handle, setHandle] = useState<WidgetHandle | null>(null);
@@ -54,8 +54,10 @@ export function usePulsarix(options: PulsarixOptions): WidgetHandle | null {
   latest.current = options;
   const applied = useRef<Applied | null>(null);
   const { projectKey, apiBase } = options;
+  // A change between "default", "none" and "a function" remounts; a new function does not.
+  const addressMode = typeof options.pageUrl;
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: only the project and the API origin remount
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only the project, the API origin and the kind of pageUrl remount
   useEffect(() => {
     let cancelled = false;
     let live: WidgetHandle | undefined;
@@ -63,6 +65,12 @@ export function usePulsarix(options: PulsarixOptions): WidgetHandle | null {
       .then(({ mount }) => {
         if (cancelled) return;
         const { launcherVisible, ...rest } = latest.current;
+        // A function given inline changes at each render: the widget calls the latest one.
+        if (typeof rest.pageUrl === "function")
+          rest.pageUrl = (url) => {
+            const now = latest.current.pageUrl;
+            return typeof now === "function" ? now(url) : undefined;
+          };
         live = mount({ ...rest, identity: rest.identity ?? undefined });
         applied.current = snapshot(latest.current);
         if (launcherVisible === false) live.setLauncherVisible(false);
@@ -78,7 +86,7 @@ export function usePulsarix(options: PulsarixOptions): WidgetHandle | null {
       live?.destroy();
       setHandle(null);
     };
-  }, [projectKey, apiBase]);
+  }, [projectKey, apiBase, addressMode]);
 
   const { theme, locale, identity, launcherVisible } = options;
   const metadata = JSON.stringify(options.metadata ?? null);

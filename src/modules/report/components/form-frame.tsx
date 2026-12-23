@@ -51,6 +51,7 @@ export function FormFooter({
   blocked,
   privacyUrl,
   showPrivacy,
+  noAddress,
 }: {
   messages: Messages;
   onClose: () => void;
@@ -59,6 +60,7 @@ export function FormFooter({
   privacyUrl?: string | null;
   /** The reporter is anonymous: the privacy caption sits under the actions. */
   showPrivacy?: boolean;
+  noAddress?: boolean;
 }) {
   return (
     <DialogFooter className="flex-wrap">
@@ -76,7 +78,11 @@ export function FormFooter({
       </Button>
       {showPrivacy ? (
         <p className="order-last flex-[0_0_100%]! text-muted-foreground text-xs">
-          <PrivacyNote messages={messages} privacyUrl={privacyUrl} />
+          <PrivacyNote
+            messages={messages}
+            privacyUrl={privacyUrl}
+            noAddress={noAddress}
+          />
         </p>
       ) : null}
     </DialogFooter>

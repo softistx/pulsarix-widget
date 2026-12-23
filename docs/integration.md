@@ -397,6 +397,7 @@ Script-tag attributes and `init` / `mount` options (all optional except the key)
 | `data-privacy-url` / `privacyUrl`                    | an http(s) link to your privacy page                               |
 | `data-prefill-email`, `data-prefill-title`           | starting values of the form                                        |
 | `data-identity` / `identity`                         | the signed token (section 3)                                       |
+| `data-page-url` / `pageUrl`                          | no page address, or your own (README, "The page address"; 0.14.0)  |
 | `data-metadata` / `metadata`                         | a JSON object of strings stored with each report                   |
 | `data-fields` / `fields`                             | values for the project form's fields, by host key (below)          |
 
@@ -436,7 +437,8 @@ PulsarixWidget.setFields({ order: nextOrderId, plan: user.plan });
 
 The accepted value per field kind and the limits are in the README, "Values from your page".
 
-The page address is sent without its query or fragment.
+The page address is sent without its query or fragment, and `pageUrl` can narrow or withhold it (README,
+"The page address").
 
 ## 6. Events
 
@@ -498,6 +500,7 @@ never sits on the production key.
 | `signPulsarixIdentity: the token is N characters ...`, `now must return milliseconds`, `... must be ...`                                                                     | an option the API would refuse                                                                                                                                                                                                                   | fix the named option; the message says which                                                                                                                                                    |
 | Blocked by CSP in the console                                                                                                                                                | the pulsarix host is missing from `script-src` or `connect-src`, or a strict `style-src` has no nonce                                                                                                                                            | section 4                                                                                                                                                                                       |
 | `identify()` seems ignored                                                                                                                                                   | the token is malformed (anything that is not `<payload>.<signature>` is dropped)                                                                                                                                                                 | pass the string `signPulsarixIdentity` returned, unchanged                                                                                                                                      |
+| reports still carry the page address although `data-page-url` is set                                                                                                         | the hosted widget is older than 0.14.0                                                                                                                                                                                                           | check `PulsarixWidget.pageUrlOption === true`; update the pulsarix host                                                                                                                         |
 
 ## 9. Inheriting the host app's theme
 

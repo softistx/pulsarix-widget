@@ -109,6 +109,8 @@ export async function publicCall<I extends PersistedId>({
       },
       body: JSON.stringify({ id, variables }),
       credentials: "omit",
+      // Only the origin in `Referer`: the API never needs the page's path.
+      referrerPolicy: "origin",
       signal,
     });
   } catch (error) {
@@ -169,6 +171,8 @@ export async function fetchThumbnail({
   const response = await doFetch(url, {
     headers: { "accept-language": locale, [IDENTITY_HEADER]: identity },
     credentials: "omit",
+    // Only the origin in `Referer`: the API never needs the page's path.
+    referrerPolicy: "origin",
     signal,
   });
   if (!response.ok) throw new IntakeError("network", `http-${response.status}`);

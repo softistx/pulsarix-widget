@@ -7,8 +7,8 @@ export function editName(
   items: Entry[],
   t: Messages["screenshot"],
 ): string {
-  if (item.pageUrl === undefined) return `${t.edit} ${item.file.name}`;
-  const n = items.filter((i) => i.pageUrl !== undefined).indexOf(item) + 1;
+  if (!item.captured) return `${t.edit} ${item.file.name}`;
+  const n = items.filter((i) => i.captured).indexOf(item) + 1;
   return t.editCapture(n);
 }
 

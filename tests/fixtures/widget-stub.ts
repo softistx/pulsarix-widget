@@ -4,12 +4,16 @@ const state = globalThis as unknown as {
   __stubMounts: number;
   __stubOpened?: string[];
   __stubOptions?: unknown[];
+  __stubElement?: { pageUrl?: unknown };
 };
 await state.__stubGate;
 export function mount(options?: unknown) {
   state.__stubMounts++;
   state.__stubOptions?.push(options);
+  const element: { pageUrl?: unknown } = {};
+  state.__stubElement = element;
   return {
+    element,
     open: () => state.__stubOpened?.push("open"),
     close: () => state.__stubOpened?.push("close"),
     setLauncherVisible: (visible: boolean) =>

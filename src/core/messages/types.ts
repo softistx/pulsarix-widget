@@ -96,6 +96,8 @@ export interface Messages {
   };
   /** What is sent with a report (shown to an anonymous reporter). */
   privacy: string;
+  /** The same line when the host sends no page address. */
+  privacyNoAddress: string;
   /** The link text to the integrator's privacy page. */
   privacyLink: string;
   submit: string;

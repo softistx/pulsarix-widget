@@ -58,6 +58,8 @@ export async function streamRequests({
       const response = await doFetch(url, {
         headers: { [IDENTITY_HEADER]: identity, accept: "text/event-stream" },
         credentials: "omit",
+        // Only the origin in `Referer`: the API never needs the page's path.
+        referrerPolicy: "origin",
         signal,
       });
       if (!response.ok || !response.body) {

@@ -176,13 +176,15 @@ export function ReportFields({
 export function PrivacyNote({
   messages,
   privacyUrl,
+  noAddress,
 }: {
   messages: Messages;
   privacyUrl?: string | null;
+  noAddress?: boolean;
 }) {
   return (
     <>
-      {messages.privacy}
+      {noAddress ? messages.privacyNoAddress : messages.privacy}
       {privacyUrl ? (
         <>
           {" "}

@@ -19,6 +19,7 @@ interface InitOptions {
   maskText?: boolean;
   attachments?: boolean;
   privacyUrl?: string;
+  pageUrl?: false | ((url: URL) => string | undefined);
   prefill?: { email?: string; title?: string };
   metadata?: unknown;
   fields?: unknown;
@@ -28,6 +29,7 @@ interface InitOptions {
 }
 
 interface Handle {
+  element: { pageUrl?: InitOptions["pageUrl"] };
   open(): void;
   close(): void;
   setLauncherVisible(visible: boolean): void;
@@ -74,7 +76,15 @@ function whenReady(fn: (h: Handle) => void, key?: string) {
 }
 
 function init(given: InitOptions): Promise<void> {
-  if (loading) return loading;
+  if (loading) {
+    // The one option a later call still applies (a script tag may have started the widget).
+    const { pageUrl } = given;
+    if (pageUrl !== undefined)
+      whenReady((h) => {
+        h.element.pageUrl = pageUrl;
+      }, "pageUrl");
+    return loading;
+  }
   // A caller newer than this bundle cannot be driven: refuse, never half-mount.
   if (given.contract !== undefined && given.contract > CONTRACT_VERSION) {
     console.warn("[pulsarix] this widget is older than the page asks for");
@@ -102,6 +112,7 @@ function init(given: InitOptions): Promise<void> {
 
 window.PulsarixWidget = {
   contract: CONTRACT_VERSION,
+  pageUrlOption: true,
   init,
   open: () => whenReady((h) => h.open()),
   close: () => whenReady((h) => h.close()),
@@ -167,6 +178,8 @@ if (data?.projectKey) {
     maskText: data.maskText === "true" ? true : undefined,
     attachments: data.attachments === "false" ? false : undefined,
     privacyUrl: data.privacyUrl,
+    // An attribute can only say "send none"; a function goes through `init` or `mount()`.
+    pageUrl: data.pageUrl === undefined ? undefined : false,
     prefill:
       data.prefillEmail || data.prefillTitle
         ? { email: data.prefillEmail, title: data.prefillTitle }

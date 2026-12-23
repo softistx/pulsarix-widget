@@ -14,6 +14,8 @@ export interface UseReplyOptions {
   requestId: string;
   read: () => Promise<void>;
   aborted: RefObject<AbortController>;
+  /** The host set `pageUrl`: see `putFile`. */
+  privateUploads?: boolean;
 }
 
 /** A message of the reporter that the API may not have yet: shown at once, then sent or failed. */
@@ -37,6 +39,7 @@ export function useReply({
   requestId,
   read,
   aborted,
+  privateUploads,
 }: UseReplyOptions) {
   const t = text.thread;
   const [value, setValue] = useState("");
@@ -87,6 +90,7 @@ export function useReply({
         files: attached,
         tickets: reply.files,
         signal: aborted.current.signal,
+        privateUploads,
       });
       if (aborted.current.signal.aborted) return;
       mark(key, "sent");

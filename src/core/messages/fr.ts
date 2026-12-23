@@ -116,6 +116,8 @@ export const FR: Messages = {
   },
   privacy:
     "Votre e-mail, s'il est donné, l'adresse de cette page et votre navigateur sont envoyés avec la demande.",
+  privacyNoAddress:
+    "Votre e-mail, s'il est donné, et votre navigateur sont envoyés avec la demande.",
   privacyLink: "Politique de confidentialité",
   submit: "Envoyer",
   errors: {
