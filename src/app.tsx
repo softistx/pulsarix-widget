@@ -7,9 +7,12 @@ import {
   I18nProvider,
   PortalContainerProvider,
 } from "@softistx/material/embed";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { AppProps } from "./app-props";
+import { bundledLanguage } from "./config";
 import { IconSheets } from "./core/icon-sheets";
+import { messagesWith } from "./core/messages/catalogue";
+import { TextsContext, useTexts } from "./core/messages/texts";
 import { Launcher } from "./core/shell/launcher";
 import { themeNameFor } from "./core/theme/theme";
 import type { WidgetProject } from "./modules/report/api";
@@ -33,7 +36,7 @@ export type { AppProps } from "./app-props";
 export function App({
   themeName = themeNameFor(null),
   hostTokens,
-  messages,
+  messages: bundled,
   locale,
   projectKey,
   apiBase,
@@ -64,6 +67,14 @@ export function App({
   const [done, setDone] = useState(false);
   // The key's config survives a change of view (the form remounts), not a close.
   const [project, setProject] = useState<WidgetProject | null>(null);
+  // Another language's texts, from the API, over the English ones; English until they arrive.
+  const texts = useTexts(locale, apiBase, projectKey);
+  const messages = useMemo(
+    () => (texts ? messagesWith(bundled, texts, locale) : bundled),
+    [bundled, texts, locale],
+  );
+  // Material words its own labels in English and French only.
+  const language = bundledLanguage(locale) ?? "en";
   const identified = !!identity && !!projectKey && !!apiBase;
   // "My requests" is its own view, with its own title; a dialog opens on the report.
   const [view, setView] = useState<"report" | "requests">("report");
@@ -166,82 +177,84 @@ export function App({
       style={hostTokens}
       lang={locale}
     >
-      {root ? (
-        // `/embed` carries its own i18n context (the `AttachmentList` labels); `initialLanguage`
-        // keeps it from reading the host page's `localStorage`.
-        <IconSheets apiBase={apiBase}>
-          <I18nProvider
-            initialLanguage={locale}
-            supportedLanguages={["en", "fr"]}
-            defaultLanguage={locale}
-          >
-            <PortalContainerProvider container={root}>
-              {launcher ? (
-                <Launcher
-                  messages={messages}
-                  placement={placement}
-                  dockId={DOCK_ID}
-                  visible={launcherVisible}
-                  open={open}
-                  unread={unread}
-                  identified={identified}
-                  fabRef={fab}
-                  onReport={() => {
-                    setEditing(false);
-                    setView("report");
-                    onOpenChange(true);
-                  }}
-                  onRequests={() => {
-                    setEditing(false);
-                    setView("requests");
-                    onOpenChange(true);
-                  }}
-                />
-              ) : null}
-              {/* Temporary, until material#5672 (an anchored panel for widgets, no scrim, a sheet on
+      <TextsContext value={texts}>
+        {root ? (
+          // `/embed` carries its own i18n context (the `AttachmentList` labels); `initialLanguage`
+          // keeps it from reading the host page's `localStorage`.
+          <IconSheets apiBase={apiBase}>
+            <I18nProvider
+              initialLanguage={language}
+              supportedLanguages={["en", "fr"]}
+              defaultLanguage={language}
+            >
+              <PortalContainerProvider container={root}>
+                {launcher ? (
+                  <Launcher
+                    messages={messages}
+                    placement={placement}
+                    dockId={DOCK_ID}
+                    visible={launcherVisible}
+                    open={open}
+                    unread={unread}
+                    identified={identified}
+                    fabRef={fab}
+                    onReport={() => {
+                      setEditing(false);
+                      setView("report");
+                      onOpenChange(true);
+                    }}
+                    onRequests={() => {
+                      setEditing(false);
+                      setView("requests");
+                      onOpenChange(true);
+                    }}
+                  />
+                ) : null}
+                {/* Temporary, until material#5672 (an anchored panel for widgets, no scrim, a sheet on
                   a phone): the task views open in a centred Dialog meanwhile. */}
-              <Dialog open={open} onOpenChange={onOpenChange}>
-                <DialogContent
-                  id={DOCK_ID}
-                  layout="stack"
-                  // The report is "lg" from the lg breakpoint (a two-column grid: title beside e-mail, the type,
-                  // impact and description on full rows, so it shows without scrolling), the requests views "md", the
-                  // confirmation "sm". The editor needs room (px, not rem: the host owns
-                  // the root font size). On a phone every task view (report, requests, thread, editor)
-                  // takes the whole screen (owner, 2026-12-04); only the short confirmation stays a
-                  // bottom sheet.
-                  size={
-                    editing
-                      ? "xl"
-                      : done
-                        ? "sm"
-                        : showing === "report"
-                          ? "lg"
-                          : "md"
-                  }
-                  // Temporary, until @softistx/material#6671 (a grab handle on the bottom-sheet presentation): the sheet
-                  // has the close X of its header and no handle.
-                  mobilePresentation={
-                    done && !editing ? "bottom-sheet" : "fullscreen"
-                  }
-                  className="outline-none"
-                  onCloseAutoFocus={(event) => {
-                    // A hidden or missing opener (launcher off or hidden) cannot take focus:
-                    // let Radix's default run.
-                    const target = fab.current;
-                    if (!target?.isConnected || target.closest("[hidden]"))
-                      return;
-                    event.preventDefault();
-                    target.focus();
-                  }}
-                >
-                  {body}
-                </DialogContent>
-              </Dialog>
-            </PortalContainerProvider>
-          </I18nProvider>
-        </IconSheets>
-      ) : null}
+                <Dialog open={open} onOpenChange={onOpenChange}>
+                  <DialogContent
+                    id={DOCK_ID}
+                    layout="stack"
+                    // The report is "lg" from the lg breakpoint (a two-column grid: title beside e-mail, the type,
+                    // impact and description on full rows, so it shows without scrolling), the requests views "md", the
+                    // confirmation "sm". The editor needs room (px, not rem: the host owns
+                    // the root font size). On a phone every task view (report, requests, thread, editor)
+                    // takes the whole screen (owner, 2026-12-04); only the short confirmation stays a
+                    // bottom sheet.
+                    size={
+                      editing
+                        ? "xl"
+                        : done
+                          ? "sm"
+                          : showing === "report"
+                            ? "lg"
+                            : "md"
+                    }
+                    // Temporary, until @softistx/material#6671 (a grab handle on the bottom-sheet presentation): the sheet
+                    // has the close X of its header and no handle.
+                    mobilePresentation={
+                      done && !editing ? "bottom-sheet" : "fullscreen"
+                    }
+                    className="outline-none"
+                    onCloseAutoFocus={(event) => {
+                      // A hidden or missing opener (launcher off or hidden) cannot take focus:
+                      // let Radix's default run.
+                      const target = fab.current;
+                      if (!target?.isConnected || target.closest("[hidden]"))
+                        return;
+                      event.preventDefault();
+                      target.focus();
+                    }}
+                  >
+                    {body}
+                  </DialogContent>
+                </Dialog>
+              </PortalContainerProvider>
+            </I18nProvider>
+          </IconSheets>
+        ) : null}
+      </TextsContext>
     </div>
   );
 }

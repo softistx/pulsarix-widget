@@ -1,4 +1,3 @@
-import type { Locale } from "../../../config";
 import type { PublicState, RequestFilter } from "../api";
 
 /** The words of "My requests"; they ride in the lazy chunk, not in the main bundle. */
@@ -90,7 +89,23 @@ export interface RequestsMessages {
   };
 }
 
-export const REQUESTS_MESSAGES: Record<Locale, RequestsMessages> = {
+/** The arguments of each function above, by its catalogue key (`requests.` + the path). */
+export const REQUESTS_PARAMS = {
+  "requests.newReplies": ["count"],
+  "requests.open": ["title"],
+  "requests.events.handledBy": ["name"],
+  "requests.events.handledByTeam": ["name"],
+  "requests.events.declinedWhy": ["reason"],
+  "requests.handler.by": ["name"],
+  "requests.handler.byTeam": ["name"],
+  "requests.thread.typing": ["name"],
+  "requests.thread.resolvedNote": ["date"],
+  "requests.thread.filesFailed": ["names"],
+  "requests.privacy.erased": ["count"],
+  "requests.errors.rateLimited": ["minutes"],
+} as const;
+
+export const REQUESTS_MESSAGES: Record<"en" | "fr", RequestsMessages> = {
   en: {
     description: "Follow your requests and read the team's replies.",
     filterLabel: "Filter requests",

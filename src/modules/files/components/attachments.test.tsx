@@ -32,7 +32,6 @@ mock.module("../../screenshot/components/editor-host", () => ({
 }));
 const { App } = await import("../../../app");
 
-import type { Locale } from "../../../config";
 import { MESSAGES } from "../../../core/messages";
 
 interface Declared {
@@ -156,7 +155,7 @@ afterEach(() => {
 const formShown = () =>
   screen.findByRole("textbox", { name: /Summary|Résumé/ });
 
-function setup(options: { locale?: Locale; attachments?: boolean } = {}) {
+function setup(options: { locale?: "en" | "fr"; attachments?: boolean } = {}) {
   const locale = options.locale ?? "en";
   const onSubmitted = mock((_: unknown) => {});
   render(
@@ -187,7 +186,7 @@ const input = () =>
 
 async function fillAndSend(
   user: ReturnType<typeof userEvent.setup>,
-  locale: Locale = "en",
+  locale: "en" | "fr" = "en",
 ) {
   const m = MESSAGES[locale];
   await formShown();

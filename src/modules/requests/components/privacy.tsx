@@ -4,8 +4,8 @@ import type { Locale } from "../../../config";
 import { IntakeError } from "../../../core/api/api";
 import { ButtonIcon } from "../../../core/icon-sheets";
 import { eraseMyData, setRequestEmails } from "../api";
+import { useRequestsText } from "../hooks/use-requests-text";
 import { errorText } from "../model/error-text";
-import { REQUESTS_MESSAGES } from "../model/messages";
 
 export interface PrivacyProps {
   locale: Locale;
@@ -30,7 +30,7 @@ export function Privacy({
   emailsOn: known,
   onErased,
 }: PrivacyProps) {
-  const text = REQUESTS_MESSAGES[locale];
+  const text = useRequestsText(locale);
   const notificationsId = useId();
   const dataId = useId();
   const [emailsOn, setEmailsOn] = useState(known);

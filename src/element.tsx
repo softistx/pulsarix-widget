@@ -2,9 +2,11 @@ import { adoptStyles } from "@softistx/material/embed";
 import { createRoot, type Root } from "react-dom/client";
 import { App } from "./app";
 import {
+  bundledLanguage,
   type HostFields,
   identityOf,
   type Locale,
+  localeTagOf,
   OBSERVED_ATTRIBUTES,
   type PageUrlOption,
   readConfig,
@@ -20,7 +22,6 @@ import widgetCss from "./generated/widget-css";
 export { TAG_NAME };
 
 const THEMES: readonly string[] = ["light", "dark", "auto"];
-const LOCALES: readonly string[] = ["en", "fr"];
 
 /** Values of the project form's fields, by the field's host key. */
 export type MountFields = HostFields;
@@ -178,10 +179,13 @@ export class PulsarixWidgetElement extends HTMLElement {
     this.#render();
   }
 
-  /** Changes the language of the strings at run time; the dialog and its draft stay. */
+  /**
+   * Changes the language at run time (any BCP 47 tag); the dialog and its draft stay. What is not
+   * a tag is ignored.
+   */
   setLocale(locale: Locale) {
-    if (!LOCALES.includes(locale)) return;
-    this.setAttribute("locale", locale);
+    const tag = localeTagOf(locale);
+    if (tag) this.setAttribute("locale", tag);
   }
 
   /**
@@ -252,7 +256,7 @@ export class PulsarixWidgetElement extends HTMLElement {
       <App
         themeName={themeNameFor(config.accentColor)}
         hostTokens={this.#host.current.tokens}
-        messages={MESSAGES[config.locale]}
+        messages={MESSAGES[bundledLanguage(config.locale) ?? "en"]}
         locale={config.locale}
         projectKey={config.projectKey}
         apiBase={config.apiBase}

@@ -35,7 +35,7 @@ interface Window {
     holdLauncher(): () => void;
     identify(token: string | null): void;
     setTheme(theme: "light" | "dark" | "auto"): void;
-    setLocale(locale: "en" | "fr"): void;
+    setLocale(locale: string): void;
     setMetadata(
       metadata: Record<string, string | number | boolean> | null,
     ): void;

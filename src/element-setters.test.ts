@@ -174,9 +174,9 @@ describe("run-time setters", () => {
     expect(typed(h)).toEqual(DRAFT);
   });
 
-  test("setLocale ignores an unsupported locale", () => {
+  test("setLocale ignores what is not a language tag", () => {
     handle = mount({ projectKey: "pk_live_abc", locale: "fr" });
-    handle.setLocale("de" as never);
+    handle.setLocale("not a tag");
     expect(handle.element.config.locale).toBe("fr");
   });
 

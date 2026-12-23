@@ -2,8 +2,8 @@ import { DialogBody } from "@softistx/material/embed";
 import type { Locale } from "../../../config";
 import { reopenRequest, resolveRequest } from "../api";
 import { useReply } from "../hooks/use-reply";
+import { useRequestsText } from "../hooks/use-requests-text";
 import { useThread } from "../hooks/use-thread";
-import { REQUESTS_MESSAGES } from "../model/messages";
 import { RequestAnswers } from "./request-answers";
 import { ThreadAlerts } from "./thread-alerts";
 import { ThreadChat } from "./thread-chat";
@@ -46,7 +46,7 @@ export default function Thread({
   onBack,
   privateUploads,
 }: ThreadProps) {
-  const text = REQUESTS_MESSAGES[locale];
+  const text = useRequestsText(locale);
   const t = text.thread;
   const ids = { locale, apiBase, projectKey, identity, requestId };
   const { detail, load, read, aborted, typist } = useThread({
