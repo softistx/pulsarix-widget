@@ -115,7 +115,7 @@ After this version, widget fixes arrive without any change in your app, within c
         data-project-key="pk_live_xxx"></script>
 ```
 
-Attributes (all optional but the key): `data-locale` (`en` default, `fr`), `data-theme`
+Attributes (all optional but the key): `data-locale` (a BCP 47 tag, `en` default), `data-theme`
 (`light`, `dark`, `auto` default), `data-launcher-side` (`right` default, `left`) and `data-launcher-offset` (a fraction from 0, top, to 1, bottom; `0.72` default),
 `data-accent-color` (a hex seed for the theme; without it the widget wears the host's `@softistx/material` theme, else material's built-in `lavande`), `data-inherit-theme="false"` (never inherit the host's theme; see "Theme"), `data-api-base` (the
 pulsarix origin; defaults to the host that served the loader), `data-launcher="false"` (no
@@ -201,7 +201,7 @@ import { PulsarixWidget } from "@softistx/pulsarix-widget/react";
   apiBase="https://<pulsarix-host>"
   identity={token} // placeholder: the token your server signed for the signed-in user; null signs out
   theme={mode} // placeholder: your app's resolved "light" | "dark" | "auto"
-  locale={locale} // placeholder: your app's language, "en" | "fr"
+  locale={locale} // placeholder: your app's language, a BCP 47 tag
 />;
 ```
 
@@ -242,7 +242,7 @@ and the types `PulsarixWidgetElement`, `MountMetadata`, `MountOptions`,
 | -------------- | ------------------------------------------------------------- | ----------------------------------------------------------- |
 | `projectKey`   | `string`                                                      | required; missing reports `pulsarix:error` `config`         |
 | `apiBase`      | `string`                                                      | none; required on the npm route                             |
-| `locale`       | `"en" \| "fr"`                                                | `"en"`                                                      |
+| `locale`       | `string` (BCP 47 tag)                                         | `"en"`                                                      |
 | `theme`        | `"light" \| "dark" \| "auto"`                                 | `"auto"`                                                    |
 | `accentColor`  | hex string                                                    | none: the built-in `lavande` theme                          |
 | `inheritTheme` | `boolean`                                                     | `true`: wear the host's `@softistx/material` theme          |
@@ -267,13 +267,13 @@ reporter typed.
 
 ```ts
 widget.setTheme("dark"); // "light" | "dark" | "auto"
-widget.setLocale("fr"); // "en" | "fr": the strings re-render
+widget.setLocale("pt-BR"); // any BCP 47 tag: the strings re-render
 widget.setMetadata({ org: "acme", plan: "pro" }); // replaces the metadata of the next report; null clears it
 widget.setFields({ order: "A-1042" }); // replaces the host's field values; null clears them
 ```
 
 The same four exist on the script-tag global (`PulsarixWidget.setTheme("dark")`, ...); a call made before the
-bundle has loaded is queued. An unsupported theme or locale is ignored.
+bundle has loaded is queued. An unsupported theme, or a locale that is not a language tag, is ignored.
 
 - `"auto"` follows the operating system (`prefers-color-scheme`), not your page's own mode. To follow your
   app's Clair / Sombre / Système switch, pass the resolved `"light"` or `"dark"` to `setTheme` whenever it changes.
@@ -356,9 +356,10 @@ and returns focus to the launcher (or to whatever opened it).
   gets an answer without CORS headers, which the browser hides from the widget: it shows as a
   network failure (`pulsarix:error` with `network`), and the text tells the reader to ask the
   site owner whether reports are enabled there.
-- Locales: English (default) and French, from `locale`. The page address (origin and path only,
-  never the query string or the fragment), the browser and the e-mail (if given) are sent with
-  the report; the form says so.
+- Locales: any BCP 47 tag, from `locale` (default English; see
+  [docs/integration.md](docs/integration.md#12-language)). The page address (origin and path only,
+  never the query string or the fragment), the browser, the language tag and the e-mail (if given)
+  are sent with the report; the form says so.
 
 ### A project's own form
 
@@ -552,7 +553,7 @@ export default function App() {
 ```
 
 In a strict-TypeScript host, the script tag's global is not typed: declare it once
-(`declare global { interface Window { PulsarixWidget?: { identify(token: string | null): void; holdLauncher(): () => void; setLocale(locale: "en" | "fr"): void; setTheme(theme: "light" | "dark" | "auto"): void } } }`, adding the methods you call)
+(`declare global { interface Window { PulsarixWidget?: { identify(token: string | null): void; holdLauncher(): () => void; setLocale(locale: string): void; setTheme(theme: "light" | "dark" | "auto"): void } } }`, adding the methods you call)
 or use the npm route.
 
 With the npm route, call `widget.identify(token)` on the handle `mount()` returned. See
@@ -667,7 +668,8 @@ the report goes out.
   the file's name chip. Capture renders the page without a prompt; `display-capture` in the
   host's `Permissions-Policy` is needed only for its screen-share fallback.
 - The list's own labels (the "Attachments" name, "Remove") come from `@softistx/material/embed`
-  and follow the widget's locale through `I18nProvider`, like every refusal and the confirmation.
+  and follow the widget's locale through `I18nProvider` in English and French (English for any other
+  language).
 - An API that sends no `attachments` in `widgetForm`, or a failed read, shows no file
   controls (the widget then behaves as v1).
 

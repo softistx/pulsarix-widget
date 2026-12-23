@@ -10,8 +10,8 @@ import { ButtonIcon } from "../../../core/icon-sheets";
 import type { Messages } from "../../../core/messages";
 import type { RequestCounts, RequestFilter, RequestSummary } from "../api";
 import type { useRequestList } from "../hooks/use-request-list";
+import { useRequestsText } from "../hooks/use-requests-text";
 import { errorText } from "../model/error-text";
-import { REQUESTS_MESSAGES } from "../model/messages";
 import { RequestList } from "./request-list";
 
 const FILTERS: RequestFilter[] = ["OPEN", "RESOLVED", "DECLINED", "ALL"];
@@ -39,7 +39,7 @@ export function RequestsListBody({
   onOpen: (request: RequestSummary) => void;
   onNewRequest: () => void;
 }) {
-  const text = REQUESTS_MESSAGES[locale];
+  const text = useRequestsText(locale);
   const { filter, counts, nodes, load } = list;
   const total = counts?.all ?? null;
   return (

@@ -93,9 +93,13 @@ follow yet, the rule is the target and names its slice (tracking issue #134).
   the `PersistedId` union of the operation ids and the `PersistedOperations` map (variables and result by
   id) that types `publicCall`; each operation's root field must be named after its id. `generate:check` fails when it is stale. `verify`
   runs both checks.
-- **i18n**: recorded departure from the UI's catalogue and `check:i18n`. Messages are typed TS
-  catalogues (`Messages`): there is no ICU runtime to ship, and the compiler enforces parity between
-  languages.
+- **i18n**: recorded departure from the UI's catalogue and `check:i18n`. English and French are typed
+  TS catalogues (`Messages`, and `RequestsMessages` in the lazy chunk): no ICU runtime to ship, and the
+  compiler enforces parity between them. `locale` is any BCP 47 tag; another language comes as ICU
+  messages from the API (`widgetTexts`), laid over English (`src/core/messages`: `icu.ts` is the small
+  formatter, `overlay.ts` falls back to English key by key). `messages/en.json` is the translators'
+  source: `src/catalogue.test.ts` fails when its keys or its English drift from the typed ones. A new
+  function message also needs its argument names (`MESSAGE_PARAMS`, `REQUESTS_PARAMS`).
 - **Errors** (alignment W1, #134): the API's catalogue words `intake.errors.*`, and the widget shows
   the API's message. Waits come from `extensions.minutes`; nothing is parsed from a message. Local words
   exist only for `network`, `config` (a non-API refusal included), unreachable, a lapsed live-stream

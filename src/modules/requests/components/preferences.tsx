@@ -4,7 +4,7 @@ import {
   DialogTitle,
 } from "@softistx/material/embed";
 import type { Locale } from "../../../config";
-import { REQUESTS_MESSAGES } from "../model/messages";
+import { useRequestsText } from "../hooks/use-requests-text";
 import { Privacy, type PrivacyProps } from "./privacy";
 import { BackButton } from "./thread-frame";
 
@@ -14,7 +14,7 @@ export function Preferences({
   onBack,
   ...privacy
 }: PrivacyProps & { locale: Locale; onBack: () => void }) {
-  const text = REQUESTS_MESSAGES[locale];
+  const text = useRequestsText(locale);
   return (
     <>
       <DialogHeader>

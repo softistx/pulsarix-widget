@@ -62,7 +62,7 @@ test("valid attributes are taken", () => {
 
 test("unknown values fall back, nothing throws", () => {
   const config = read({
-    locale: "de",
+    locale: "not a tag",
     theme: "sepia",
     "launcher-side": "top",
     "launcher-offset": "high",

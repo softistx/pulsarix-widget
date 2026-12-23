@@ -13,7 +13,7 @@ import type { Messages } from "../../../core/messages";
 import type { RequestSummary } from "../api";
 import { releaseAvatars } from "../hooks/use-avatar";
 import { useRequestList } from "../hooks/use-request-list";
-import { REQUESTS_MESSAGES } from "../model/messages";
+import { useRequestsText } from "../hooks/use-requests-text";
 import { RequestsListBody } from "./panel-list";
 import { Preferences } from "./preferences";
 import Thread from "./thread";
@@ -79,7 +79,7 @@ export default function RequestsPanel({
   onNewRequest,
   privateUploads,
 }: RequestsPanelProps) {
-  const text = REQUESTS_MESSAGES[locale];
+  const text = useRequestsText(locale);
   const list = useRequestList({
     apiBase,
     projectKey,
