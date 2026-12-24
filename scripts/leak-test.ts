@@ -133,6 +133,35 @@ try {
     `only global added: ${newGlobals.join(",") || "(none)"}`,
   );
 
+  // The widget does not follow the host page's own scrolling: no marker on a host element.
+  const marked = await page.evaluate(async () => {
+    const seen = new Set<string>();
+    const observer = new MutationObserver((records) => {
+      for (const r of records)
+        seen.add(
+          `${(r.target as Element).tagName.toLowerCase()}[${r.attributeName}]`,
+        );
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-scrolling"],
+      subtree: true,
+    });
+    const box = document.createElement("div");
+    box.style.cssText = "height:50px;overflow:auto";
+    box.innerHTML = '<div style="height:500px"></div>';
+    document.body.append(box);
+    box.scrollTop = 100;
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    box.remove();
+    observer.disconnect();
+    return [...seen];
+  });
+  check(
+    marked.length === 0,
+    `host elements not marked while they scroll: ${marked.join(",") || "(none)"}`,
+  );
+
   // In: the host's hostile rules do not reach the widget.
   const inner = await page.evaluate(() => {
     const host = document.querySelector("pulsarix-widget") as HTMLElement;

@@ -1,4 +1,4 @@
-import type { DropRefusal } from "@softistx/material/files/drop";
+import type { DropRefusal } from "@softistx/material/embed";
 import { useCallback, useRef, useState } from "react";
 import type { Messages } from "../../../core/messages";
 import { MAX_ATTACHED, MAX_TOTAL_BYTES } from "../model/rules";
