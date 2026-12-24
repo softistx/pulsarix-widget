@@ -1,12 +1,13 @@
 import {
   Alert,
   AttachmentList,
+  DropOverlay,
+  type DropRefusal,
   FormCell,
   Icon,
   IconButton,
   useFileDialog,
 } from "@softistx/material/embed";
-import { DropOverlay, type DropRefusal } from "@softistx/material/files/drop";
 import { I18nProvider } from "@softistx/material/i18n";
 import {
   type RefObject,
