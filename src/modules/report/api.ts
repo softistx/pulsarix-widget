@@ -1,4 +1,4 @@
-/** The report module's operations: `submitClientReport` and `widgetForm`. */
+/** The report module's operations: `submitClientReport` and `widgetForms`. */
 
 import { type FileTicket, publicCall } from "../../core/api/api";
 import type {
@@ -8,8 +8,9 @@ import type {
   SubmitClientReportMutation,
   SubmitClientReportMutationVariables,
   WidgetFormQuery,
+  WidgetFormsQuery,
 } from "../../core/api/public";
-import type { ProjectForm } from "./model/form";
+import type { ListedForm, ProjectForm } from "./model/form";
 
 export type { ReportImpact, ReportType };
 
@@ -75,10 +76,12 @@ export interface WidgetProject {
   attachments: boolean;
   /** The project's published form; absent or null for the built-in one. */
   form?: ProjectForm | null;
+  /** Set only when the key offers several forms, in the key's order. */
+  forms?: ListedForm[];
 }
 
 /**
- * The public `widgetForm` operation: the project a key belongs to and its form. A read the
+ * The public `widgetForms` operation: the project a key belongs to and its forms. A read the
  * built-in form does without, so any
  * failure answers null: the built-in form, with no project name.
  */
@@ -96,7 +99,7 @@ export async function fetchWidgetForm({
   signal?: AbortSignal;
 }): Promise<WidgetProject | null> {
   try {
-    const id: PersistedId = "widgetForm";
+    const id: PersistedId = "widgetForms";
     const response = await doFetch(
       `${apiBase.replace(/\/+$/, "")}/public/graphql`,
       {
@@ -114,17 +117,27 @@ export async function fetchWidgetForm({
     );
     if (!response.ok) return null;
     const body = (await response.json()) as {
-      data?: { widgetForm?: Partial<WidgetFormQuery["widgetForm"]> };
+      data?: {
+        widgetForm?: Partial<
+          // `form` alone is an API without the list.
+          WidgetFormsQuery["widgetForm"] & WidgetFormQuery["widgetForm"]
+        >;
+      };
     };
     const config = body.data?.widgetForm;
     if (!config) return null;
     const name =
       typeof config.projectName === "string" ? config.projectName.trim() : "";
+    const forms = Array.isArray(config.forms)
+      ? config.forms.filter((form) => Array.isArray(form?.groups))
+      : [];
+    const single = Array.isArray(config.form?.groups) ? config.form : null;
     return {
       projectName: name ? name.slice(0, 120) : null,
       // Absent (an older API) counts as off: the widget then behaves as v1, with no file controls.
       attachments: config.attachments === true,
-      form: Array.isArray(config.form?.groups) ? config.form : null,
+      form: forms[0] ?? single,
+      ...(forms.length > 1 ? { forms } : {}),
     };
   } catch {
     return null;

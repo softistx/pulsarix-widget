@@ -60,6 +60,8 @@ export interface ReportFlowProps {
    * a close by accident must not lose the text. Cleared once the report is sent.
    */
   draft?: { current: ReportValues | null };
+  /** The same, by form id, for a key with several forms: each keeps its own text. */
+  drafts?: Map<string, { current: ReportValues | null }>;
   /** The host's identity token: the report is the reporter's own and shows in My requests. */
   identity?: string | null;
   /** The key's project, when the owner of the dialog already read it (a switch of view remounts this). */

@@ -20,7 +20,7 @@ beforeEach(() => {
   globalThis.fetch = mock(async (_url: string, init: RequestInit) => {
     const body = JSON.parse(String(init.body)) as { id: string };
     const data =
-      body.id === "widgetForm"
+      body.id === "widgetForms"
         ? { widgetForm: null }
         : { submitClientReport: { reportId: "r1", tracking: false } };
     return new Response(JSON.stringify({ data }), {

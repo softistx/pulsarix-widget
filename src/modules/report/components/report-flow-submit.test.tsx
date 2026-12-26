@@ -131,9 +131,9 @@ beforeEach(() => {
       id: string;
       variables: { input?: { files?: Declared[] } };
     };
-    if (body.id === "widgetForm" && configFails)
+    if (body.id === "widgetForms" && configFails)
       return new Response("{}", { status: 500 });
-    if (body.id === "widgetForm")
+    if (body.id === "widgetForms")
       return json({
         data: {
           widgetForm: {

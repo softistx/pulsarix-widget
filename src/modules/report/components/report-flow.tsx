@@ -1,19 +1,10 @@
-import { useEffect, useRef, useState } from "react";
-import type { IntakeError } from "../../../core/api/api";
-import { type Entry, useAttachments } from "../../files/hooks/use-attachments";
-import { MAX_TOTAL_BYTES, screenshotName } from "../../files/model/rules";
-import { EditorHost } from "../../screenshot/components/editor-host";
-import { usePane } from "../../screenshot/hooks/use-pane";
+import { useRef, useState } from "react";
+import type { Entry } from "../../files/hooks/use-attachments";
 import { useProject } from "../hooks/use-project";
-import { useReportForm } from "../hooks/use-report-form";
-import { firstRefused } from "../model/first-refused";
-import { shownFields } from "../model/form";
-import { pageOf } from "../model/send";
-import { runSubmit } from "../model/submit";
-import { MIN_FILL_MS, type ReportFlowProps } from "../model/types";
-import { AttachmentsControl } from "./attachments";
-import { Confirmation, type UploadOutcome } from "./confirmation";
-import { Form } from "./form";
+import type { ReportFlowProps } from "../model/types";
+import type { ReportValues } from "../model/validation";
+import { FormFlow } from "./form-flow";
+import { FormList } from "./form-list";
 
 export {
   MIN_FILL_MS,
@@ -21,250 +12,75 @@ export {
   type SubmitDetail,
 } from "../model/types";
 
+/** The kept value of `id`, made once. */
+function keptFor<T>(map: Map<string, T>, id: string, make: () => T): T {
+  const found = map.get(id) ?? make();
+  map.set(id, found);
+  return found;
+}
+
 /**
- * The dialog's content: the report form, then the confirmation. It lives inside the
- * dialog's popup, so closing the dialog unmounts it and the next opening starts blank.
+ * The dialog's content: the report form, then the confirmation; the key's list of forms first
+ * when it has several. It lives inside the dialog's popup, so closing the dialog unmounts it and
+ * the next opening starts blank (the typed text apart, which the owner of the dialog keeps).
  */
 export function ReportFlow({
-  messages,
-  locale,
-  projectKey,
-  apiBase,
-  onSubmitted,
-  onError,
-  onClose,
-  onEditing,
-  onDone,
-  onRequests,
-  minFillMs = MIN_FILL_MS,
-  maskText = false,
   attachments = true,
-  retryDelayMs,
-  prefill,
-  metadata,
   fields,
-  privacyUrl,
-  pageUrl,
-  draft,
-  identity,
   project,
   onProject,
+  draft,
+  drafts,
+  ...props
 }: ReportFlowProps) {
-  const openedAt = useRef(Date.now());
-  const honeypot = useRef<HTMLInputElement>(null);
-  const done = useRef<HTMLDivElement>(null);
-  const alertBox = useRef<HTMLDivElement>(null);
-  const aborted = useRef(new AbortController());
-  // Closing the dialog unmounts this: nothing is sent, and nothing is reported, after it.
-  useEffect(() => {
-    const controller = new AbortController();
-    aborted.current = controller;
-    return () => controller.abort();
-  }, []);
-  const [failure, setFailure] = useState<IntakeError | null>(null);
-  const { loading, projectName, controls, form, host } = useProject({
-    apiBase,
-    projectKey,
-    locale,
+  const [chosen, setChosen] = useState<string | null>(null);
+  // The form last left, whose row takes the focus back.
+  const left = useRef<string | null>(null);
+  const ownDrafts = useRef(new Map<string, { current: ReportValues | null }>());
+  const files = useRef(new Map<string, { current: Entry[] }>());
+  const view = useProject({
+    apiBase: props.apiBase,
+    projectKey: props.projectKey,
+    locale: props.locale,
     project,
     attachments,
     fields,
     onProject,
+    chosen,
   });
-  const [sent, setSent] = useState<{
-    tracking: boolean;
-    uploads: UploadOutcome[];
-  } | null>(null);
-  const files = useAttachments(messages.files);
-  const pane = usePane(messages, maskText, onEditing);
-  // Captures and files are one list, each removable; every image can be edited again.
-  const items: Entry[] = files.entries;
-  const readyBytes = files.ready.reduce((sum, e) => sum + e.file.size, 0);
-  const overTotal = controls && readyBytes > MAX_TOTAL_BYTES;
 
-  // A failure shows in the scrolling body, above the sticky footer on a phone.
-  useEffect(() => {
-    if (failure) alertBox.current?.scrollIntoView?.({ block: "nearest" });
-  }, [failure]);
-  // A rate limit holds Send off for the wait the alert names, then lets the person send again.
-  // `minutes` may be absent from the API's refusal: wait one minute then, never zero.
-  useEffect(() => {
-    if (failure?.kind !== "rate-limited") return;
-    const timer = setTimeout(
-      () => setFailure(null),
-      Math.max(1, failure.minutes ?? 1) * 60_000,
-    );
-    return () => clearTimeout(timer);
-  }, [failure]);
-  const { control, handleSubmit, formState, setError, setFocus, getValues } =
-    useReportForm({
-      messages,
-      draft,
-      prefill,
-      projectForm: form,
-      anonymous: !identity,
-      attachments: controls,
-      host,
-    });
-
-  useEffect(() => {
-    if (sent) done.current?.focus();
-  }, [sent]);
-  useEffect(() => {
-    onDone?.(!!sent);
-    return () => onDone?.(false);
-  }, [sent, onDone]);
-
-  const submit = handleSubmit(
-    (values) =>
-      runSubmit(values, {
-        messages,
-        locale,
-        projectKey,
-        apiBase,
-        controls,
-        overTotal,
-        ready: files.ready,
-        pageUrl,
-        patch: files.patch,
-        metadata,
-        identity,
-        draft,
-        minFillMs,
-        retryDelayMs,
-        openedAt: openedAt.current,
-        honeypot: honeypot.current?.value ?? "",
-        signal: aborted.current.signal,
-        form,
-        setFieldError: (name, message) => {
-          setError(name, { type: "server", message });
-          setFocus(name);
-        },
-        setFailure,
-        setSent,
-        onSubmitted,
-        onError,
-      }),
-    (errors) => {
-      if (!form) return;
-      const first = firstRefused(
-        shownFields(form, {
-          type: getValues("type"),
-          anonymous: !identity,
-          attachments: controls,
-          supplied: getValues("host"),
-        }),
-        errors,
-      );
-      if (first) setFocus(first);
-    },
-  );
-
-  if (sent) {
+  if (view.choices && !view.form)
     return (
-      <Confirmation
-        messages={messages}
-        tracking={sent.tracking}
-        uploads={sent.uploads}
-        thanks={form?.thanks}
-        doneRef={done}
-        onRequests={onRequests}
+      <FormList
+        messages={props.messages}
+        projectName={view.projectName}
+        forms={view.choices}
+        focusId={left.current}
+        onChoose={setChosen}
       />
     );
-  }
-
+  const id = view.choices ? chosen : null;
   return (
-    <Form
-      messages={messages}
-      loading={loading}
-      projectName={projectName}
-      projectForm={form}
-      control={control}
-      onSubmit={submit}
-      onClose={onClose}
-      honeypot={honeypot}
-      alertBox={alertBox}
-      failure={failure}
-      submitting={formState.isSubmitting}
-      blocked={
-        failure?.kind === "rejected" ||
-        failure?.kind === "config" ||
-        failure?.kind === "rate-limited" ||
-        overTotal
+    <FormFlow
+      key={id ?? ""}
+      {...props}
+      view={view}
+      draft={
+        id
+          ? keptFor(drafts ?? ownDrafts.current, id, () => ({ current: null }))
+          : draft
       }
-      anonymous={!identity}
-      attachments={
-        controls ? (
-          <AttachmentsControl
-            messages={messages}
-            locale={locale}
-            region={pane.region}
-            items={items}
-            locked={formState.isSubmitting}
-            overTotal={overTotal}
-            canCapture={pane.canCapture}
-            busy={pane.busy}
-            notice={pane.notice}
-            maskText={pane.maskText}
-            onMaskText={pane.setMaskText}
-            onCapture={() =>
-              void pane.capture((blob) => {
-                const page = pageOf(pageUrl);
-                const entry = files.addCapture(
-                  new File([blob], screenshotName(blob.type), {
-                    type: blob.type,
-                  }),
-                  page,
-                );
-                if (entry) pane.setEdit({ id: entry.id, source: blob });
-                else pane.setNotice(messages.files.count);
-              })
+      keptFiles={
+        id ? keptFor(files.current, id, () => ({ current: [] })) : undefined
+      }
+      onBack={
+        id
+          ? () => {
+              left.current = id;
+              setChosen(null);
             }
-            onDrop={(accepted, refused) => {
-              const added = files.add(accepted, refused);
-              // An uploaded image opens in the editor right away, like a capture.
-              const image = added.find((e) => e.file.type.startsWith("image/"));
-              if (image) pane.setEdit({ id: image.id, source: image.file });
-            }}
-            onEdit={(id) => {
-              const entry = files.entries.find((e) => e.id === id);
-              if (entry) pane.setEdit({ id, source: entry.file });
-            }}
-            onRemove={files.remove}
-          />
-        ) : null
+          : undefined
       }
-      editor={
-        pane.edit ? (
-          <EditorHost
-            messages={messages}
-            source={pane.edit.source}
-            pageUrl={files.entries.find((e) => e.id === pane.edit?.id)?.pageUrl}
-            onSave={(file) => {
-              const editing = pane.edit;
-              pane.setEdit(null);
-              const entry = files.entries.find((e) => e.id === editing?.id);
-              if (editing && entry)
-                files.patch(editing.id, {
-                  file: !entry.captured
-                    ? new File(
-                        [file],
-                        `${entry.file.name.replace(/\.[^.]+$/, "")}.png`,
-                        { type: file.type },
-                      )
-                    : file,
-                });
-              pane.focusRegion();
-            }}
-            onCancel={() => {
-              pane.setEdit(null);
-              pane.focusRegion();
-            }}
-          />
-        ) : null
-      }
-      privacyUrl={privacyUrl}
-      noAddress={pageUrl === false}
     />
   );
 }

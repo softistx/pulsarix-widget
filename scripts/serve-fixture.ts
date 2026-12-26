@@ -20,6 +20,7 @@
 
 import { join } from "node:path";
 import { EVERY_KIND } from "../fixtures/detailed-bug-form";
+import { SEVERAL } from "../fixtures/several-forms";
 import { apiMessage } from "./fixture-messages";
 import { createRequestsStub } from "./fixture-requests";
 
@@ -163,7 +164,7 @@ export function serveFixture(port = 0) {
           request.headers.get("accept-language"),
         );
         if (answered) return answered;
-        if (body.id === "widgetForm")
+        if (body.id === "widgetForms")
           return Response.json({
             data: {
               widgetForm: {
@@ -171,10 +172,13 @@ export function serveFixture(port = 0) {
                 locale: "en",
                 enabled: true,
                 attachments: true,
-                // A key that says "form" gets a project form, for the captures.
+                // A key that says "form" gets a project form, "multi" several, for the captures.
                 form: body.variables?.publicKey?.includes("form")
                   ? EVERY_KIND
                   : null,
+                forms: body.variables?.publicKey?.includes("multi")
+                  ? SEVERAL
+                  : [],
               },
             },
           });

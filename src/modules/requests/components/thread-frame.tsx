@@ -4,35 +4,14 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  IconButton,
 } from "@softistx/material/embed";
 import { inlineGlyph } from "../../../core/glyphs";
+import { BackButton } from "../../../core/shell/back-button";
 import type { RequestDetail } from "../api";
 import type { RequestsMessages } from "../model/messages";
 import { STATE_TONE } from "../model/state-tone";
 import { HandlerAvatar } from "./handler-avatar";
 import type { ThumbnailSource } from "./thread-files";
-
-/** The discreet back control: a slim chevron, no container, leading the title. */
-export function BackButton({
-  label,
-  onBack,
-}: {
-  label: string;
-  onBack: () => void;
-}) {
-  return (
-    <IconButton
-      variant="ghost"
-      className="-ms-2 size-11 shrink-0"
-      tooltip={label}
-      aria-label={label}
-      onClick={onBack}
-    >
-      {inlineGlyph("chevron-left", "size-4")}
-    </IconButton>
-  );
-}
 
 /**
  * The back chevron, the title, the state badge and the date of the request, then Resolve or Reopen

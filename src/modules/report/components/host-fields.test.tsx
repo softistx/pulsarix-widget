@@ -69,7 +69,7 @@ beforeEach(() => {
         headers: { "content-type": "image/svg+xml" },
       });
     const body = JSON.parse(String(init?.body));
-    if (body.id === "widgetForm")
+    if (body.id === "widgetForms")
       return json(200, {
         data: {
           widgetForm: {

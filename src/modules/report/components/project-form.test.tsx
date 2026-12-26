@@ -31,7 +31,7 @@ beforeEach(() => {
         headers: { "content-type": "image/svg+xml" },
       });
     const body = JSON.parse(String(init?.body));
-    if (body.id === "widgetForm")
+    if (body.id === "widgetForms")
       return json(200, {
         data: {
           widgetForm: {
@@ -213,7 +213,7 @@ describe("while the project is being read", () => {
       release = resolve;
     });
     globalThis.fetch = mock(async (url: string, init?: RequestInit) => {
-      if (String(init?.body).includes('"widgetForm"')) await gate;
+      if (String(init?.body).includes('"widgetForms"')) await gate;
       return answered(url, init);
     }) as unknown as typeof fetch;
     return () => release();
