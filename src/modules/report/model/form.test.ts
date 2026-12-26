@@ -9,9 +9,9 @@ import { answerError, placeRefusals, sentAnswers } from "./answers";
 import { controlFor, usableForm } from "./controls";
 import {
   type FormField,
-  fullRow,
   keptAnswers,
   type ProjectForm,
+  packRows,
   shownFields,
   shownGroups,
 } from "./form";
@@ -58,13 +58,90 @@ describe("what a form shows", () => {
     );
     expect(ids(shownFields(form, anyone))).toEqual(["b"]);
   });
+});
 
-  test("single-line fields pair up, long ones and a lone one take the row", () => {
-    const fields = ["a", "b", "c"].map((id) => formField({ id }));
-    expect([...fullRow(fields)]).toEqual(["c"]);
-    const long = formField({ id: "long", multiline: true });
-    const [a, b, c] = fields as [FormField, FormField, FormField];
-    expect([...fullRow([a, long, b, c])]).toEqual(["a", "long"]);
+/** Each row as `columns: id*span, …`. */
+const rows = (...fields: FormField[]) =>
+  packRows(fields).map(
+    ({ columns, cells }) =>
+      `${columns}: ${cells.map((c) => `${c.field.id}*${c.span}`).join(" ")}`,
+  );
+const wide = (id: string, width: FormField["width"]) =>
+  formField({ id, width });
+
+describe("the rows", () => {
+  test("two autos pair, a lone one takes the row, a long one is never shared", () => {
+    const [a, b, c] = ["a", "b", "c"].map((id) => formField({ id }));
+    if (!a || !b || !c) throw new Error("fields");
+    expect(rows(a, b, c)).toEqual(["2: a*1 b*1", "2: c*full"]);
+    const long = formField({ id: "long", multiline: true, width: "third" });
+    expect(rows(a, long, b, c)).toEqual([
+      "2: a*full",
+      "2: long*full",
+      "2: b*1 c*1",
+    ]);
+  });
+
+  test("halves pair, a lone half stays a half, and auto does not join it", () => {
+    expect(
+      rows(wide("a", "half"), wide("b", "half"), wide("c", "half")),
+    ).toEqual(["2: a*1 b*1", "2: c*1"]);
+    expect(rows(wide("a", "auto"), wide("b", "half"))).toEqual([
+      "2: a*full",
+      "2: b*1",
+    ]);
+    expect(rows(wide("a", "half"), wide("b", "auto"))).toEqual([
+      "2: a*1",
+      "2: b*full",
+    ]);
+  });
+
+  test("thirds and two thirds share three columns while they fit", () => {
+    expect(
+      rows(
+        wide("a", "third"),
+        wide("b", "third"),
+        wide("c", "third"),
+        wide("d", "twoThirds"),
+        wide("e", "third"),
+      ),
+    ).toEqual(["3: a*1 b*1 c*1", "3: d*2 e*1"]);
+    expect(rows(wide("a", "twoThirds"), wide("b", "twoThirds"))).toEqual([
+      "3: a*2",
+      "3: b*2",
+    ]);
+  });
+
+  test("another family and full start a new row", () => {
+    expect(
+      rows(
+        wide("a", "third"),
+        wide("b", "half"),
+        wide("c", "full"),
+        wide("d", "half"),
+      ),
+    ).toEqual(["3: a*1", "2: b*1", "2: c*full", "2: d*1"]);
+  });
+
+  test("a missing or unknown width is auto", () => {
+    expect(
+      rows(
+        wide("a", undefined as unknown as FormField["width"]),
+        wide("b", "quarter" as FormField["width"]),
+        wide("c", "toString" as FormField["width"]),
+      ),
+    ).toEqual(["2: a*1 b*1", "2: c*full"]);
+  });
+
+  test("numbers, dates and selects pair; a multi choice takes the row", () => {
+    const one = formField({ id: "one", kind: "singleChoice", choices: five });
+    const many = formField({ id: "many", kind: "multiChoice", choices: five });
+    expect(rows(count, since)).toEqual(["2: count*1 since*1"]);
+    expect(rows(count, many, one)).toEqual([
+      "2: count*full",
+      "2: many*full",
+      "2: one*full",
+    ]);
   });
 });
 
@@ -79,13 +156,6 @@ describe("the controls", () => {
     expect(drawn("multiChoice", four)).toBe("multiChips");
     expect(drawn("singleChoice", five)).toBe("select");
     expect(drawn("multiChoice", five)).toBe("multiSelect");
-  });
-
-  test("numbers, dates and selects pair up; a multi choice takes the row", () => {
-    const one = formField({ id: "one", kind: "singleChoice", choices: five });
-    const many = formField({ id: "many", kind: "multiChoice", choices: five });
-    expect([...fullRow([count, since])]).toEqual([]);
-    expect([...fullRow([count, many, one])]).toEqual(["count", "many", "one"]);
   });
 
   test("a kind from a newer API falls the whole form back to the built-in one", () => {

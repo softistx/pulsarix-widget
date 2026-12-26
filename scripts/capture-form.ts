@@ -57,6 +57,11 @@ try {
       await page.keyboard.type("03092026");
       await dialog.getByRole("textbox", { name: /People affected/ }).fill("12");
       await shot("context");
+      // The set widths, down to the full one.
+      await dialog
+        .getByRole("textbox", { name: "Reference" })
+        .scrollIntoViewIfNeeded();
+      await shot("widths");
       await dialog
         .getByRole("button", { name: /calendar|date/i })
         .first()

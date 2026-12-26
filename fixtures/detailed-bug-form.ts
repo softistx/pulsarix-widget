@@ -10,6 +10,7 @@ export function formField(
     required: false,
     hidden: false,
     multiline: false,
+    width: "auto",
     types: [],
     hostKey: null,
     label: field.id,
@@ -112,6 +113,18 @@ export const EVERY_KIND: ProjectForm = {
       fields: [
         formField({ id: "since", label: "Since when", kind: "date" }),
         formField({ id: "people", label: "People affected", kind: "number" }),
+        formField({ id: "device", label: "Device", width: "third" }),
+        formField({ id: "system", label: "System", width: "third" }),
+        formField({ id: "build", label: "Build", width: "third" }),
+        formField({
+          id: "screen",
+          label: "Screen or page",
+          width: "twoThirds",
+        }),
+        formField({ id: "zoom", label: "Zoom", width: "third" }),
+        formField({ id: "account", label: "Account", width: "half" }),
+        formField({ id: "network", label: "Network", width: "half" }),
+        formField({ id: "reference", label: "Reference", width: "full" }),
         formField({
           id: "area",
           label: "Area",
