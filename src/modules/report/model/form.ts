@@ -1,6 +1,7 @@
 /** The project's published form: which of its groups and fields are drawn, and how they sit on the grid. */
 import type { WidgetFormQuery } from "../../../core/api/public";
 import { controlFor, isSingleLine } from "./controls";
+import { visibleIds } from "./visibility";
 
 export type ProjectForm = NonNullable<WidgetFormQuery["widgetForm"]["form"]>;
 
@@ -22,25 +23,35 @@ export interface FormContext {
   attachments: boolean;
   /** The fields that took a host value, by id (`ReportValues.host`). */
   supplied?: Record<string, string>;
+  /** What is typed or chosen, which the display conditions read. */
+  given?: Given;
+  /** How many files are ready to send. */
+  files?: number;
 }
 
-const applies = (of: { types: string[] }, type: string) =>
-  of.types.length === 0 || of.types.includes(type);
+export interface Given {
+  title?: string;
+  description?: string;
+  email?: string;
+  impact?: string;
+  answers?: Answers;
+}
 
 const has = (record: Record<string, string> | undefined, id: string) =>
   !!record && Object.hasOwn(record, id);
 
-/** The groups and their fields that apply to the context and pass `keep`; empty groups left out. */
+/** The groups and their fields whose conditions hold and pass `keep`; empty groups left out. */
 function groupsOf(
   form: ProjectForm,
-  { type, anonymous, attachments }: FormContext,
+  context: FormContext,
   keep: (field: FormField) => boolean,
 ): FormGroup[] {
+  const { anonymous, attachments } = context;
+  const visible = visibleIds(form, context);
   return form.groups.flatMap((group) => {
-    if (!applies(group, type)) return [];
     const fields = group.fields.filter(
       (field) =>
-        applies(field, type) &&
+        visible.has(field.id) &&
         keep(field) &&
         (field.source !== "email" || anonymous) &&
         (field.source !== "attachments" || attachments),
@@ -50,7 +61,7 @@ function groupsOf(
 }
 
 /**
- * The groups and fields to draw: those of the chosen type, without the hidden fields (a required
+ * The groups and fields to draw: those whose conditions hold, without the hidden fields (a required
  * one the host gave no value is still asked), the e-mail of an identified reporter or attachments
  * that are off.
  */

@@ -365,7 +365,7 @@ and returns focus to the launcher (or to whatever opened it).
 
 A project can publish its own form in pulsarix. The widget reads it with the project's name
 (`widgetForms`) and draws it: its title and intro, its groups and fields in order, fields limited
-to a request type, its choices and required marks, and its thank-you line. The browser checks the
+to a request type or to earlier answers (see "Display conditions"), its choices and required marks, and its thank-you line. The browser checks the
 answers, and a refusal of the API shows under its field. A project with no form, or a failed read,
 keeps the built-in form below.
 
@@ -387,6 +387,18 @@ the last three load on first use.
 A field of a kind that your version of the widget does not know (a newer API) replaces the whole
 form by the built-in one, and the report is sent without a form version. A hidden field needs no
 control, unless it is required and your page gives it no valid value.
+
+#### Display conditions
+
+A group or a question can show only when earlier answers call for it: all, or any, of a few rules
+(a choice, a number or a date compared, a question filled or not). The form follows the answers as
+they are typed. A question that appears takes its place in the order; rows are built from the
+questions on screen, so a neighbour may widen or move down to make room.
+
+A hidden question is not required, not checked and not sent, its e-mail, description, impact or
+files included. What was typed in it stays in the open form and comes back with the question. A
+rule that reads a hidden question reads it as unanswered. An API that sends no conditions keeps the
+older behaviour: fields limited to a request type.
 
 ### Values from your page
 

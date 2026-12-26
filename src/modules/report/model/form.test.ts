@@ -23,7 +23,9 @@ const anyone = { type: "", anonymous: true, attachments: true };
 const ids = (fields: FormField[]) => fields.map((field) => field.id);
 const formOf = (...fields: FormField[]): ProjectForm => ({
   ...DETAILED_BUG,
-  groups: [{ id: "g", title: null, help: null, types: [], fields }],
+  groups: [
+    { id: "g", title: null, help: null, types: [], condition: null, fields },
+  ],
 });
 
 const count = formField({ id: "count", kind: "number" });

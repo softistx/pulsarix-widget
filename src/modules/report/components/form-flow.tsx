@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useWatch } from "react-hook-form";
 import type { IntakeError } from "../../../core/api/api";
 import { type Entry, useAttachments } from "../../files/hooks/use-attachments";
 import { MAX_TOTAL_BYTES, screenshotName } from "../../files/model/rules";
@@ -11,6 +12,7 @@ import { shownFields } from "../model/form";
 import { pageOf } from "../model/send";
 import { runSubmit } from "../model/submit";
 import { MIN_FILL_MS, type ReportFlowProps } from "../model/types";
+import type { ReportValues } from "../model/validation";
 import { AttachmentsControl } from "./attachments";
 import { Confirmation, type UploadOutcome } from "./confirmation";
 import { Form } from "./form";
@@ -77,7 +79,6 @@ export function FormFlow({
   // Captures and files are one list, each removable; every image can be edited again.
   const items: Entry[] = files.entries;
   const readyBytes = files.ready.reduce((sum, e) => sum + e.file.size, 0);
-  const overTotal = controls && readyBytes > MAX_TOTAL_BYTES;
 
   // A failure shows in the scrolling body, above the sticky footer on a phone.
   useEffect(() => {
@@ -101,8 +102,29 @@ export function FormFlow({
       projectForm: form,
       anonymous: !identity,
       attachments: controls,
+      files: files.ready.length,
       host,
     });
+  /** What the conditions read besides the values. */
+  const asked = (values: ReportValues) => ({
+    type: values.type,
+    anonymous: !identity,
+    attachments: controls,
+    supplied: values.host,
+    given: values,
+    files: files.ready.length,
+  });
+  // Files of a question the conditions hid are not sent: they weigh nothing.
+  const attachmentsAsked = useWatch({
+    control,
+    compute: (values: ReportValues) =>
+      !form ||
+      shownFields(form, asked(values)).some(
+        (field) => field.source === "attachments",
+      ),
+  });
+  const overTotal =
+    controls && attachmentsAsked && readyBytes > MAX_TOTAL_BYTES;
 
   useEffect(() => {
     if (sent) done.current?.focus();
@@ -144,15 +166,7 @@ export function FormFlow({
       }),
     (errors) => {
       if (!form) return;
-      const first = firstRefused(
-        shownFields(form, {
-          type: getValues("type"),
-          anonymous: !identity,
-          attachments: controls,
-          supplied: getValues("host"),
-        }),
-        errors,
-      );
+      const first = firstRefused(shownFields(form, asked(getValues())), errors);
       if (first) setFocus(first);
     },
   );
@@ -192,6 +206,7 @@ export function FormFlow({
         overTotal
       }
       anonymous={!identity}
+      files={files.ready.length}
       attachments={
         controls ? (
           <AttachmentsControl

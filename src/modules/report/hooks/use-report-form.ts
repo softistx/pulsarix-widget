@@ -16,6 +16,7 @@ export function useReportForm({
   projectForm,
   anonymous,
   attachments,
+  files,
   host,
 }: {
   messages: Messages;
@@ -25,6 +26,8 @@ export function useReportForm({
   projectForm: ProjectForm | null;
   anonymous: boolean;
   attachments: boolean;
+  /** How many files are ready to send. */
+  files: number;
   /** The host's values that fit the form, by field id. */
   host: HostValues;
 }) {
@@ -32,9 +35,11 @@ export function useReportForm({
     () =>
       resolverFor(
         messages.errors,
-        projectForm ? { form: projectForm, anonymous, attachments } : null,
+        projectForm
+          ? { form: projectForm, anonymous, attachments, files }
+          : null,
       ),
-    [messages, projectForm, anonymous, attachments],
+    [messages, projectForm, anonymous, attachments, files],
   );
   const form = useForm<ReportValues>({
     defaultValues: draft?.current ?? {

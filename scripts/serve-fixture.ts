@@ -19,6 +19,7 @@
  */
 
 import { join } from "node:path";
+import { CONDITIONAL } from "../fixtures/conditional-form";
 import { EVERY_KIND } from "../fixtures/detailed-bug-form";
 import { SEVERAL } from "../fixtures/several-forms";
 import { apiMessage } from "./fixture-messages";
@@ -172,10 +173,13 @@ export function serveFixture(port = 0) {
                 locale: "en",
                 enabled: true,
                 attachments: true,
-                // A key that says "form" gets a project form, "multi" several, for the captures.
-                form: body.variables?.publicKey?.includes("form")
-                  ? EVERY_KIND
-                  : null,
+                // A key that says "conditions" gets a form with display conditions, "form" one
+                // with every kind, "multi" several, for the captures.
+                form: body.variables?.publicKey?.includes("conditions")
+                  ? CONDITIONAL
+                  : body.variables?.publicKey?.includes("form")
+                    ? EVERY_KIND
+                    : null,
                 forms: body.variables?.publicKey?.includes("multi")
                   ? SEVERAL
                   : [],

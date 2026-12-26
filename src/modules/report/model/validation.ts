@@ -29,6 +29,8 @@ export interface FormRules {
   form: ProjectForm;
   anonymous: boolean;
   attachments: boolean;
+  /** How many files are ready to send, for a condition on the attachments. */
+  files?: number;
 }
 
 export type ReportErrors = Partial<
@@ -60,11 +62,22 @@ export function validate(
 function demand(
   values: ReportValues,
   messages: Messages["errors"],
-  { form, anonymous, attachments }: FormRules,
+  { form, anonymous, attachments, files }: FormRules,
   errors: ReportErrors,
 ) {
-  const context = { type: values.type, anonymous, attachments };
-  for (const field of shownFields(form, context)) {
+  const context = {
+    type: values.type,
+    anonymous,
+    attachments,
+    files,
+    supplied: values.host,
+    given: values,
+  };
+  const shown = shownFields(form, context);
+  // A question that is not on screen keeps its value, unchecked: it is not sent.
+  for (const own of ["description", "email"] as const)
+    if (!shown.some((field) => field.source === own)) delete errors[own];
+  for (const field of shown) {
     const name = fieldName(field);
     if (field.source === "custom") {
       const found = answerError(field, values.answers?.[field.id], messages);
