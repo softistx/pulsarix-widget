@@ -80,6 +80,8 @@ export interface FormProps {
   anonymous: boolean;
   /** The attachments control; null when the key or the page turned attachments off. */
   attachments: ReactNode;
+  /** How many files are ready to send. */
+  files: number;
   /** The screenshot editor: it takes the dialog's place while it is open. */
   editor: ReactNode;
   /** The integrator's privacy page, linked after the privacy line. */
@@ -107,6 +109,7 @@ export function Form({
   blocked,
   anonymous,
   attachments,
+  files,
   editor,
   privacyUrl,
   noAddress,
@@ -160,6 +163,7 @@ export function Form({
                 control={control}
                 anonymous={anonymous}
                 attachments={attachments}
+                files={files}
               />
             ) : (
               <>

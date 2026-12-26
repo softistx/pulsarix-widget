@@ -64,6 +64,7 @@
     "capture": "bun scripts/capture.ts",
     "capture:form-list": "bun scripts/capture-form-list.ts",
     "capture:form": "bun scripts/capture-form.ts",
+    "capture:conditions": "bun scripts/capture-conditions.ts",
     "capture:theme": "bun scripts/capture-theme.ts",
     "capture:requests": "bun scripts/capture-requests.ts",
     "capture:thread": "bun scripts/capture-thread.ts",

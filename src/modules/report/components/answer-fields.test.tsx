@@ -99,6 +99,7 @@ async function setup(fields: FormField[], hostValues?: HostFields) {
         title: null,
         help: null,
         types: [],
+        condition: null,
         fields: [TITLE, ...fields],
       },
     ],

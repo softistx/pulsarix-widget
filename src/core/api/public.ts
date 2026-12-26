@@ -24,6 +24,19 @@ export type PublicCaptchaSolution = {
   token: string;
 };
 
+/** Whether every rule of a condition must hold, or one of them. */
+export type PublicConditionMatch =
+  | 'all'
+  | 'any';
+
+export type PublicConditionOperator =
+  | 'empty'
+  | 'filled'
+  | 'greaterThan'
+  | 'in'
+  | 'lessThan'
+  | 'notIn';
+
 /** What a `custom` field takes. */
 export type PublicFieldKind =
   | 'date'
@@ -177,7 +190,7 @@ export type PublicFormLinkQueryVariables = Exact<{
 }>;
 
 
-export type PublicFormLinkQuery = { publicFormLink: { organisationName: string, projectName: string, open: boolean, form: { formVersionId: string, title: string, intro: string | null, thanks: string | null, groups: Array<{ id: string, title: string | null, help: string | null, types: Array<ReportType>, fields: Array<{ id: string, source: PublicFormSource, kind: PublicFieldKind | null, required: boolean, hidden: boolean, multiline: boolean, width: PublicFieldWidth, types: Array<ReportType>, hostKey: string | null, label: string, help: string | null, choices: Array<{ id: string, label: string, colour: string | null }> }> }> } | null } };
+export type PublicFormLinkQuery = { publicFormLink: { organisationName: string, projectName: string, open: boolean, form: { formVersionId: string, title: string, intro: string | null, thanks: string | null, groups: Array<{ id: string, title: string | null, help: string | null, types: Array<ReportType>, condition: { match: PublicConditionMatch, rules: Array<{ question: string, operator: PublicConditionOperator, values: Array<string> }> } | null, fields: Array<{ id: string, source: PublicFormSource, kind: PublicFieldKind | null, required: boolean, hidden: boolean, multiline: boolean, width: PublicFieldWidth, code: string, types: Array<ReportType>, hostKey: string | null, label: string, help: string | null, condition: { match: PublicConditionMatch, rules: Array<{ question: string, operator: PublicConditionOperator, values: Array<string> }> } | null, choices: Array<{ id: string, code: string, label: string, colour: string | null }> }> }> } | null } };
 
 export type ReopenRequestMutationVariables = Exact<{
   publicKey: string;
@@ -296,14 +309,14 @@ export type WidgetFormQueryVariables = Exact<{
 }>;
 
 
-export type WidgetFormQuery = { widgetForm: { projectName: string | null, locale: string, enabled: boolean, attachments: boolean, form: { formVersionId: string, title: string, intro: string | null, thanks: string | null, groups: Array<{ id: string, title: string | null, help: string | null, types: Array<ReportType>, fields: Array<{ id: string, source: PublicFormSource, kind: PublicFieldKind | null, required: boolean, hidden: boolean, multiline: boolean, width: PublicFieldWidth, types: Array<ReportType>, hostKey: string | null, label: string, help: string | null, choices: Array<{ id: string, label: string, colour: string | null }> }> }> } | null } };
+export type WidgetFormQuery = { widgetForm: { projectName: string | null, locale: string, enabled: boolean, attachments: boolean, form: { formVersionId: string, title: string, intro: string | null, thanks: string | null, groups: Array<{ id: string, title: string | null, help: string | null, types: Array<ReportType>, condition: { match: PublicConditionMatch, rules: Array<{ question: string, operator: PublicConditionOperator, values: Array<string> }> } | null, fields: Array<{ id: string, source: PublicFormSource, kind: PublicFieldKind | null, required: boolean, hidden: boolean, multiline: boolean, width: PublicFieldWidth, code: string, types: Array<ReportType>, hostKey: string | null, label: string, help: string | null, condition: { match: PublicConditionMatch, rules: Array<{ question: string, operator: PublicConditionOperator, values: Array<string> }> } | null, choices: Array<{ id: string, code: string, label: string, colour: string | null }> }> }> } | null } };
 
 export type WidgetFormsQueryVariables = Exact<{
   publicKey: string;
 }>;
 
 
-export type WidgetFormsQuery = { widgetForm: { projectName: string | null, locale: string, enabled: boolean, attachments: boolean, forms: Array<{ id: string, formVersionId: string, title: string, intro: string | null, thanks: string | null, groups: Array<{ id: string, title: string | null, help: string | null, types: Array<ReportType>, fields: Array<{ id: string, source: PublicFormSource, kind: PublicFieldKind | null, required: boolean, hidden: boolean, multiline: boolean, width: PublicFieldWidth, types: Array<ReportType>, hostKey: string | null, label: string, help: string | null, choices: Array<{ id: string, label: string, colour: string | null }> }> }> }> } };
+export type WidgetFormsQuery = { widgetForm: { projectName: string | null, locale: string, enabled: boolean, attachments: boolean, forms: Array<{ id: string, formVersionId: string, title: string, intro: string | null, thanks: string | null, groups: Array<{ id: string, title: string | null, help: string | null, types: Array<ReportType>, condition: { match: PublicConditionMatch, rules: Array<{ question: string, operator: PublicConditionOperator, values: Array<string> }> } | null, fields: Array<{ id: string, source: PublicFormSource, kind: PublicFieldKind | null, required: boolean, hidden: boolean, multiline: boolean, width: PublicFieldWidth, code: string, types: Array<ReportType>, hostKey: string | null, label: string, help: string | null, condition: { match: PublicConditionMatch, rules: Array<{ question: string, operator: PublicConditionOperator, values: Array<string> }> } | null, choices: Array<{ id: string, code: string, label: string, colour: string | null }> }> }> }> } };
 
 export type WidgetTextsQueryVariables = Exact<{
   publicKey: string;

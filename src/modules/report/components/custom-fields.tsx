@@ -19,7 +19,12 @@ import {
   packRows,
   shownGroups,
 } from "../model/form";
-import { DESCRIPTION_MAX, EMAIL_MAX, TITLE_MAX } from "../model/validation";
+import {
+  DESCRIPTION_MAX,
+  EMAIL_MAX,
+  type ReportValues,
+  TITLE_MAX,
+} from "../model/validation";
 import { DateAnswer, NumberAnswer } from "./answer-fields";
 import { ChoiceChips, type FieldsProps } from "./fields";
 
@@ -186,17 +191,22 @@ export function CustomFields({
   control,
   anonymous,
   attachments,
+  files,
 }: FieldsProps & {
   form: ProjectForm;
   anonymous: boolean;
   /** The attachments control; null when the key or the page turned attachments off. */
   attachments: ReactNode;
+  /** How many files are ready to send. */
+  files: number;
 }) {
-  const type = useWatch({ control, name: "type" });
-  const supplied = useWatch({ control, name: "host" });
+  // Every value: a condition may read any question above the one it shows.
+  const values = useWatch({ control }) as Partial<ReportValues>;
   const groups = shownGroups(form, {
-    supplied,
-    type,
+    supplied: values.host,
+    type: values.type ?? "",
+    given: values,
+    files,
     anonymous,
     attachments: !!attachments,
   });

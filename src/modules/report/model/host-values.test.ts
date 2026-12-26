@@ -15,6 +15,7 @@ const form: ProjectForm = {
       title: null,
       help: null,
       types: [],
+      condition: null,
       fields: [
         formField({
           id: "title",

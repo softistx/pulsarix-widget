@@ -1,6 +1,15 @@
 /** The "Detailed bug" preset, with one field of each kind the widget draws: specs and captures. */
 import type { FormField, ProjectForm } from "../src/modules/report/model/form";
 
+/** What the API sends for a part limited to request types. */
+export const ofTypes = (...types: string[]) =>
+  types.length
+    ? {
+        match: "all" as const,
+        rules: [{ question: "type", operator: "in" as const, values: types }],
+      }
+    : null;
+
 export function formField(
   field: Partial<FormField> & Pick<FormField, "id">,
 ): FormField {
@@ -11,7 +20,9 @@ export function formField(
     hidden: false,
     multiline: false,
     width: "auto",
+    code: field.id,
     types: [],
+    condition: ofTypes(...(field.types ?? [])),
     hostKey: null,
     label: field.id,
     help: null,
@@ -27,7 +38,10 @@ const builtIn = (
 ) => formField({ id: source, source, kind: null, label, ...more });
 
 export const options = (...labels: string[]) =>
-  labels.map((label) => ({ id: label.toLowerCase(), label, colour: null }));
+  labels.map((label) => {
+    const id = label.toLowerCase();
+    return { id, code: id, label, colour: null };
+  });
 
 export const DETAILED_BUG: ProjectForm = {
   formVersionId: "v1",
@@ -40,19 +54,35 @@ export const DETAILED_BUG: ProjectForm = {
       title: "Your request",
       help: null,
       types: [],
+      condition: null,
       fields: [
         builtIn("title", "Summary", { required: true }),
         builtIn("type", "Type", {
           choices: [
-            { id: "bug", label: "Problem", colour: null },
-            { id: "question", label: "Question", colour: null },
+            { id: "bug", code: "bug", label: "Problem", colour: null },
+            {
+              id: "question",
+              code: "question",
+              label: "Question",
+              colour: null,
+            },
           ],
         }),
         builtIn("impact", "Impact", {
           types: ["bug"],
           choices: [
-            { id: "blocking", label: "Blocking", colour: null },
-            { id: "annoying", label: "Annoying", colour: null },
+            {
+              id: "blocking",
+              code: "blocking",
+              label: "Blocking",
+              colour: null,
+            },
+            {
+              id: "annoying",
+              code: "annoying",
+              label: "Annoying",
+              colour: null,
+            },
           ],
         }),
         builtIn("description", "What happened?", { required: true }),
@@ -63,6 +93,7 @@ export const DETAILED_BUG: ProjectForm = {
       title: "To reproduce",
       help: "The more precise, the faster the fix.",
       types: ["bug"],
+      condition: ofTypes("bug"),
       fields: [
         formField({
           id: "steps",
@@ -91,6 +122,7 @@ export const DETAILED_BUG: ProjectForm = {
       title: "Contact",
       help: null,
       types: [],
+      condition: null,
       fields: [
         builtIn("email", "Your e-mail"),
         builtIn("attachments", "Screenshots and files"),
@@ -110,6 +142,7 @@ export const EVERY_KIND: ProjectForm = {
       title: "Context",
       help: null,
       types: [],
+      condition: null,
       fields: [
         formField({ id: "since", label: "Since when", kind: "date" }),
         formField({ id: "people", label: "People affected", kind: "number" }),

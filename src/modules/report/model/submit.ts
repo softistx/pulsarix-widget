@@ -63,19 +63,22 @@ export async function runSubmit(
   };
   if (!ctx.projectKey || !ctx.apiBase)
     return fail(new IntakeError("config", "config"));
-  if (ctx.overTotal) return;
-  const wait = ctx.minFillMs - (Date.now() - ctx.openedAt);
-  if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
-  if (signal.aborted) return;
   const context = {
     type: values.type,
     anonymous: !ctx.identity,
     attachments: ctx.controls,
     supplied: values.host,
+    given: values,
+    files: ctx.ready.length,
   };
   const fields = ctx.form ? sentFields(ctx.form, context) : null;
-  const drawn = ctx.form ? shownFields(ctx.form, context) : [];
   const files = fields?.find((field) => field.source === "attachments");
+  // Files of a question no longer asked are not sent, whatever they weigh.
+  if (ctx.overTotal && (!fields || files)) return;
+  const wait = ctx.minFillMs - (Date.now() - ctx.openedAt);
+  if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+  if (signal.aborted) return;
+  const drawn = ctx.form ? shownFields(ctx.form, context) : [];
   if (files?.required && ctx.ready.length === 0)
     return ctx.setFailure(
       new IntakeError(

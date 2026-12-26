@@ -21,6 +21,7 @@ function shortForm(
         title: "Your request",
         help: null,
         types: [],
+        condition: null,
         fields: [
           formField({
             id: "title",
