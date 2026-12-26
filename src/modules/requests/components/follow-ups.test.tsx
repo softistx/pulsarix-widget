@@ -16,10 +16,10 @@ beforeEach(() => {
       variables: { input: Record<string, unknown> };
     };
     const data =
-      body.id === "widgetForm"
+      body.id === "widgetForms"
         ? { widgetForm: null }
         : { submitClientReport: { reportId: "r1", tracking: false } };
-    if (body.id !== "widgetForm") reports.push(body.variables);
+    if (body.id !== "widgetForms") reports.push(body.variables);
     return new Response(JSON.stringify({ data }), {
       status: 200,
       headers: { "content-type": "application/json" },

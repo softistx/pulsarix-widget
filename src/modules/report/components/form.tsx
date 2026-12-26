@@ -86,6 +86,9 @@ export interface FormProps {
   privacyUrl?: string | null;
   /** The page turned its address off (`pageUrl: false`). */
   noAddress?: boolean;
+  titleRef?: Ref<HTMLHeadingElement>;
+  /** Back to the list of forms; absent when the key has one. */
+  onBack?: () => void;
 }
 
 /** The report: one form, from the title to the attachments, then Cancel and Send on one line. */
@@ -107,6 +110,8 @@ export function Form({
   editor,
   privacyUrl,
   noAddress,
+  titleRef,
+  onBack,
 }: FormProps) {
   if (editor)
     return (
@@ -124,6 +129,8 @@ export function Form({
         projectName={projectName}
         title={projectForm?.title}
         intro={projectForm?.intro}
+        titleRef={titleRef}
+        back={onBack ? { onBack, disabled: submitting } : undefined}
       />
       <DialogBody
         role="region"

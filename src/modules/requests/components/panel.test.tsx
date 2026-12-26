@@ -37,7 +37,7 @@ function answer(nodes: unknown[], extra: object = {}, status = 200) {
       identity:
         (init.headers as Record<string, string>)["x-pulsarix-identity"] ?? null,
     });
-    if (body.id === "widgetForm") {
+    if (body.id === "widgetForms") {
       return new Response(
         JSON.stringify({
           data: { widgetForm: { name: "Shop", attachments: true } },
@@ -272,7 +272,7 @@ describe("My requests", () => {
     const pages: Array<string | null> = [];
     globalThis.fetch = (async (_url: unknown, init: RequestInit) => {
       const body = JSON.parse(String(init.body));
-      if (body.id === "widgetForm")
+      if (body.id === "widgetForms")
         return new Response(
           JSON.stringify({
             data: { widgetForm: { name: "Shop", attachments: true } },

@@ -36,7 +36,7 @@ function stub(over: Partial<Stub> = {}): Stub {
         }),
         { status },
       );
-    if (body.id === "widgetForm")
+    if (body.id === "widgetForms")
       return new Response(
         JSON.stringify({
           data: { widgetForm: { name: "Shop", attachments: true } },

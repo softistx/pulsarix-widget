@@ -121,6 +121,14 @@ function resolve(
 export function resolveHost(
   form: ProjectForm | null,
   fields: HostFields = {},
+  {
+    elsewhere,
+    warn = warnIgnoredField,
+  }: {
+    /** Keys another of the key's forms takes: not unknown here. */
+    elsewhere?: ReadonlySet<string>;
+    warn?: (key: string) => void;
+  } = {},
 ): HostValues {
   const values = new Map<string, AnswerValue>();
   if (!form) return values;
@@ -130,10 +138,10 @@ export function resolveHost(
     if (!key || !Object.hasOwn(fields, key)) continue;
     unknown.delete(key);
     const resolved = resolve(field, key, fields[key] as HostFieldValue);
-    if (resolved === undefined) warnIgnoredField(key);
+    if (resolved === undefined) warn(key);
     else if (resolved.length) values.set(field.id, resolved);
   }
-  for (const key of unknown) warnIgnoredField(key);
+  for (const key of unknown) if (!elsewhere?.has(key)) warn(key);
   return values;
 }
 

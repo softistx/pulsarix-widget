@@ -262,6 +262,13 @@ export type WidgetFormQueryVariables = Exact<{
 
 export type WidgetFormQuery = { widgetForm: { projectName: string | null, locale: string, enabled: boolean, attachments: boolean, form: { formVersionId: string, title: string, intro: string | null, thanks: string | null, groups: Array<{ id: string, title: string | null, help: string | null, types: Array<ReportType>, fields: Array<{ id: string, source: PublicFormSource, kind: PublicFieldKind | null, required: boolean, hidden: boolean, multiline: boolean, types: Array<ReportType>, hostKey: string | null, label: string, help: string | null, choices: Array<{ id: string, label: string, colour: string | null }> }> }> } | null } };
 
+export type WidgetFormsQueryVariables = Exact<{
+  publicKey: string;
+}>;
+
+
+export type WidgetFormsQuery = { widgetForm: { projectName: string | null, locale: string, enabled: boolean, attachments: boolean, forms: Array<{ id: string, formVersionId: string, title: string, intro: string | null, thanks: string | null, groups: Array<{ id: string, title: string | null, help: string | null, types: Array<ReportType>, fields: Array<{ id: string, source: PublicFormSource, kind: PublicFieldKind | null, required: boolean, hidden: boolean, multiline: boolean, types: Array<ReportType>, hostKey: string | null, label: string, help: string | null, choices: Array<{ id: string, label: string, colour: string | null }> }> }> }> } };
+
 export type WidgetTextsQueryVariables = Exact<{
   publicKey: string;
   language: string;
@@ -291,6 +298,7 @@ export type PersistedId =
   | "trackingResolve"
   | "widgetConfig"
   | "widgetForm"
+  | "widgetForms"
   | "widgetTexts";
 
 /** Each persisted operation's variables and the data `publicCall` answers, by id (types only). */
@@ -314,5 +322,6 @@ export interface PersistedOperations {
   trackingResolve: { variables: TrackingResolveMutationVariables; result: TrackingResolveMutation["trackingResolve"] };
   widgetConfig: { variables: WidgetConfigQueryVariables; result: WidgetConfigQuery["widgetConfig"] };
   widgetForm: { variables: WidgetFormQueryVariables; result: WidgetFormQuery["widgetForm"] };
+  widgetForms: { variables: WidgetFormsQueryVariables; result: WidgetFormsQuery["widgetForm"] };
   widgetTexts: { variables: WidgetTextsQueryVariables; result: WidgetTextsQuery["widgetTexts"] };
 }

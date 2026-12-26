@@ -21,6 +21,8 @@ export interface Messages {
   myRequests: string;
   /** The report dialog's Cancel. */
   cancel: string;
+  back: string;
+  chooseForm: string;
   screenshot: {
     /** The capture and upload actions. */
     /** The one attachments button; it opens the capture and upload choices. */

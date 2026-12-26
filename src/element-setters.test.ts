@@ -32,13 +32,13 @@ beforeEach(() => {
       id: string;
       variables?: { input?: (typeof submitted)[number] };
     };
-    if (body.id !== "widgetForm" && body.variables?.input)
+    if (body.id !== "widgetForms" && body.variables?.input)
       submitted.push(body.variables.input);
-    if (body.id !== "widgetForm") submitStarted += 1;
-    if (body.id !== "widgetForm" && submitDelay)
+    if (body.id !== "widgetForms") submitStarted += 1;
+    if (body.id !== "widgetForms" && submitDelay)
       await new Promise((resolve) => setTimeout(resolve, submitDelay));
     const data =
-      body.id === "widgetForm"
+      body.id === "widgetForms"
         ? {
             widgetForm: withAttachments
               ? { projectName: "Acme", enabled: true, attachments: true }

@@ -40,17 +40,21 @@ const ids = (await readdir(dir))
   .map((name) => name.replace(/\.graphql$/, ""))
   .sort();
 
+/** Operations whose root field is not their id (`publicCall` cannot read these). */
+const ROOT_FIELDS: Record<string, string> = { widgetForms: "widgetForm" };
+
 /** The generated type names of an operation: `myRequests` -> `MyRequestsQuery`. */
 async function typesOf(id: string): Promise<{ result: string; vars: string }> {
   const source = await Bun.file(join(dir, `${id}.graphql`)).text();
   const head = source.match(/^(query|mutation)\s+(\w+)/m);
   if (!head || head[2] !== id)
     throw new Error(`${id}.graphql must declare the operation \`${id}\``);
-  // `publicCall` reads `data[id]`: the root field must carry the operation's name.
-  if (!source.match(new RegExp(`\\{\\s*${id}\\b`)))
-    throw new Error(`${id}.graphql: the root field must be \`${id}\``);
+  // `publicCall` reads `data[id]`: the root field carries the operation's name, bar the listed.
+  const field = ROOT_FIELDS[id] ?? id;
+  if (!source.match(new RegExp(`\\{\\s*${field}\\b`)))
+    throw new Error(`${id}.graphql: the root field must be \`${field}\``);
   const base = `${id[0]?.toUpperCase()}${id.slice(1)}${head[1] === "query" ? "Query" : "Mutation"}`;
-  return { result: `${base}["${id}"]`, vars: `${base}Variables` };
+  return { result: `${base}["${field}"]`, vars: `${base}Variables` };
 }
 const entries = await Promise.all(
   ids.map(async (id) => ({ id, ...(await typesOf(id)) })),

@@ -110,6 +110,7 @@ export function App({
   // The typed text outlives the dialog (its content unmounts on close): a close by accident,
   // a click outside or Escape, keeps it for the next opening. A sent report clears it.
   const draft = useRef<ReportValues | null>(null);
+  const drafts = useRef(new Map<string, { current: ReportValues | null }>());
   const body = (
     <>
       {showing === "requests" && identity ? (
@@ -161,6 +162,7 @@ export function App({
           privacyUrl={privacyUrl}
           pageUrl={pageUrl}
           draft={draft}
+          drafts={drafts.current}
           identity={identity}
           project={project}
           onProject={setProject}

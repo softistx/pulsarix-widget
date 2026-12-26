@@ -16,6 +16,8 @@ export const EN: Messages = {
   close: "Close",
   myRequests: "My requests",
   cancel: "Cancel",
+  back: "Back",
+  chooseForm: "Choose what your request is about.",
   screenshot: {
     attach: "Attach",
     add: "Capture this page",

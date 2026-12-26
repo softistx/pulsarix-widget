@@ -81,7 +81,10 @@ function kindOf(status: number, code: string): ErrorKind {
 }
 
 /** One persisted operation on `/public/graphql`: its data, or an `IntakeError`. */
-export async function publicCall<I extends PersistedId>({
+export async function publicCall<
+  // `widgetForms` aliases its root field: the report module reads it itself.
+  I extends Exclude<PersistedId, "widgetForms">,
+>({
   apiBase,
   id,
   variables,

@@ -12,6 +12,8 @@
   "close": "Close",
   "myRequests": "My requests",
   "cancel": "Cancel",
+  "back": "Back",
+  "chooseForm": "Choose what your request is about.",
   "screenshot.attach": "Attach",
   "screenshot.add": "Capture this page",
   "screenshot.upload": "Upload a file",

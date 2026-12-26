@@ -45,16 +45,27 @@ function limitOf(list: Entry[]) {
  * The files of one report: those that will be sent (`ready`) and those that were refused.
  * The count and the total (with the screenshot's bytes) are checked here, mirroring the API.
  */
-export function useAttachments(t: Messages["files"]) {
-  const [entries, setEntries] = useState<Entry[]>([]);
+export function useAttachments(
+  t: Messages["files"],
+  /** Holds the list beyond this mount: the next one starts from it. */
+  kept?: { current: Entry[] },
+) {
+  const [entries, setEntries] = useState<Entry[]>(() => kept?.current ?? []);
   // The latest list, so `add` can decide and return what it added without a state updater.
-  const latest = useRef<Entry[]>([]);
-  const next = useRef(0);
+  const latest = useRef<Entry[]>(entries);
+  // Past every id already in the list.
+  const next = useRef(
+    Math.max(-1, ...entries.map((e) => Number(e.id.slice(5)))) + 1,
+  );
   const id = useCallback(() => `file-${next.current++}`, []);
-  const commit = useCallback((list: Entry[]) => {
-    latest.current = list;
-    setEntries(list);
-  }, []);
+  const commit = useCallback(
+    (list: Entry[]) => {
+      latest.current = list;
+      if (kept) kept.current = list;
+      setEntries(list);
+    },
+    [kept],
+  );
 
   const add = useCallback(
     (accepted: File[], refused: DropRefusal[], captureBytes = 0): Entry[] => {

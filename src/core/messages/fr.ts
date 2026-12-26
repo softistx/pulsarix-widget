@@ -17,6 +17,8 @@ export const FR: Messages = {
   close: "Fermer",
   myRequests: "Mes demandes",
   cancel: "Annuler",
+  back: "Retour",
+  chooseForm: "Choisissez l'objet de votre demande.",
   screenshot: {
     attach: "Joindre",
     add: "Capturer la page",

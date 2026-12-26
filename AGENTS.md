@@ -91,7 +91,7 @@ follow yet, the rule is the target and names its slice (tracking issue #134).
   writes `src/core/api/public.ts` (committed, never edited): the operations' variable and result
   types, the inputs and enums they use (`typescript-operations` alone, since v7 emits them) and
   the `PersistedId` union of the operation ids and the `PersistedOperations` map (variables and result by
-  id) that types `publicCall`; each operation's root field must be named after its id. `generate:check` fails when it is stale. `verify`
+  id) that types `publicCall`; each operation's root field must be named after its id (the one exception, `widgetForms` reading `widgetForm`, is listed in `scripts/generate.ts`). `generate:check` fails when it is stale. `verify`
   runs both checks.
 - **i18n**: recorded departure from the UI's catalogue and `check:i18n`. English and French are typed
   TS catalogues (`Messages`, and `RequestsMessages` in the lazy chunk): no ICU runtime to ship, and the
@@ -119,6 +119,7 @@ follow yet, the rule is the target and names its slice (tracking issue #134).
 bun run verify        # lint, schema and type checks, build, typecheck, unit tests, import direction, bundle sizes (loader at most 5 KB gzipped, main widget bundle at most 360 KB gzipped, npm entry at most 360 KB gzipped, dist/chunks at most 8.4 MiB with no chunk over 1.65 MiB)
 bun run test:browser  # the host-fixture leak test in Chromium (local only, not in CI)
 bun run capture <dir> # 360 and 1440 px, light and dark, widget open
+bun run capture:form-list <dir> # the list of a key with several forms, a chosen form and back
 ```
 
 - The npm tarball ships `dist/index.js`, its lazy chunks `dist/chunks/*.js` (the npm entry is built with splitting: the editor, the requests view and the markdown renderer load on first use; budget in `scripts/check-size.ts`, #211) and `dist/types` only (`files`). `loader.js`, the hashed

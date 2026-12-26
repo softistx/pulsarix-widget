@@ -64,7 +64,7 @@ beforeEach(() => {
       body: JSON.parse(String(init.body)) as Body,
       headers: new Headers(init.headers),
     };
-    if (call.body.id === "widgetForm") {
+    if (call.body.id === "widgetForms") {
       configCalls.push(call);
       return json(200, {
         data: {
@@ -797,7 +797,7 @@ describe("the split dialog", () => {
   test("a failing widgetForm read leaves the plain intro", async () => {
     const real = globalThis.fetch;
     globalThis.fetch = mock(async (_url: string, init: RequestInit) => {
-      if ((JSON.parse(String(init.body)) as Body).id === "widgetForm")
+      if ((JSON.parse(String(init.body)) as Body).id === "widgetForms")
         throw new TypeError("Failed to fetch");
       return ok(false);
     }) as unknown as typeof fetch;

@@ -4,9 +4,9 @@ import {
   DialogTitle,
 } from "@softistx/material/embed";
 import type { Locale } from "../../../config";
+import { BackButton } from "../../../core/shell/back-button";
 import { useRequestsText } from "../hooks/use-requests-text";
 import { Privacy, type PrivacyProps } from "./privacy";
-import { BackButton } from "./thread-frame";
 
 /** The reporter's preferences, behind the list's gear: e-mails about the replies, "Delete my data". */
 export function Preferences({

@@ -3,6 +3,9 @@ import type { WidgetFormQuery } from "../../../core/api/public";
 import { controlFor, isSingleLine } from "./controls";
 
 export type ProjectForm = NonNullable<WidgetFormQuery["widgetForm"]["form"]>;
+
+/** One of several forms a key offers. */
+export type ListedForm = ProjectForm & { id: string };
 export type FormGroup = ProjectForm["groups"][number];
 export type FormField = FormGroup["fields"][number];
 

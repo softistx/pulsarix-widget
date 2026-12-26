@@ -116,7 +116,7 @@ beforeEach(() => {
       id: string;
       variables: { input?: { files?: Declared[] } };
     };
-    if (body.id === "widgetForm")
+    if (body.id === "widgetForms")
       return json({
         data: {
           widgetForm: {
@@ -393,7 +393,7 @@ describe("partial failure and the one retry", () => {
   test("a report the API refuses for its files stays open with a files message", async () => {
     globalThis.fetch = mock(async (_u: string, init: RequestInit) => {
       const body = JSON.parse(String(init.body)) as { id: string };
-      if (body.id === "widgetForm")
+      if (body.id === "widgetForms")
         return json({
           data: { widgetForm: { enabled: true, attachments: true } },
         });
