@@ -1,5 +1,10 @@
 /** The "Detailed bug" preset, with one field of each kind the widget draws: specs and captures. */
-import type { FormField, ProjectForm } from "../src/modules/report/model/form";
+import type {
+  FormField,
+  FormGroup,
+  ProjectForm,
+} from "../src/modules/report/model/form";
+import type { FormBlock } from "../src/modules/report/model/items";
 
 /** What the API sends for a part limited to request types. */
 export const ofTypes = (...types: string[]) =>
@@ -19,6 +24,8 @@ export function formField(
     required: false,
     hidden: false,
     multiline: false,
+    span: null,
+    newLine: false,
     width: "auto",
     code: field.id,
     types: [],
@@ -43,6 +50,25 @@ export const options = (...labels: string[]) =>
     return { id, code: id, label, colour: null };
   });
 
+/** A group, by default as a form without a grid has it. */
+export const formGroup = (
+  group: Partial<FormGroup> & Pick<FormGroup, "id">,
+): FormGroup => ({
+  title: null,
+  help: null,
+  types: [],
+  condition: null,
+  columns: null,
+  blocks: [],
+  order: [],
+  fields: [],
+  ...group,
+});
+
+export const formBlock = (
+  block: Partial<FormBlock> & Pick<FormBlock, "id" | "kind">,
+): FormBlock => ({ tone: null, text: null, condition: null, ...block });
+
 export const DETAILED_BUG: ProjectForm = {
   formVersionId: "v1",
   title: "Report a bug",
@@ -51,6 +77,9 @@ export const DETAILED_BUG: ProjectForm = {
   groups: [
     {
       id: "request",
+      columns: null,
+      blocks: [],
+      order: [],
       title: "Your request",
       help: null,
       types: [],
@@ -90,6 +119,9 @@ export const DETAILED_BUG: ProjectForm = {
     },
     {
       id: "reproduce",
+      columns: null,
+      blocks: [],
+      order: [],
       title: "To reproduce",
       help: "The more precise, the faster the fix.",
       types: ["bug"],
@@ -119,6 +151,9 @@ export const DETAILED_BUG: ProjectForm = {
     },
     {
       id: "contact",
+      columns: null,
+      blocks: [],
+      order: [],
       title: "Contact",
       help: null,
       types: [],
@@ -139,6 +174,9 @@ export const EVERY_KIND: ProjectForm = {
     ...DETAILED_BUG.groups.slice(0, 2),
     {
       id: "context",
+      columns: null,
+      blocks: [],
+      order: [],
       title: "Context",
       help: null,
       types: [],
@@ -173,6 +211,70 @@ export const EVERY_KIND: ProjectForm = {
         }),
       ],
     },
+    formGroup({
+      id: "environment",
+      title: "Environment",
+      columns: 3,
+      order: [
+        "heading",
+        "intro",
+        "server",
+        "region",
+        "release",
+        "window",
+        "customer",
+        "cluster",
+        "shard",
+        "rule",
+        "info",
+        "warning",
+        "important",
+        "log",
+      ],
+      blocks: [
+        formBlock({ id: "heading", kind: "heading", text: "Where it happens" }),
+        formBlock({
+          id: "intro",
+          kind: "text",
+          text: "Copy these from the **About** screen. *All optional.*\n\n- the server name\n- the [status page](https://example.com/status) of your region",
+        }),
+        formBlock({ id: "rule", kind: "separator" }),
+        formBlock({
+          id: "info",
+          kind: "callout",
+          tone: "info",
+          text: "Logs older than a week are **not** kept.",
+        }),
+        formBlock({
+          id: "warning",
+          kind: "callout",
+          tone: "warning",
+          text: "Never paste a password or an access token.",
+        }),
+        formBlock({
+          id: "important",
+          kind: "callout",
+          tone: "important",
+          text: "More than five people affected: call your contact too.",
+          condition: {
+            match: "all",
+            rules: [
+              { question: "people", operator: "greaterThan", values: ["5"] },
+            ],
+          },
+        }),
+      ],
+      fields: [
+        formField({ id: "server", label: "Server" }),
+        formField({ id: "region", label: "Region" }),
+        formField({ id: "release", label: "Release" }),
+        formField({ id: "window", label: "Window title", span: 2 }),
+        formField({ id: "customer", label: "Customer code" }),
+        formField({ id: "cluster", label: "Cluster", newLine: true }),
+        formField({ id: "shard", label: "Shard" }),
+        formField({ id: "log", label: "Log extract", multiline: true }),
+      ],
+    }),
     ...DETAILED_BUG.groups.slice(2),
   ],
 };

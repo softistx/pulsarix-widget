@@ -96,6 +96,8 @@ export interface Messages {
     type: { bug: string; question: string; suggestion: string };
     impact: { blocking: string; annoying: string; minor: string };
   };
+  /** The accessible names of a form's notes, by tone. */
+  tones: { info: string; warning: string; important: string };
   /** What is sent with a report (shown to an anonymous reporter). */
   privacy: string;
   /** The same line when the host sends no page address. */

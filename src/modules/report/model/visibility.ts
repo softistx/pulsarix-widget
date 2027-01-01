@@ -6,6 +6,7 @@ import {
   shownQuestions,
 } from "./conditions.rules";
 import type { FormContext, FormField, ProjectForm } from "./form";
+import { itemsOf } from "./items";
 
 /** An older API sends no `condition` and no `code`: a list of types is then the whole condition. */
 type Asked = {
@@ -71,7 +72,10 @@ function answerOf(field: FormField, context: FormContext): Answer {
   }
 }
 
-/** The ids of the fields whose conditions, and whose group's, hold. */
+/**
+ * The ids of the fields and blocks whose conditions, and whose group's, hold. A block reads the
+ * answers of the questions above it and answers nothing.
+ */
 export const visibleIds = (
   form: ProjectForm,
   context: FormContext,
@@ -79,15 +83,24 @@ export const visibleIds = (
   shownQuestions(
     form.groups.map((group) => ({
       condition: conditionOf(group),
-      fields: group.fields.map((field) => ({
-        id: field.id,
-        code: codeOf(field),
-        condition: conditionOf(field),
-        field,
-      })),
+      fields: itemsOf(group).map((item) =>
+        "field" in item
+          ? {
+              id: item.field.id,
+              code: codeOf(item.field),
+              condition: conditionOf(item.field),
+              field: item.field,
+            }
+          : {
+              id: item.block.id,
+              code: `block:${item.block.id}`,
+              condition: item.block.condition ?? null,
+              field: null,
+            },
+      ),
     })),
     {
       type: context.type ? [context.type] : null,
-      answerOf: ({ field }) => answerOf(field, context),
+      answerOf: ({ field }) => (field ? answerOf(field, context) : null),
     },
   );

@@ -1,6 +1,7 @@
 /** The project's published form: which of its groups and fields are drawn, and how they sit on the grid. */
 import type { WidgetFormQuery } from "../../../core/api/public";
 import { controlFor, isSingleLine } from "./controls";
+import { isDrawn } from "./items";
 import { visibleIds } from "./visibility";
 
 export type ProjectForm = NonNullable<WidgetFormQuery["widgetForm"]["form"]>;
@@ -40,7 +41,10 @@ export interface Given {
 const has = (record: Record<string, string> | undefined, id: string) =>
   !!record && Object.hasOwn(record, id);
 
-/** The groups and their fields whose conditions hold and pass `keep`; empty groups left out. */
+/**
+ * The groups, with their fields whose conditions hold and pass `keep` and their blocks whose
+ * conditions hold; a group left with neither is left out.
+ */
 function groupsOf(
   form: ProjectForm,
   context: FormContext,
@@ -56,7 +60,10 @@ function groupsOf(
         (field.source !== "email" || anonymous) &&
         (field.source !== "attachments" || attachments),
     );
-    return fields.length ? [{ ...group, fields }] : [];
+    const blocks = (group.blocks ?? []).filter(
+      (block) => visible.has(block.id) && isDrawn(block),
+    );
+    return fields.length || blocks.length ? [{ ...group, fields, blocks }] : [];
   });
 }
 

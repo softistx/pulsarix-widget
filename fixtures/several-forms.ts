@@ -22,6 +22,9 @@ function shortForm(
         help: null,
         types: [],
         condition: null,
+        columns: null,
+        blocks: [],
+        order: [],
         fields: [
           formField({
             id: "title",

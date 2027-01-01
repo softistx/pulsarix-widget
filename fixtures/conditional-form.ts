@@ -38,6 +38,9 @@ const group = (
   help: null,
   types: [],
   condition,
+  columns: null,
+  blocks: [],
+  order: [],
   fields,
 });
 
