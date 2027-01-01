@@ -24,7 +24,17 @@ const ids = (fields: FormField[]) => fields.map((field) => field.id);
 const formOf = (...fields: FormField[]): ProjectForm => ({
   ...DETAILED_BUG,
   groups: [
-    { id: "g", title: null, help: null, types: [], condition: null, fields },
+    {
+      id: "g",
+      title: null,
+      help: null,
+      types: [],
+      condition: null,
+      columns: null,
+      blocks: [],
+      order: [],
+      fields,
+    },
   ],
 });
 

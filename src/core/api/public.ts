@@ -19,6 +19,19 @@ export type MetadataEntryInput = {
   value: string;
 };
 
+/** What a block shows. */
+export type PublicBlockKind =
+  | 'callout'
+  | 'heading'
+  | 'separator'
+  | 'text';
+
+/** How a `callout` block stands out. */
+export type PublicCalloutTone =
+  | 'important'
+  | 'info'
+  | 'warning';
+
 export type PublicCaptchaSolution = {
   nonce: string;
   token: string;
@@ -121,6 +134,29 @@ export type RequestReplyInput = {
   files?: Array<ReportFileInput> | null | undefined;
 };
 
+/**
+ * A text holds 200 characters, a long text 2000, all of them together 8000.
+ * The signature is a PNG of at most 64 KB and 2000 by 1000 pixels, in base64.
+ */
+export type SignDocumentInput = {
+  consent: boolean;
+  signature: string;
+  values: Array<SigningValueInput>;
+};
+
+/** Where the document stands; a cancelled link answers as an unknown one. */
+export type SigningState =
+  | 'declined'
+  | 'expired'
+  | 'opened'
+  | 'signed';
+
+export type SigningValueInput = {
+  fieldId: string;
+  /** A date as YYYY-MM-DD, a box as true or false; blank for no value. */
+  value: string;
+};
+
 export type SubmitClientReportInput = {
   /** At most 30: the form's fields. */
   answers?: Array<FormAnswerInput> | null | undefined;
@@ -152,6 +188,14 @@ export type ClientReportStatusQuery = { clientReportStatus: { state: string, pub
       | { __typename: 'RequestEvent', id: string, kind: RequestEventKind, at: string, state: RequestEventState | null, reason: string | null, handler: { name: string, avatarUrl: string | null, isOrganisation: boolean } | null }
       | { __typename: 'RequestMessage', id: string, from: string, body: string, at: string, files: Array<{ id: string, name: string, thumbnailUrl: string | null }> }
     > } };
+
+export type DeclineSigningDocumentMutationVariables = Exact<{
+  token: string;
+  reason?: string | null | undefined;
+}>;
+
+
+export type DeclineSigningDocumentMutation = { declineSigningDocument: boolean };
 
 export type EraseMyDataMutationVariables = Exact<{
   publicKey: string;
@@ -190,7 +234,7 @@ export type PublicFormLinkQueryVariables = Exact<{
 }>;
 
 
-export type PublicFormLinkQuery = { publicFormLink: { organisationName: string, projectName: string, open: boolean, form: { formVersionId: string, title: string, intro: string | null, thanks: string | null, groups: Array<{ id: string, title: string | null, help: string | null, types: Array<ReportType>, condition: { match: PublicConditionMatch, rules: Array<{ question: string, operator: PublicConditionOperator, values: Array<string> }> } | null, fields: Array<{ id: string, source: PublicFormSource, kind: PublicFieldKind | null, required: boolean, hidden: boolean, multiline: boolean, width: PublicFieldWidth, code: string, types: Array<ReportType>, hostKey: string | null, label: string, help: string | null, condition: { match: PublicConditionMatch, rules: Array<{ question: string, operator: PublicConditionOperator, values: Array<string> }> } | null, choices: Array<{ id: string, code: string, label: string, colour: string | null }> }> }> } | null } };
+export type PublicFormLinkQuery = { publicFormLink: { organisationName: string, projectName: string, open: boolean, form: { formVersionId: string, title: string, intro: string | null, thanks: string | null, groups: Array<{ id: string, title: string | null, help: string | null, columns: number | null, order: Array<string>, types: Array<ReportType>, condition: { match: PublicConditionMatch, rules: Array<{ question: string, operator: PublicConditionOperator, values: Array<string> }> } | null, fields: Array<{ id: string, source: PublicFormSource, kind: PublicFieldKind | null, required: boolean, hidden: boolean, multiline: boolean, width: PublicFieldWidth, span: number | null, newLine: boolean, code: string, types: Array<ReportType>, hostKey: string | null, label: string, help: string | null, condition: { match: PublicConditionMatch, rules: Array<{ question: string, operator: PublicConditionOperator, values: Array<string> }> } | null, choices: Array<{ id: string, code: string, label: string, colour: string | null }> }>, blocks: Array<{ id: string, kind: PublicBlockKind, tone: PublicCalloutTone | null, text: string | null, condition: { match: PublicConditionMatch, rules: Array<{ question: string, operator: PublicConditionOperator, values: Array<string> }> } | null }> }> } | null } };
 
 export type ReopenRequestMutationVariables = Exact<{
   publicKey: string;
@@ -243,6 +287,21 @@ export type SetRequestEmailsMutationVariables = Exact<{
 
 
 export type SetRequestEmailsMutation = { setRequestEmails: boolean };
+
+export type SignDocumentMutationVariables = Exact<{
+  token: string;
+  input: SignDocumentInput;
+}>;
+
+
+export type SignDocumentMutation = { signDocument: boolean };
+
+export type SigningDocumentQueryVariables = Exact<{
+  token: string;
+}>;
+
+
+export type SigningDocumentQuery = { signingDocument: { state: SigningState, organisationName: string, documentName: string, signerName: string, signerLanguage: string, sentAt: string, expiresAt: string, declinedAt: string | null, signedAt: string | null, consentText: string, pageCount: number | null, fields: Array<{ id: string, kind: string, label: string, required: boolean, options: Array<string>, page: number, x: number, y: number, width: number, height: number }> } };
 
 export type SubmitClientReportMutationVariables = Exact<{
   publicKey: string;
@@ -309,14 +368,14 @@ export type WidgetFormQueryVariables = Exact<{
 }>;
 
 
-export type WidgetFormQuery = { widgetForm: { projectName: string | null, locale: string, enabled: boolean, attachments: boolean, form: { formVersionId: string, title: string, intro: string | null, thanks: string | null, groups: Array<{ id: string, title: string | null, help: string | null, types: Array<ReportType>, condition: { match: PublicConditionMatch, rules: Array<{ question: string, operator: PublicConditionOperator, values: Array<string> }> } | null, fields: Array<{ id: string, source: PublicFormSource, kind: PublicFieldKind | null, required: boolean, hidden: boolean, multiline: boolean, width: PublicFieldWidth, code: string, types: Array<ReportType>, hostKey: string | null, label: string, help: string | null, condition: { match: PublicConditionMatch, rules: Array<{ question: string, operator: PublicConditionOperator, values: Array<string> }> } | null, choices: Array<{ id: string, code: string, label: string, colour: string | null }> }> }> } | null } };
+export type WidgetFormQuery = { widgetForm: { projectName: string | null, locale: string, enabled: boolean, attachments: boolean, form: { formVersionId: string, title: string, intro: string | null, thanks: string | null, groups: Array<{ id: string, title: string | null, help: string | null, columns: number | null, order: Array<string>, types: Array<ReportType>, condition: { match: PublicConditionMatch, rules: Array<{ question: string, operator: PublicConditionOperator, values: Array<string> }> } | null, fields: Array<{ id: string, source: PublicFormSource, kind: PublicFieldKind | null, required: boolean, hidden: boolean, multiline: boolean, width: PublicFieldWidth, span: number | null, newLine: boolean, code: string, types: Array<ReportType>, hostKey: string | null, label: string, help: string | null, condition: { match: PublicConditionMatch, rules: Array<{ question: string, operator: PublicConditionOperator, values: Array<string> }> } | null, choices: Array<{ id: string, code: string, label: string, colour: string | null }> }>, blocks: Array<{ id: string, kind: PublicBlockKind, tone: PublicCalloutTone | null, text: string | null, condition: { match: PublicConditionMatch, rules: Array<{ question: string, operator: PublicConditionOperator, values: Array<string> }> } | null }> }> } | null } };
 
 export type WidgetFormsQueryVariables = Exact<{
   publicKey: string;
 }>;
 
 
-export type WidgetFormsQuery = { widgetForm: { projectName: string | null, locale: string, enabled: boolean, attachments: boolean, forms: Array<{ id: string, formVersionId: string, title: string, intro: string | null, thanks: string | null, groups: Array<{ id: string, title: string | null, help: string | null, types: Array<ReportType>, condition: { match: PublicConditionMatch, rules: Array<{ question: string, operator: PublicConditionOperator, values: Array<string> }> } | null, fields: Array<{ id: string, source: PublicFormSource, kind: PublicFieldKind | null, required: boolean, hidden: boolean, multiline: boolean, width: PublicFieldWidth, code: string, types: Array<ReportType>, hostKey: string | null, label: string, help: string | null, condition: { match: PublicConditionMatch, rules: Array<{ question: string, operator: PublicConditionOperator, values: Array<string> }> } | null, choices: Array<{ id: string, code: string, label: string, colour: string | null }> }> }> }> } };
+export type WidgetFormsQuery = { widgetForm: { projectName: string | null, locale: string, enabled: boolean, attachments: boolean, forms: Array<{ id: string, formVersionId: string, title: string, intro: string | null, thanks: string | null, groups: Array<{ id: string, title: string | null, help: string | null, columns: number | null, order: Array<string>, types: Array<ReportType>, condition: { match: PublicConditionMatch, rules: Array<{ question: string, operator: PublicConditionOperator, values: Array<string> }> } | null, fields: Array<{ id: string, source: PublicFormSource, kind: PublicFieldKind | null, required: boolean, hidden: boolean, multiline: boolean, width: PublicFieldWidth, span: number | null, newLine: boolean, code: string, types: Array<ReportType>, hostKey: string | null, label: string, help: string | null, condition: { match: PublicConditionMatch, rules: Array<{ question: string, operator: PublicConditionOperator, values: Array<string> }> } | null, choices: Array<{ id: string, code: string, label: string, colour: string | null }> }>, blocks: Array<{ id: string, kind: PublicBlockKind, tone: PublicCalloutTone | null, text: string | null, condition: { match: PublicConditionMatch, rules: Array<{ question: string, operator: PublicConditionOperator, values: Array<string> }> } | null }> }> }> } };
 
 export type WidgetTextsQueryVariables = Exact<{
   publicKey: string;
@@ -329,6 +388,7 @@ export type WidgetTextsQuery = { widgetTexts: { language: string, version: strin
 /** The persisted operations the API serves on `/public/graphql`, by id. */
 export type PersistedId =
   | "clientReportStatus"
+  | "declineSigningDocument"
   | "eraseMyData"
   | "markRequestRead"
   | "myRequests"
@@ -340,6 +400,8 @@ export type PersistedId =
   | "requestAnswers"
   | "resolveRequest"
   | "setRequestEmails"
+  | "signDocument"
+  | "signingDocument"
   | "submitClientReport"
   | "submitPublicForm"
   | "trackingAnswers"
@@ -356,6 +418,7 @@ export type PersistedId =
 /** Each persisted operation's variables and the data `publicCall` answers, by id (types only). */
 export interface PersistedOperations {
   clientReportStatus: { variables: ClientReportStatusQueryVariables; result: ClientReportStatusQuery["clientReportStatus"] };
+  declineSigningDocument: { variables: DeclineSigningDocumentMutationVariables; result: DeclineSigningDocumentMutation["declineSigningDocument"] };
   eraseMyData: { variables: EraseMyDataMutationVariables; result: EraseMyDataMutation["eraseMyData"] };
   markRequestRead: { variables: MarkRequestReadMutationVariables; result: MarkRequestReadMutation["markRequestRead"] };
   myRequests: { variables: MyRequestsQueryVariables; result: MyRequestsQuery["myRequests"] };
@@ -367,6 +430,8 @@ export interface PersistedOperations {
   requestAnswers: { variables: RequestAnswersQueryVariables; result: RequestAnswersQuery["requestAnswers"] };
   resolveRequest: { variables: ResolveRequestMutationVariables; result: ResolveRequestMutation["resolveRequest"] };
   setRequestEmails: { variables: SetRequestEmailsMutationVariables; result: SetRequestEmailsMutation["setRequestEmails"] };
+  signDocument: { variables: SignDocumentMutationVariables; result: SignDocumentMutation["signDocument"] };
+  signingDocument: { variables: SigningDocumentQueryVariables; result: SigningDocumentQuery["signingDocument"] };
   submitClientReport: { variables: SubmitClientReportMutationVariables; result: SubmitClientReportMutation["submitClientReport"] };
   submitPublicForm: { variables: SubmitPublicFormMutationVariables; result: SubmitPublicFormMutation["submitPublicForm"] };
   trackingAnswers: { variables: TrackingAnswersQueryVariables; result: TrackingAnswersQuery["trackingAnswers"] };

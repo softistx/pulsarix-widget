@@ -62,6 +62,16 @@ try {
         .getByRole("textbox", { name: "Reference" })
         .scrollIntoViewIfNeeded();
       await shot("widths");
+      // The group on its own 3 columns, its blocks among the questions.
+      for (const [name, label] of [
+        ["grid", "Server"],
+        ["notes", "Log extract"],
+      ] as const) {
+        await dialog
+          .getByRole("textbox", { name: label })
+          .scrollIntoViewIfNeeded();
+        await shot(name);
+      }
       await dialog
         .getByRole("button", { name: /calendar|date/i })
         .first()

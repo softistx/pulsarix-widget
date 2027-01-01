@@ -388,6 +388,18 @@ A field of a kind that your version of the widget does not know (a newer API) re
 form by the built-in one, and the report is sent without a form version. A hidden field needs no
 control, unless it is required and your page gives it no valid value.
 
+#### Columns and blocks
+
+A group may set its own grid of 1 to 4 columns. Its questions then stand on one column in a narrow
+dialog and on up to that many as the dialog has room; a question may span several columns or start a
+new row. A paragraph, a choice shown as chips, a search that picks several and the attachments take
+the whole row. A group without columns keeps each question's width.
+
+A group may also hold blocks between its questions: a heading, a text, a note (information, warning
+or important) and a separator. A text and a note take bold, italic, lists and `http`, `https`,
+`mailto` and `tel` links, which open in a new tab; nothing is read as HTML. A block can show by
+earlier answers, and is never sent with the report.
+
 #### Display conditions
 
 A group or a question can show only when earlier answers call for it: all, or any, of a few rules

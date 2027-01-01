@@ -162,6 +162,9 @@ describe("a project form", () => {
           help: null,
           types: [],
           condition: null,
+          columns: null,
+          blocks: [],
+          order: [],
           fields: [
             ...(DETAILED_BUG.groups[0]?.fields.slice(0, 1) ?? []),
             formField({ id: "browser", label: "Browser" }),
@@ -188,6 +191,9 @@ describe("a project form", () => {
           help: null,
           types: [],
           condition: null,
+          columns: null,
+          blocks: [],
+          order: [],
           fields: [
             formField({ id: "rank", kind: "rating" as FormField["kind"] }),
           ],

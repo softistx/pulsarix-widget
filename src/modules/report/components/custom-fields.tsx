@@ -15,10 +15,12 @@ import { ANSWER_MAX } from "../model/answers";
 import { type ControlKind, controlFor } from "../model/controls";
 import {
   type FormField,
+  type FormGroup,
   type ProjectForm,
-  packRows,
   shownGroups,
 } from "../model/form";
+import type { FormBlock } from "../model/items";
+import { columnsOf, gridCells, widthRuns } from "../model/layout";
 import {
   DESCRIPTION_MAX,
   EMAIL_MAX,
@@ -26,7 +28,9 @@ import {
   TITLE_MAX,
 } from "../model/validation";
 import { DateAnswer, NumberAnswer } from "./answer-fields";
+import { ColumnGrid } from "./column-grid";
 import { ChoiceChips, type FieldsProps } from "./fields";
+import { Block } from "./form-block";
 
 const optionsOf = (field: FormField) =>
   field.choices.map(({ id, label }) => ({ value: id, label }));
@@ -184,7 +188,60 @@ function Field({
   }
 }
 
-/** A project form's groups and fields, in order: each group a titled section, each row its own grid. */
+/** A group's questions and blocks: on the group's columns, or on the questions' widths without. */
+function GroupBody({
+  group,
+  messages,
+  control,
+  attachments,
+}: FieldsProps & { group: FormGroup; attachments: ReactNode }) {
+  // Rows and cells hold only the fields that have a control.
+  const draw = (field: FormField) => (
+    <Field
+      key={field.id}
+      field={field}
+      kind={controlFor(field) as ControlKind}
+      messages={messages}
+      control={control}
+      attachments={attachments}
+    />
+  );
+  const block = (drawn: FormBlock) => (
+    <Block
+      key={drawn.id}
+      block={drawn}
+      messages={messages}
+      headingAs={group.title ? "h4" : "h3"}
+    />
+  );
+  const columns = columnsOf(group);
+  if (columns)
+    return (
+      <ColumnGrid columns={columns} cells={gridCells(group, columns)}>
+        {(cell) => ("block" in cell ? block(cell.block) : draw(cell.field))}
+      </ColumnGrid>
+    );
+  return widthRuns(group).map((run) => {
+    if ("block" in run) return block(run.block);
+    return run.rows.map(({ columns, cells }) => (
+      <FormGrid key={cells[0]?.field.id} columns={columns}>
+        {cells.map(({ field, span }) => {
+          // These bring their own cell.
+          const kind = controlFor(field) as ControlKind;
+          if (["type", "impact", "attachments"].includes(kind))
+            return draw(field);
+          return (
+            <FormCell key={field.id} span={span === 1 ? undefined : span}>
+              {draw(field)}
+            </FormCell>
+          );
+        })}
+      </FormGrid>
+    ));
+  });
+}
+
+/** A project form's groups and fields, in order: each group a titled section. */
 export function CustomFields({
   form,
   messages,
@@ -219,31 +276,12 @@ export function CustomFields({
       description={group.help ?? undefined}
       body="stack"
     >
-      {packRows(group.fields).map(({ columns, cells }) => (
-        <FormGrid key={cells[0]?.field.id} columns={columns}>
-          {cells.map(({ field, span }) => {
-            // Rows hold only the fields that have a control.
-            const kind = controlFor(field) as ControlKind;
-            const drawn = (
-              <Field
-                key={field.id}
-                field={field}
-                kind={kind}
-                messages={messages}
-                control={control}
-                attachments={attachments}
-              />
-            );
-            // These bring their own cell.
-            if (["type", "impact", "attachments"].includes(kind)) return drawn;
-            return (
-              <FormCell key={field.id} span={span === 1 ? undefined : span}>
-                {drawn}
-              </FormCell>
-            );
-          })}
-        </FormGrid>
-      ))}
+      <GroupBody
+        group={group}
+        messages={messages}
+        control={control}
+        attachments={attachments}
+      />
     </FormSection>
   ));
 }

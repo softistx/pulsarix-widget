@@ -116,6 +116,7 @@ export const FR: Messages = {
       minor: "Un petit défaut",
     },
   },
+  tones: { info: "Information", warning: "Attention", important: "Important" },
   privacy:
     "Votre e-mail, s'il est donné, l'adresse de cette page et votre navigateur sont envoyés avec la demande.",
   privacyNoAddress:
