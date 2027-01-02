@@ -24,7 +24,6 @@ export const ICON_NAMES = [
   "pen",
   // The requests list: a request nobody handles yet.
   "inbox",
-  // The launcher menu's "New request" entry.
   "plus",
   // material's ChatComposer (3.366): Send and Stop, the "+" menu chevron, and the voice and segment buttons the guard sees in its chunk.
   "arrow-up",

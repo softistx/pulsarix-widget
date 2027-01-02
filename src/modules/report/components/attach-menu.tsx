@@ -6,10 +6,8 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  Icon,
 } from "@softistx/material/embed";
 import { inlineGlyph } from "../../../core/glyphs";
-import { useHasIcons } from "../../../core/icon-sheets";
 import type { Messages } from "../../../core/messages";
 
 export interface AttachMenuProps {
@@ -40,7 +38,6 @@ export function AttachMenu({
   onPick: pick,
 }: AttachMenuProps) {
   const t = messages.screenshot;
-  const icons = useHasIcons();
   if (!canCapture)
     return (
       <Button type="button" variant="tonal" disabled={locked} onClick={pick}>
@@ -63,20 +60,17 @@ export function AttachMenu({
         collisionPadding={{ top: 8, right: 24, bottom: 88, left: 24 }}
         aria-label={t.attach}
       >
-        <DropdownMenuItem disabled={busy} onSelect={onCapture}>
-          {icons ? (
-            <Icon name="camera" className="size-5" aria-hidden="true" />
-          ) : null}
+        <DropdownMenuItem
+          icon={inlineGlyph("camera")}
+          disabled={busy}
+          onSelect={onCapture}
+        >
           {t.add}
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={pick}>
-          {icons ? (
-            <Icon
-              name="arrow-up-from-bracket"
-              className="size-5"
-              aria-hidden="true"
-            />
-          ) : null}
+        <DropdownMenuItem
+          icon={inlineGlyph("arrow-up-from-bracket")}
+          onSelect={pick}
+        >
           {t.upload}
         </DropdownMenuItem>
         <DropdownMenuSeparator />

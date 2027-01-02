@@ -4,11 +4,10 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  Icon,
 } from "@softistx/material/embed";
 import { type ReactNode, useRef } from "react";
 import type { LauncherSide } from "../../config";
-import { useHasIcons } from "../icon-sheets";
+import { inlineGlyph } from "../glyphs";
 import type { Messages } from "../messages";
 
 /**
@@ -38,8 +37,6 @@ export function LauncherMenu({
 }) {
   // A choice opens the dialog, which takes focus: the menu must not pull it back onto the tab.
   const chose = useRef(false);
-  // No icon sheet: no icon, and no empty slot before the label.
-  const icons = useHasIcons();
   const choose = (action: () => void) => {
     chose.current = true;
     action();
@@ -62,11 +59,9 @@ export function LauncherMenu({
       >
         <DropdownMenuItem
           className="pulsarix-tab-item text-body-md"
+          icon={inlineGlyph("plus")}
           onSelect={() => choose(onReport)}
         >
-          {icons ? (
-            <Icon name="plus" className="size-5" aria-hidden="true" />
-          ) : null}
           <span>{messages.title}</span>
         </DropdownMenuItem>
         <DropdownMenuItem
@@ -76,11 +71,9 @@ export function LauncherMenu({
               ? `${messages.myRequests}, ${messages.launcherUnread(unread)}`
               : undefined
           }
+          icon={inlineGlyph("list-ul")}
           onSelect={() => choose(onRequests)}
         >
-          {icons ? (
-            <Icon name="list-ul" className="size-5" aria-hidden="true" />
-          ) : null}
           <span>{messages.myRequests}</span>
           {unread > 0 ? (
             <Badge variant="default" aria-hidden="true">

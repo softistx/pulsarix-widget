@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 /*
  * Chrome glyphs drawn inline, so they never depend on the remote icon sheet (`<apiBase>/widget/v1/icons/`):
- * the close X, the Attach paperclip, the confirmation's status marks and the choice chips' glyphs (type and severity). Font Awesome Free 7.3.1 solid
+ * the close X, the Attach paperclip, the confirmation's status marks and the choice chips' glyphs (type and severity) and the menu items' icons. Font Awesome Free 7.3.1 solid
  * (https://fontawesome.com/license/free, icons CC BY 4.0), `fill="currentColor"`. No Pro path is ever committed.
  * Temporary, until @softistx/material#6672 (DialogClose and Alert status icons blank without the sheet).
  */
@@ -58,6 +58,18 @@ const PATHS = {
   "triangle-exclamation": {
     box: "0 0 512 512",
     d: "M256 0c14.7 0 28.2 8.1 35.2 21l216 400c6.7 12.4 6.4 27.4-.8 39.5S486.1 480 472 480L40 480c-14.1 0-27.2-7.4-34.4-19.5s-7.5-27.1-.8-39.5l216-400c7-12.9 20.5-21 35.2-21zm0 352a32 32 0 1 0 0 64 32 32 0 1 0 0-64zm0-192c-18.2 0-32.7 15.5-31.4 33.7l7.4 104c.9 12.5 11.4 22.3 23.9 22.3 12.6 0 23-9.7 23.9-22.3l7.4-104c1.3-18.2-13.1-33.7-31.4-33.7z",
+  },
+  camera: {
+    box: "0 0 512 512",
+    d: "M149.1 64.8L138.7 96 64 96C28.7 96 0 124.7 0 160L0 416c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-256c0-35.3-28.7-64-64-64l-74.7 0-10.4-31.2C356.4 45.2 338.1 32 317.4 32L194.6 32c-20.7 0-39 13.2-45.5 32.8zM256 192a96 96 0 1 1 0 192 96 96 0 1 1 0-192z",
+  },
+  "arrow-up-from-bracket": {
+    box: "0 0 448 512",
+    d: "M246.6 9.4c-12.5-12.5-32.8-12.5-45.3 0l-128 128c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 109.3 192 320c0 17.7 14.3 32 32 32s32-14.3 32-32l0-210.7 73.4 73.4c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3l-128-128zM64 352c0-17.7-14.3-32-32-32S0 334.3 0 352l0 64c0 53 43 96 96 96l256 0c53 0 96-43 96-96l0-64c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 64c0 17.7-14.3 32-32 32L96 448c-17.7 0-32-14.3-32-32l0-64z",
+  },
+  "list-ul": {
+    box: "0 0 512 512",
+    d: "M48 144a48 48 0 1 0 0-96 48 48 0 1 0 0 96zM192 64c-17.7 0-32 14.3-32 32s14.3 32 32 32l288 0c17.7 0 32-14.3 32-32s-14.3-32-32-32L192 64zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32l288 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-288 0zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32l288 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-288 0zM48 464a48 48 0 1 0 0-96 48 48 0 1 0 0 96zM96 256a48 48 0 1 0 -96 0 48 48 0 1 0 96 0z",
   },
 } as const;
 

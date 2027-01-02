@@ -114,6 +114,8 @@ describe("the one attachments section", () => {
     expect(
       screen.getByRole("menuitem", { name: MESSAGES.en.screenshot.upload }),
     ).toBeTruthy();
+    for (const item of screen.getAllByRole("menuitem"))
+      expect(item.querySelector("svg[data-glyph]")).not.toBeNull();
     expect(screen.queryByText("Screenshot")).toBeNull();
     expect(screen.queryByRole("switch")).toBeNull();
   });
