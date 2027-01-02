@@ -26,17 +26,13 @@ function show(apiBase: string | null) {
 }
 
 describe("the launcher menu", () => {
-  test("draws an icon before each label when the icon sheet has a base", () => {
-    for (const item of show("https://pulsarix.test"))
-      expect(item.querySelector("[data-slot=icon], svg")).not.toBeNull();
-  });
-
-  test("leaves the icon, and its empty slot, out when there is no sheet to load", () => {
-    const items = show(null);
+  test.each([
+    ["with an icon sheet base", "https://pulsarix.test"],
+    ["with no sheet to load", null],
+  ])("draws an inline icon before each label %s", (_, apiBase) => {
+    const items = show(apiBase);
     expect(items).toHaveLength(2);
-    for (const item of items) {
-      expect(item.querySelector("[data-slot=icon], svg")).toBeNull();
-      expect(item.firstElementChild?.tagName).toBe("SPAN");
-    }
+    for (const item of items)
+      expect(item.querySelector("svg[data-glyph]")).not.toBeNull();
   });
 });
